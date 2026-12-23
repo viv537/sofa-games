@@ -123,6 +123,187 @@
       bt.style.display = cur || th >= NB ? "none" : "";
       if (th >= NB && !cur && !fin && (idle += d) > 1.2) close();
     } };
+  }, aimBowl2 = function(c, i, el, onTV) {
+    const [g, w, h] = CV(el), J = BWL(c)(i).J;
+    let aim = null, curl = 1;
+    const t0 = performance.now(), bt = document.createElement("button");
+    bt.className = "curl";
+    const sb = () => bt.textContent = curl > 0 ? "Curls left ↰" : "Curls right ↱";
+    sb();
+    el.appendChild(bt);
+    bt.onpointerdown = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      curl *= -1;
+      sb();
+    };
+    drag(el, (dx, dy) => {
+      if (shotOf(c, i) || dy < h * 0.05) return;
+      const q = rec(c);
+      (q.shot = q.shot || {})[i] = [+Math.atan2(-dx / w * 0.62, 1).toFixed(3), +Math.min(1, dy / (h * 0.42)).toFixed(3), -curl];
+      beep(170, 0.12);
+      save();
+      if (!onTV) K = "";
+    }, (dx, dy) => aim = dy > 4 ? [dx, dy] : null);
+    return () => {
+      const v = (performance.now() - t0) / 1e3, P = persp(w, h, -3.4, 2.1);
+      lawn(g, w, h, P, -3.4);
+      if (aim) {
+        const p = Math.min(1, aim[1] / (h * 0.42)), a = Math.atan2(-aim[0] / w * 0.62, 1), L = 9 + p * 27;
+        g.strokeStyle = "#fff";
+        g.lineWidth = 5;
+        g.setLineDash([3, 11]);
+        g.beginPath();
+        const q = P(0, 0), e = P(Math.sin(a) * L * 0.55, Math.cos(a) * L * 0.55);
+        g.moveTo(q[0], q[1]);
+        g.lineTo(e[0], e[1]);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = "rgba(43,11,13,.55)";
+        g.fillRect(14, h * 0.3, 16, h * 0.5);
+        g.fillStyle = "#ffc629";
+        g.fillRect(14, h * 0.8 - h * 0.5 * p, 16, h * 0.5 * p);
+        g.fillStyle = "#fff";
+        g.fillRect(9, h * 0.8 - h * 0.5 * (J.y - 9) / 27 - 1.5, 26, 3);
+      }
+      const j = P(J.x, J.y), R = J.r * j[2];
+      orb(g, j[0], j[1] - R, R, "#fff", "#d8cf9a");
+      g.strokeStyle = "rgba(255,198,41,.95)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(j[0], j[1], R * 3.4, R * 1.1, 0, 0, 7);
+      g.stroke();
+      wood(g, P(0, 0), 0.24, COL[S.av]);
+      g.fillStyle = "#fff";
+      g.strokeStyle = "rgba(20,40,20,.7)";
+      g.lineWidth = 5;
+      g.lineJoin = "round";
+      const tx = (s, y, z) => {
+        g.font = `800 ${z}px "Baloo 2",sans-serif`;
+        g.strokeText(s, w / 2, y);
+        g.fillText(s, w / 2, y);
+      };
+      tx("One bowl. Make it count!", 30, 21);
+      if (!aim && v > 0.4) tx("Pull back for weight, left or right for line", h * 0.62, 17);
+    };
+  }, greenTV2 = function(c, i, el) {
+    const q = aqid(c, i), J = BWL(c)(i).J, hs = S.hp && S.name;
+    let A = hs && !shotOf(c, i) ? aimBowl2(c, i, el, 1) : null, g, w, h, st = "wait", Q = [], B = [], t0 = 0, lt = performance.now(), fin = false, still = 0, now2 = "";
+    const begin = () => {
+      [g, w, h] = CV(el);
+      el.onpointerdown = el.onpointermove = el.onpointerup = null;
+    };
+    if (!A) begin();
+    const field = () => [...inr(c).map((p) => ({ u: p.u, n: p.n, av: p.av, p: p.p, s: p.sq == q ? p.so : null })), ...hs ? [{ u: "me", n: S.name, av: S.av, p: total(), s: shotOf(c, i) }] : []];
+    const D = (b) => Math.max(0, Math.hypot(b.x - J.x, b.y - J.y) - b.r - J.r);
+    let all = [];
+    const close = () => {
+      if (fin) return;
+      fin = true;
+      const L = B.map((b) => [b, D(b)]).sort((a, b) => a[1] - b[1]), r = {};
+      for (const f of all.length ? all : field()) r[f.u] = [0, -1, 0, 0];
+      L.forEach(([b, d], k) => r[b.u] = [Math.round(clamp(100 - d * 20, 5, 100) + ([60, 40, 20][k] || 0)), Math.round(d * 100), +(b.x - J.x).toFixed(2), +(b.y - J.y).toFixed(2)]);
+      if (hs) {
+        const m = r.me;
+        delete r.me;
+        r[S.uid] = m || [0, -1, 0, 0];
+      }
+      tada();
+      takeRes(c, { q, r });
+    };
+    Z = { c, i, el, up: null, end: close, tick() {
+      const n = performance.now();
+      let d = Math.min(0.12, (n - lt) / 1e3);
+      lt = n;
+      const a = at(c);
+      if (c.hold != null) d = 0;
+      if (st == "wait") {
+        const F = field(), rd2 = F.filter((f) => f.s).length;
+        if (rd2 == F.length && a.el > 1 || a.el > 15) {
+          all = F;
+          Q = F.filter((f) => f.s).sort((x, y) => y.p - x.p);
+          if (A) {
+            A = null;
+          }
+          begin();
+          st = "roll";
+          t0 = 0.3;
+        } else if (A && !shotOf(c, i)) return A();
+        else if (A) {
+          A = null;
+          begin();
+        }
+      }
+      if (st == "roll") {
+        t0 -= d;
+        if (Q.length && t0 <= 0) {
+          const f = Q.shift(), v = Math.sqrt(6 * (9 + f.s[1] * 27));
+          B.push({ u: f.u, n: f.n, col: COL[f.av], x: 0, y: 0, r: 0.24, m: 1, vx: Math.sin(f.s[0]) * v, vy: Math.cos(f.s[0]) * v, v0: v, cu: f.s[2], go: 1 });
+          now2 = f.n;
+          t0 = Q.length > 7 ? 1.05 : 1.6;
+          beep(170, 0.12);
+        }
+        let mv = 0;
+        for (let k = 0; k < 6; k++) {
+          const e = d / 6;
+          for (const b of [...B, J]) {
+            const s = roll(b, e, b == J ? 2.4 : 3);
+            mv = Math.max(mv, s);
+            if (b != J && b.go && s > 0.2) {
+              const f = 0.62 * Math.pow(1 - Math.min(1, s / b.v0), 0.7) * b.cu, l = Math.hypot(b.vx, b.vy), nx = b.vy / l, ny = -b.vx / l;
+              b.vx += nx * f * e;
+              b.vy += ny * f * e;
+            } else if (b != J && !s) b.go = 0;
+          }
+          for (let x = 0; x < B.length; x++) {
+            if (bump(B[x], J, 0.7) > 0.3) beep(1300, 0.05);
+            for (let y = x + 1; y < B.length; y++) if (bump(B[x], B[y], 0.85) > 0.3) {
+              beep(700, 0.06);
+              B[y].go = B[x].go = 0;
+            }
+          }
+        }
+        if (!Q.length && !mv && d && (still += d) > 1.1) return close();
+      }
+      const cy = J.y - 10.5, P = persp(w, h, cy, 3.7, 0.16);
+      lawn(g, w, h, P, cy);
+      const O = [...B, J].filter((b) => b.y > cy + 0.8 && Math.abs(b.x) < 14).sort((x, y) => y.y - x.y), best = [...B].filter((b) => !b.vy).sort((x, y) => D(x) - D(y)).slice(0, 3);
+      for (const b of O) {
+        const z = P(b.x, b.y);
+        if (b == J) {
+          const R = b.r * z[2];
+          shade(g, z[0], z[1], R * 1.1, R * 0.4);
+          orb(g, z[0], z[1] - R, R, "#fff", "#d8cf9a");
+        } else wood(g, z, b.r, b.col);
+      }
+      g.lineJoin = "round";
+      const tx = (s, x, y, z) => {
+        g.font = `800 ${z}px "Baloo 2",sans-serif`;
+        g.strokeStyle = "rgba(20,40,20,.8)";
+        g.lineWidth = z / 4;
+        g.strokeText(s, x, y);
+        g.fillStyle = "#fff";
+        g.fillText(s, x, y);
+      }, f1 = Math.max(15, Math.min(w * 0.022, h * 0.06));
+      for (const b of O) if (b != J && (b.vy || best.includes(b))) {
+        const z = P(b.x, b.y);
+        tx(b.n, z[0], z[1] - b.r * z[2] * 2 - 6, f1);
+      }
+      if (st == "wait") {
+        const F = field();
+        tx(`${F.filter((f) => f.s).length} of ${F.length} ready`, w / 2, h * 0.62, f1 * 2);
+        tx("Everyone line up one bowl on your phone", w / 2, h * 0.75, f1 * 1.2);
+      } else {
+        if (B.some((b) => b.go)) tx("Bowling: " + now2, w / 2, h * 0.13, f1 * 1.4);
+        if (best[0] && D(best[0]) < 9) tx(`Closest: ${best[0].n}, ${D(best[0]) < 1 ? Math.round(D(best[0]) * 100) + " cm" : D(best[0]).toFixed(1) + " m"}`, w / 2, h - 14, f1 * 1.3);
+      }
+    } };
+  }, aimPhone2 = function(c, i, el) {
+    const A = aimBowl2(c, i, el);
+    Z = { c, i, el, up: null, end() {
+    }, tick() {
+      if (!shotOf(c, i)) A();
+    } };
   }, headView2 = function(cv, c, i) {
     var _a, _b;
     const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(devicePixelRatio || 1, 2);
@@ -149,8 +330,14 @@
     orb(g, w / 2, h / 2, s * 0.16, "#fff", "#d8cf9a");
     const L = [];
     const me = (_b = (_a = S.done[key(c)]) == null ? void 0 : _a.h) == null ? void 0 : _b[i];
-    if (me && S.name) L.push([S.name, S.av, me]);
-    for (const p of onl.values()) if (p.h && p.hc == c.start % 1e9 && p.hi == i) L.push([p.n, p.av, p.h]);
+    if (c.sg) {
+      const b = c.br && c.br.q == aqid(c, i) ? c.br.r : {};
+      for (const [n, a, u] of [...[...onl.values()].map((p) => [p.n, p.av, p.u]), [S.name, S.av, S.uid]]) if (b[u] && b[u][1] >= 0) L.push([n, a, [[b[u][2], b[u][3]]]]);
+      L.sort((x, y) => Math.hypot(...y[2][0]) - Math.hypot(...x[2][0]));
+    } else if (me && S.name) L.push([S.name, S.av, me]);
+    if (!c.sg) {
+      for (const p of onl.values()) if (p.h && p.hc == c.start % 1e9 && p.hi == i) L.push([p.n, p.av, p.h]);
+    }
     let best = null;
     for (const [n, a, l] of L) for (const q of l) {
       const d = Math.hypot(q[0], q[1]);
@@ -163,7 +350,7 @@
       y /= m;
       const X = w / 2 + x * s, Y = h / 2 - y * s;
       orb(g, X, Y, s * 0.24, shadeC(COL[a], 1.4), shadeC(COL[a], 0.5));
-      if (!j || best && best[2] == q) {
+      if (c.sg ? L.length - L.findIndex((z) => z[0] == n && z[2] == l) <= 4 || n == S.name : !j || best && best[2] == q) {
         g.font = '800 14px "Baloo 2",sans-serif';
         g.strokeStyle = "rgba(20,40,20,.8)";
         g.lineWidth = 4;
@@ -174,7 +361,7 @@
     });
     return best;
   }, mount2 = function(c, i, el) {
-    if (c.type == 6) return bowls2(c, i, el);
+    if (c.type == 6) return c.sg ? (S.role == "tv" ? greenTV2 : aimPhone2)(c, i, el) : bowls2(c, i, el);
     const g = fg(c, i), r = rng(fgi(c, i) * 31 + Math.floor(c.start / 1e4) % 360 + (S.role == "tv" ? 5e3 : 0));
     r();
     const t0 = performance.now(), x = g[3], y = g[4], t = () => (performance.now() - t0) / 1e3;
@@ -722,6 +909,7 @@
   }, paintAll2 = function() {
     app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", "Join on this phone<small>Everyone taps this one</small>", "main")}${btn("tv", "Run the TV<small>One person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div></div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
   }, pace2 = function(c, a) {
+    var _a;
     if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
     if (S.pz && c.hold == null && !(a.s == "q" && (c.type == 4 || c.type == 6) && a.f == 1)) {
       c.hold = el0(c);
@@ -742,11 +930,15 @@
       if (P.length == onl.size && a.left < 40 && !c.more) jump(6);
       return;
     }
+    if (c.type == 6 && c.sg == null && a.s == "q") {
+      c.sg = P.length > 1 ? 1 : 0;
+      save();
+    }
     if (!P.length) return;
     const h = S.hp && S.name, go = c.type == 4 || c.type == 6 ? 1 : 0;
     if (a.f == go && a.el > 1) {
       const q = aqid(c, a.i);
-      if (P.every((p) => p.aq == q) && (!h || ans(c, a.i) != null || c.type == 2)) jump(0.8);
+      if ((P.every((p) => p.aq == q) || c.sg && ((_a = c.br) == null ? void 0 : _a.q) == q && P.filter((p) => p.aq == q).length >= P.length - 1) && (!h || ans(c, a.i) != null || c.type == 2)) jump(0.8);
     } else if (c.type == 2 && a.f == 1 && (h ? ans(c, a.i) != null && a.el > 1 : a.el > 2.2)) jump(0.1);
     else if (c.type == 3 && linked() && (a.f == 1 ? a.el > 5.5 : a.f == 2 && a.el > 4.5)) jump(0.1);
   }, gossip2 = function(c, a) {
@@ -760,7 +952,7 @@
     if (c.type == 4 || c.type == 6) return L[0][1] ? `Best: ${t}, +${L[0][1]}` : "Nobody scored!";
     return "";
   }, loop2 = function() {
-    var _a;
+    var _a, _b, _c;
     const c = S.cur;
     if (c) pace2(c, at(c));
     const a = c && at(c);
@@ -846,8 +1038,8 @@
         }
       }
       const hc = $("#head");
-      if (hc && c.type == 6 && a.s == "q" && hc.dataset.k != onlv) {
-        hc.dataset.k = onlv;
+      if (hc && c.type == 6 && a.s == "q" && hc.dataset.k != onlv + (((_b = c.br) == null ? void 0 : _b.q) || "")) {
+        hc.dataset.k = onlv + (((_c = c.br) == null ? void 0 : _c.q) || "");
         headView2(hc, c, a.i);
       }
       if ((c.type == 4 || c.type == 6) && a.s == "q" && a.f == 1) {
@@ -865,7 +1057,7 @@
     music2(c, a);
     requestAnimationFrame(loop2);
   };
-  var bowls = bowls2, headView = headView2, mount = mount2, tune = tune2, music = music2, phone = phone2, tv = tv2, draw = draw2, paintAll = paintAll2, pace = pace2, gossip = gossip2, loop = loop2;
+  var bowls = bowls2, aimBowl = aimBowl2, greenTV = greenTV2, aimPhone = aimPhone2, headView = headView2, mount = mount2, tune = tune2, music = music2, phone = phone2, tv = tv2, draw = draw2, paintAll = paintAll2, pace = pace2, gossip = gossip2, loop = loop2;
   const QR = '<svg viewBox="0 0 37 37"><path stroke="#2b0b0d" d="M2 2.5h7m4 0h11m1 0h1m2 0h7m-33 1h1m5 0h1m4 0h1m1 0h3m1 0h1m6 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h6m1 0h2m1 0h1m1 0h3m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m2 0h1m2 0h1m5 0h4m-25 1h1m1 0h5m2 0h2m2 0h5m2 0h1m3 0h1m1 0h5m-28 1h1m1 0h1m1 0h1m2 0h1m1 0h1m5 0h4m1 0h1m2 0h2m1 0h2m-31 1h2m2 0h4m2 0h2m3 0h2m1 0h1m3 0h1m2 0h1m2 0h1m1 0h2m-31 1h4m3 0h1m2 0h2m1 0h2m3 0h1m1 0h1m3 0h1m2 0h5m-33 1h1m5 0h2m2 0h2m3 0h1m2 0h1m2 0h2m5 0h2m2 0h1m-33 1h4m1 0h1m2 0h2m1 0h6m3 0h1m4 0h2m3 0h3m-32 1h1m2 0h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h1m2 0h1m2 0h5m1 0h1m-32 1h3m2 0h1m5 0h1m1 0h2m1 0h1m1 0h4m2 0h3m2 0h2m-30 1h3m2 0h2m3 0h1m4 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-33 1h1m2 0h3m2 0h14m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h1m2 0h2m7 0h3m2 0h3m2 0h1m1 0h2m1 0h2m-30 1h2m3 0h7m2 0h3m2 0h1m2 0h2m1 0h6m-28 1h2m1 0h2m3 0h2m1 0h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-33 1h2m1 0h1m3 0h4m1 0h2m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h1m1 0h1m1 0h2m2 0h2m2 0h3m1 0h1m2 0h1m2 0h1m2 0h2m2 0h1m-32 1h1m1 0h3m2 0h1m4 0h1m1 0h2m5 0h2m1 0h8m-32 1h1m2 0h4m3 0h6m1 0h1m4 0h7m1 0h1m-23 1h1m1 0h1m1 0h3m3 0h3m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h2m1 0h1m1 0h2m2 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h4m2 0h6m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m2 0h2m2 0h1m1 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h3m7 0h2m2 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m5 0h1m2 0h2m1 0h2m1 0h1m2 0h2m1 0h2m-31 1h1m5 0h1m4 0h1m1 0h2m1 0h1m2 0h4m2 0h1m2 0h3m-31 1h7m1 0h1m3 0h2m2 0h2m5 0h5m1 0h3"/></svg>';
   const QUIZ = [
     ["How many legs does a lobster have, counting its claws?", "10", "6", "8", "14"],
@@ -970,7 +1162,7 @@
     { n: "Split the room", d: "Pick a side, then hold your phone up.", k: 6, ph: [10, 8, 7], max: 600, packs: 4 },
     { n: "Frenzy", d: "15 lightning mini-games from a stash of 135.", k: 15, ph: [4, 10, 4], max: 1500, packs: 9 },
     { n: "Imposter", d: "One of you doesn't know the secret word.", k: 1, ph: [1], max: 400, packs: 1 },
-    { n: "Bowls", d: "Four ends on the green. Get closest to the jack.", k: 4, ph: [4, 32, 8], max: 640, packs: 3 },
+    { n: "Bowls", d: "One bowl each, one green. Get closest to the jack.", k: 4, ph: [4, 42, 8], max: 640, packs: 3 },
     { n: "Name that carol", d: "The TV plays a Christmas tune. Name it fast.", k: 8, ph: [15, 6], max: 800, packs: 2 }
   ];
   const JB = "e e e2 e e e2 e g c1.5 d.5 e4 f f f1.5 f.5 f e e e.5 e.5", TU = [
@@ -1851,6 +2043,26 @@
     }
   };
   const headOf = (J, B) => B.map((b) => [+(b.x - J.x).toFixed(2), +(b.y - J.y).toFixed(2)]);
+  const shotOf = (c, i) => {
+    var _a, _b;
+    return (_b = (_a = S.done[key(c)]) == null ? void 0 : _a.shot) == null ? void 0 : _b[i];
+  };
+  const takeRes = (c, b) => {
+    var _a;
+    if (typeof b.q != "number" || !b.r || typeof b.r != "object" || ((_a = c.br) == null ? void 0 : _a.q) == b.q) return;
+    const i = b.q - aqid(c, 0);
+    if (!(i >= 0 && i < 4)) return;
+    const o = {};
+    for (const u of Object.keys(b.r).slice(0, 24)) {
+      const v = b.r[u];
+      if (Array.isArray(v) && v.length == 4 && v.every((n) => typeof n == "number" && isFinite(n))) o[u] = [clamp(v[0], 0, 200), clamp(v[1], -1, 9999), clamp(v[2], -40, 40), clamp(v[3], -40, 40)];
+    }
+    c.br = { q: b.q, r: o };
+    const m = o[S.uid];
+    if (m && ans(c, i) == null) put(c, i, m[1] < 0 ? "No bowl played" : (m[1] < 100 ? m[1] + " cm" : (m[1] / 100).toFixed(1) + " m") + " from the jack", m[0]);
+    save();
+    K = "";
+  };
   const COL = ["#ffc629", "#54c3f1", "#ffa3c7", "#7ed957", "#ff8a3c", "#c9a3ff", "#fff3dc", "#38d0b8", "#f26d85", "#a8b8ff", "#c8e64c", "#b98a5e", "#9aa3ad", "#ffb8a0", "#5f8bff", "#e8a0f0"], CR = ["#d92f1f", "#ffc629", "#2b0b0d", "#ffa3c7", "#54c3f1", "#ffc629", "#d92f1f", "#fff3dc"];
   const blob = (n) => {
     const i = n % 8, m = ["M36 66q14 14 28 0", "M38 64h24q-2 15-12 15t-12-15", "M40 70h20", "M38 66q12 10 24 0", "M42 64a8 9 0 1 0 16 0a8 9 0 1 0-16 0", "M36 68q7-7 14 0t14 0", "M38 64q12 16 24 0z", "M40 68q12 8 22-4"][i];
@@ -1981,8 +2193,10 @@
     return `<div class="lb">${l.slice(0, n).map((b, i) => `<span${b.me ? ' class="me"' : ""}>${i + 1}. ${esc(b.n)} <b>${b.p}</b></span>`).join("")}</div>`;
   };
   const bwH = (c, a, tv3) => {
+    var _a;
     const v = ans(c, a.i), play = !tv3 || S.hp && S.name;
-    if (a.f == 0) return `<div class="mid"><h2 class="pop">End ${a.i + 1}: ${["one bowl to beat", "two to beat", "it gets crowded", "the big finish"][a.i]}</h2><p>Three bowls each. Finish closer to the white jack than the grey ones.</p></div>`;
+    if (a.f == 0) return `<div class="mid"><h2 class="pop">End ${a.i + 1}: ${c.sg ? ["find your line", "settle in", "it gets personal", "the big finish"][a.i] : ["one bowl to beat", "two to beat", "it gets crowded", "the big finish"][a.i]}</h2><p>${c.sg ? "One bowl each, all on the same green. Closest to the white jack wins, and yes, you can knock people away." : "Three bowls each. Finish closer to the white jack than the grey ones."}</p></div>`;
+    if (c.sg && a.f == 1 && (tv3 ? ((_a = c.br) == null ? void 0 : _a.q) != aqid(c, a.i) : v == null)) return !tv3 && shotOf(c, a.i) ? '<div class="mid"><h2 class="pop">Bowl away!</h2><p>Eyes on the TV.</p></div>' : '<div class="gz" id="gz"></div>';
     if (a.f == 1 && play && v == null) return '<div class="gz" id="gz"></div>';
     return `<div class="hd">${play ? `<h2>${v == null ? "No bowls played" : v}${a.f == 2 ? ` <span class="pop">+${pts(c, a.i)}</span>` : ""}</h2>` : `<h2>${a.f == 2 ? `End ${a.i + 1}` : "Bowls are rolling"}</h2>`}<div class="hw"><canvas id="head"></canvas></div>${a.f == 2 ? lbH(tv3 ? 6 : 4) : ""}</div>`;
   };
@@ -2008,11 +2222,11 @@
             tvOn = true;
             if (!rc) {
               rc = cln(d.r, 99999);
-              tk = { x: d.x === 2 ? 2 : 1, sh: typeof d.sh == "number" && isFinite(d.sh) ? clamp(d.sh, -36e5, 36e5) : 0, ho: typeof d.ho == "number" && isFinite(d.ho) ? d.ho : null };
+              tk = { sg: d.sg === 1 ? 1 : 0, br: d.br && typeof d.br == "object" ? d.br : null, x: d.x === 2 ? 2 : 1, sh: typeof d.sh == "number" && isFinite(d.sh) ? clamp(d.sh, -36e5, 36e5) : 0, ho: typeof d.ho == "number" && isFinite(d.ho) ? d.ho : null };
             }
           }
           if (p.sameTab || p.kind != "viewer" || !d || typeof d != "object" || !d.n) continue;
-          m.set(p.peer, { n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
+          m.set(p.peer, { n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), sq: cln(d.sq, 1e11), so: Array.isArray(d.so) && d.so.length == 3 && d.so.every((v) => typeof v == "number" && isFinite(v)) ? [clamp(d.so[0], -1, 1), clamp(d.so[1], 0, 1), d.so[2] < 0 ? -1 : 1] : null, lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
         }
         onl = m;
         onlv = "" + Date.now();
@@ -2034,6 +2248,8 @@
           if (tk && S.cur && S.cur.code == rc) {
             S.cur.sh = tk.sh;
             S.cur.x = tk.x;
+            S.cur.sg = tk.sg;
+            if (tk.br && S.cur.type == 6) takeRes(S.cur, tk.br);
             if (tk.ho != null) S.cur.hold = tk.ho;
             else delete S.cur.hold;
           }
@@ -2068,13 +2284,18 @@
     var _a, _b, _c, _d;
     const c = S.cur;
     if (!c || c.type != 6) return {};
-    const a = at(c), h = (_c = (_a = S.done[key(c)]) == null ? void 0 : _a.h) == null ? void 0 : _c[(_b = a.i) != null ? _b : 3];
+    const a = at(c);
+    if (c.sg) {
+      const o = a.s == "q" ? shotOf(c, a.i) : null;
+      return o ? { sq: aqid(c, a.i), so: o } : {};
+    }
+    const h = (_c = (_a = S.done[key(c)]) == null ? void 0 : _a.h) == null ? void 0 : _c[(_b = a.i) != null ? _b : 3];
     return h ? { hc: c.start % 1e9, hi: (_d = a.i) != null ? _d : 3, h } : {};
   };
   setInterval(() => {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e, _f;
     if (!room) return;
-    const k = S.role == "phone" && !S.solo && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" ? { tv: 1, ...S.hp ? myv() : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_b = S.cur) == null ? void 0 : _b.sh) || 0, x: ((_c = S.cur) == null ? void 0 : _c.x) || 1, ...((_d = S.cur) == null ? void 0 : _d.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
+    const k = S.role == "phone" && !S.solo && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" ? { tv: 1, ...S.hp ? myv() : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_b = S.cur) == null ? void 0 : _b.sh) || 0, x: ((_c = S.cur) == null ? void 0 : _c.x) || 1, sg: ((_d = S.cur) == null ? void 0 : _d.sg) || 0, ...((_e = S.cur) == null ? void 0 : _e.br) ? { br: S.cur.br } : {}, ...((_f = S.cur) == null ? void 0 : _f.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
     if (j != sent) {
       sent = j;
       room.presence({ k }).catch(() => {
@@ -2098,9 +2319,9 @@
     K = "";
   };
   const vk = () => {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
     const pv = S.prev && live(S.prev), a = S.cur && at(S.cur);
-    return [S.role, S.solo, pv, sub, ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_e = (_d = S.done[key(S.cur)]) == null ? void 0 : _d.a) != null ? _e : "") + ((_g = (_f = S.done[key(S.cur)]) == null ? void 0 : _f.me) != null ? _g : "") : Object.keys(S.done).length, S.board.length, sub == "board" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
+    return [S.role, S.solo, pv, sub, ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_d = S.cur) == null ? void 0 : _d.sg, (_f = (_e = S.cur) == null ? void 0 : _e.br) == null ? void 0 : _f.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_h = (_g = S.done[key(S.cur)]) == null ? void 0 : _g.shot) != null ? _h : "") + JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.a) != null ? _j : "") + ((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.me) != null ? _l : "") : Object.keys(S.done).length, S.board.length, sub == "board" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
   };
   let pq = "";
   const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
