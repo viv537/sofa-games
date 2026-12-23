@@ -31,7 +31,7 @@
       save2();
       const m = mine().map(D).sort((a, b) => a - b), hs = Math.min(...o.H.map(D)), sh = m.filter((d) => d < hs).length;
       if (!m.length) return put(c, i, "No bowls played", 0);
-      put(c, i, `${m[0] < 1 ? Math.round(m[0] * 100) + " cm" : m[0].toFixed(1) + " m"} from the jack${sh ? `, ${sh} ${sh == 1 ? "shot" : "shots"}` : ""}`, clamp(100 - m[0] * 24, 0, 100) + sh * 20);
+      put(c, i, `${m[0] < 1 ? Math.round(m[0] * 100) + " cm" : m[0].toFixed(1) + " m"} from the jack${sh ? `, ${sh} ${sh == 1 ? "shot" : "shots"}` : ""}`, clamp(100 - m[0] * 28, 0, 100) + sh * 20);
     };
     Z = { c, i, el, up: null, end: close, tick() {
       const v = (performance.now() - t0) / 1e3, d = Math.min(0.05, v - lt);
@@ -236,10 +236,10 @@
           const v = t();
           if (v > 0.3) {
             const d = v - x;
-            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(d) * 55);
+            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(d) * 65);
           }
         });
-        ti = (v) => P(v < 2 ? (y ? x - v : v).toFixed(1) : "Tap to stop");
+        ti = (v) => P(v < 1.4 ? (y ? x - v : v).toFixed(1) : "Tap to stop");
       },
       react() {
         const go = 2 + r() * 4.5;
@@ -248,7 +248,7 @@
         on(() => {
           if (!lit) return done("Too early!", 0);
           const m = Math.round(performance.now() - lit);
-          done(m + " milliseconds", 100 - (m - 280) / 7);
+          done(m + " milliseconds", 100 - (m - 260) / 5.5);
         });
         ti = (v) => {
           if (lit) return;
@@ -305,7 +305,7 @@
         en = () => done(n + " swaps", n * 2);
       },
       odd() {
-        const n = 35, k = Math.floor(r() * n);
+        const n = 45, k = Math.floor(r() * n);
         let bad = 0;
         grid(Array.from({ length: n }, (_, j) => j == k ? y : x), (j, b) => {
           if (j == k) done(`Found it in ${t().toFixed(1)}s`, fast() - bad * 20);
@@ -316,7 +316,7 @@
         });
       },
       find() {
-        const p = ["🐶", "🍕", "🚗", "🌵", "🎲", "🐠", "🍄", "👟", "🎩", "🔑", "🌈", "🧀", "🐢", "🎁", "🍉", "☂️", "🧸", "🎯"], n = 48, k = Math.floor(r() * n);
+        const p = ["🐶", "🍕", "🚗", "🌵", "🎲", "🐠", "🍄", "👟", "🎩", "🔑", "🌈", "🧀", "🐢", "🎁", "🍉", "☂️", "🧸", "🎯"], n = 60, k = Math.floor(r() * n);
         let bad = 0;
         grid(Array.from({ length: n }, (_, j) => j == k ? x : p[Math.floor(r() * p.length)]), (j, b) => {
           if (j == k) done(`Found it in ${t().toFixed(1)}s`, fast() - bad * 20);
@@ -635,12 +635,12 @@
     else if (a.f == 0 && music2.k != w && tune2((c.sub * 8 + a.i) % 16, 0.34, w)) music2.k = w;
   }, phone2 = function() {
     var _a;
-    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span><span class="score">${total()} pts</span></header>`;
+    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span><span class="score">${(c == null ? void 0 : c.hold) != null ? "Paused" : total() + " pts"}</span></header>`;
     let m = "";
     if (!S.name || sub == "me") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Who's playing?</h2><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(S.name)}"><div class="avs">${COL.map((_, i) => `<button data-a="av" data-v="${i}" aria-label="Character ${i + 1}" aria-pressed="${i == S.av}">${av(i)}</button>`).join("")}</div>${btn("named", "That's me", "main")}</div></div>`;
     if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practice a round</h2><p>Just you, no TV needed. Practice points don't count.</p>${T.map((t, i) => i == 5 ? "" : `<button data-a="solo" data-v="${i}" class="c${i % 4}">${t.n}</button>`).join("")}<p>Imposter needs at least three people, so there's no practice for that one.</p></div></div>`;
     if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Rejoin the round", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
-    if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}</p><div class="big num" id="cd"></div><h2>You're in!</h2>${S.solo ? `<p>${T[c.type].d}</p>` : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
+    if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}${c.x == 2 ? ": double points!" : ""}</p><div class="big num" id="cd"></div><h2>You're in!</h2>${S.solo ? `<p>${T[c.type].d}</p>` : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
     else if (a.s == "end") {
       let p = 0;
       for (const i in rec(c).p) p += rec(c).p[i];
@@ -665,13 +665,13 @@
     return `<div class="ph">${hd}${m}</div>`;
   }, tv2 = function() {
     const c = S.cur, a = c && at(c), hs = S.hp && S.name;
-    const hd = (x = "") => `<header>${bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${!c && live(S.prev) ? btn("resume", "Back to live round", "main") : ""}</header>`;
+    const hd = (x = "") => `<header>${bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${c && c.type != 5 && a.s != "end" ? btn("pause", S.pz ? "Resume" : "Pause", "quiet") : ""}${!c && live(S.prev) ? btn("resume", "Back to live round", "main") : ""}</header>`;
     const W = (b2) => `<div class="tv">${b2}</div>`, tall = innerHeight > innerWidth && !window.IS_TV && !S.up;
     if (tall && sub != "setup" && (!c || a.s != "q")) return `<div class="ph"><header>${bk}</header><div class="mid"><svg class="turn" viewBox="0 0 120 90"><rect x="8" y="8" width="104" height="66" rx="6" fill="#2b0b0d"/><rect x="13" y="13" width="94" height="56" rx="2" fill="#ffc629"/><path d="M40 82h40" stroke="#2b0b0d" stroke-width="7" stroke-linecap="round"/><rect x="36" y="26" width="48" height="28" rx="5" fill="#d92f1f" stroke="#2b0b0d" stroke-width="4"/></svg><h2>Turn this phone sideways</h2><p>The TV copies the shape of your phone, so sideways fills the whole screen.</p><p>Nothing happening? Turn off rotation lock in Control Centre. If it still stays upright, open the game in Safari instead of the Claude app.</p>${btn("up", "Carry on upright", "quiet")}</div></div>`;
     if (sub == "setup") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>This is the TV screen</h2><p>Mirror this phone to the TV and turn it sideways. You can still play: tap answers right here and nothing on screen will give you away.</p><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}">${btn("tvgo", "Start hosting and play too", "main")}${btn("tvonly", "Just host from this screen")}</div></div>`;
     if (!c) {
       if (sub == "bar") {
-        const L = stand(), known = onl.size > 0, mx = known ? Math.max(...L.map((b2) => b2.p), 10) : S.tvr.reduce((s, t) => s + T[t].max, 0) || 800, V = Math.round(bar * mx / 10) * 10, up = L.filter((b2) => b2.p > V), win = known && up.length && (up.length == 1 || bar >= 0.98 && up.every((b2) => b2.p == up[0].p));
+        const L = stand(), known = onl.size > 0, mx = known ? Math.max(...L.map((b2) => b2.p), 10) : S.tvr.reduce((s, t) => s + T[t].max, 0) || 800, V = known ? Math.round(bar * mx) : Math.round(bar * mx / 10) * 10, up = L.filter((b2) => b2.p > V), win = known && up.length && up.every((b2) => b2.p == up[0].p);
         return W(hd() + (win ? `<div class="q"><p style="font-size:1.3em">${up.length > 1 ? "They cannot be split" : "Last one standing"}</p><h2 class="pop" style="font-size:clamp(44px,15vmin,150px);color:var(--y)">${up.map((b2) => esc(b2.n)).join(" and ")}</h2><div class="win">${up.map((b2) => {
           var _a;
           return av((_a = b2.av) != null ? _a : 0);
@@ -685,12 +685,12 @@
         }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "Back to rounds")}</div>`);
       }
       if (sub == "impn") return W(hd() + `<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn("n", "−", "", "-1")}<span class="big num" style="min-width:2ch">${S.n}</span>${btn("n", "+", "", "1")}</div><p>Count yourself in. You'll peek on someone else's phone, because this one is on the TV.</p>${btn("go", "Start Imposter", "main", "5")}</div>`);
-      return W(hd() + `<h2>Pick a round</h2><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="row">${btn("bar", "Last one standing")}${btn("board", "Leaderboard")}${btn("music", S.music === false ? "Carols off" : "Carols on")}${window.PARTY ? btn("party", "Invite players") : ""}<span class="sp"></span>${btn("newgame", show ? "Tap again to wipe scores" : "New game", "quiet")}</div>`);
+      return W(hd() + `<h2>Pick a round</h2><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="row">${btn("mix", "Party mix: play them all", "main")}${btn("bar", "Last one standing")}${btn("board", "Leaderboard")}${btn("music", S.music === false ? "Carols off" : "Carols on")}${window.PARTY ? btn("party", "Invite players") : ""}<span class="sp"></span>${btn("newgame", show ? "Tap again to wipe scores" : "New game", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
-    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>Type this code on your phone</p><div class="big code">${c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${T[c.type].d}</p><div class="row" style="margin-top:10px">${btn("more", "Need more time? New code")}</div></div></div>`);
+    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>Type this code on your phone</p><div class="big code">${c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : T[c.type].d}</p><div class="row" style="margin-top:10px">${btn("more", "Need more time? New code")}</div></div></div>`);
     if (a.s == "end") {
-      return W(hd(T[c.type].n) + `<div class="q"><h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>${lbH(16)}${hs ? `<h2>${esc(S.name)} has ${total()}</h2>` : ""}</div><div class="row" style="justify-content:center">${btn("bar", "Last one standing", "main")}${btn("board", "Leaderboard")}${btn("menu", "Next round")}</div>`);
+      return W(hd(T[c.type].n) + `<div class="q">${((st2) => st2 ? `<p>${T[c.type].n} winner</p><h2 class="pop" style="color:var(--y)">${esc(st2.win.n)}, +${st2.win.g}</h2>${st2.up ? `<p>Biggest climb: ${esc(st2.up.n)}, up ${st2.up.d} places</p>` : ""}` : '<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix ? `<b class="nx">${S.mix.i + 1 < S.mix.q.length ? "Next: " + T[S.mix.q[S.mix.i + 1]].n + (S.mix.i + 2 == S.mix.q.length ? ", double points," : "") : "Next: the final showdown"} in <span id="mx"></span></b>${btn("mixnow", "Start now", "main")}${btn("mixoff", "Stop the mix", "quiet")}` : btn("bar", "Last one standing", "main") + btn("board", "Leaderboard") + btn("menu", "Next round")}</div>`);
     }
     if (a.s == "imp") {
       const I = imp(c);
@@ -708,7 +708,7 @@
       const q = item(c, i).q, v = ans(c, i);
       b = (a.f == 1 ? `<div class="q"><h2 class="pop huge">Phones up!</h2>${hs ? `<h2>${esc(S.name)}: ${v ? q[v.s] : "no pick"}</h2>` : ""}</div>` : a.f == 2 ? `<div class="q"><h2>${linked() ? ((n) => n[0] == n[1] ? `Dead heat, ${n[0]} each` : `${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0] > n[1] ? 0 : 1]}`)(sides(c, i)) : "Count them. Which side won?"}</h2><p style="font-size:1.3em">Bigger side gets 100 points. A tie means everyone does.</p>${hs && v && !linked() ? v.w == null ? `<div class="row">${esc(S.name)} on the bigger side? ${btn("crowd", "Yes", "main", "1")}${btn("crowd", "No", "", "0")}</div>` : `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}</div>` : `<div class="q"><h2>Which side are you on?</h2></div>`) + `<div class="opts" style="max-height:38vh">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join("")}</div>`;
     } else if (c.type == 6) b = bwH(c, a, 1);
-    else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2>How did you do?</h2>${lbH(8)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p></div>`);
+    else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p></div>`);
     const sd = onl.size > 1 && c.type != 4 && c.type != 6;
     return W(hd(st + ((c.type < 4 || c.type == 7) && a.f == 0 ? lk : "")) + timer() + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
   }, draw2 = function() {
@@ -721,12 +721,57 @@
     }
   }, paintAll2 = function() {
     app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", "Join on this phone<small>Everyone taps this one</small>", "main")}${btn("tv", "Run the TV<small>One person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div></div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
+  }, pace2 = function(c, a) {
+    if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
+    if (S.pz && c.hold == null && !(a.s == "q" && (c.type == 4 || c.type == 6) && a.f == 1)) {
+      c.hold = el0(c);
+      K = "";
+      save();
+    }
+    if (!S.pz && c.hold != null) {
+      c.sh = c.hold - (now() - c.start);
+      delete c.hold;
+      K = "";
+      save();
+    }
+    if (c.hold != null || !onl.size) return;
+    const P = inr(c), jump = (to) => {
+      if (a.left > to + 0.3) c.sh = (c.sh || 0) + (a.left - to) * 1e3;
+    };
+    if (a.s == "lobby") {
+      if (P.length == onl.size && a.left < 40 && !c.more) jump(6);
+      return;
+    }
+    if (!P.length) return;
+    const h = S.hp && S.name, go = c.type == 4 || c.type == 6 ? 1 : 0;
+    if (a.f == go && a.el > 1) {
+      const q = aqid(c, a.i);
+      if (P.every((p) => p.aq == q) && (!h || ans(c, a.i) != null || c.type == 2)) jump(0.8);
+    } else if (c.type == 2 && a.f == 1 && (h ? ans(c, a.i) != null && a.el > 1 : a.el > 2.2)) jump(0.1);
+    else if (c.type == 3 && linked() && (a.f == 1 ? a.el > 5.5 : a.f == 2 && a.el > 4.5)) jump(0.1);
+  }, gossip2 = function(c, a) {
+    const q = aqid(c, a.i), L = [...onl.values()].filter((p) => p.aq == q).map((p) => [p.n, p.lp, p.lv]);
+    if (S.hp && S.name && ans(c, a.i) != null) L.push([S.name, pts(c, a.i), +ans(c, a.i) || 0]);
+    if (L.length < 2) return "";
+    L.sort((x, y) => y[1] - x[1]);
+    const n = L.filter((x) => x[1] > 0).length, t = L[0][0];
+    if (qz(c)) return n ? `${n == L.length ? "Everyone" : n + " of " + L.length} got it. Fastest: ${t}` : "Nobody got that one!";
+    if (c.type == 2) return `Closest: ${t} with ${L[0][2]}`;
+    if (c.type == 4 || c.type == 6) return L[0][1] ? `Best: ${t}, +${L[0][1]}` : "Nobody scored!";
+    return "";
   }, loop2 = function() {
-    const c = S.cur, a = c && at(c);
+    var _a;
+    const c = S.cur;
+    if (c) pace2(c, at(c));
+    const a = c && at(c);
     const q = a ? a.i + "_" + a.f + c.code : "";
     if (q != pq) {
       pq = q;
       pick = null;
+      if (S.role == "tv" && a) {
+        if (a.s == "lobby" || a.s == "q" && a.i == 0 && a.f == 0 && ((_a = S.base) == null ? void 0 : _a.code) != c.code) snap(c);
+        if (a.s == "end") mixAt = Date.now() + 14e3;
+      }
       if (a && a.s == "end") {
         tada();
         if (S.role == "tv" && !c.cnt) {
@@ -744,6 +789,14 @@
       K = k;
       draw2();
     }
+    if (a && a.s == "end" && S.role == "tv" && S.mix) {
+      const w = Math.ceil((mixAt - Date.now()) / 1e3), e = $("#mx");
+      if (e) e.textContent = Math.max(0, w);
+      if (w <= 0) {
+        mixGo();
+        return requestAnimationFrame(loop2);
+      }
+    }
     if (a) {
       const l = Math.ceil(a.left);
       const cd = $("#cd");
@@ -751,8 +804,8 @@
       const as = $("#as");
       if (as) {
         const h = stand().slice(0, 10).map((b, i) => {
-          var _a;
-          return `<div><em>${i + 1}</em>${av((_a = b.av) != null ? _a : 0)}<span>${esc(b.n)}</span><b>${b.p}</b></div>`;
+          var _a2;
+          return `<div><em>${i + 1}</em>${av((_a2 = b.av) != null ? _a2 : 0)}<span>${esc(b.n)}</span><b>${b.p}</b></div>`;
         }).join("");
         if (as.k != h) {
           as.k = h;
@@ -763,7 +816,9 @@
       const ct = $("#cnt");
       if (ct) {
         let x = "";
-        if (onl.size && a.s == "lobby") x = `${onl.size + (S.hp ? 1 : 0)} players ready`;
+        if (c.hold != null) x = "Paused";
+        else if (a.s == "q" && a.f == T[c.type].ph.length - 1 && onl.size) x = gossip2(c, a);
+        else if (onl.size && a.s == "lobby") x = `${onl.size + (S.hp ? 1 : 0)} players ready`;
         else if (onl.size && a.s == "q" && c.type != 6 && a.f == (c.type == 4 ? 1 : 0)) {
           const q2 = aqid(c, a.i);
           let k2 = S.hp && ans(c, a.i) != null ? 1 : 0;
@@ -771,6 +826,8 @@
           x = `${k2} of ${onl.size + (S.hp ? 1 : 0)} ${c.type == 4 ? "done" : "answered"}`;
         }
         if (ct.textContent != x) ct.textContent = x;
+        const bg = $("#big");
+        if (bg && x && bg.textContent != x) bg.textContent = x;
       }
       const tb = $("#tb");
       if (tb) tb.style.transform = `scaleX(${a.left / a.dur})`;
@@ -808,12 +865,12 @@
     music2(c, a);
     requestAnimationFrame(loop2);
   };
-  var bowls = bowls2, headView = headView2, mount = mount2, tune = tune2, music = music2, phone = phone2, tv = tv2, draw = draw2, paintAll = paintAll2, loop = loop2;
+  var bowls = bowls2, headView = headView2, mount = mount2, tune = tune2, music = music2, phone = phone2, tv = tv2, draw = draw2, paintAll = paintAll2, pace = pace2, gossip = gossip2, loop = loop2;
   const QR = '<svg viewBox="0 0 37 37"><path stroke="#2b0b0d" d="M2 2.5h7m4 0h11m1 0h1m2 0h7m-33 1h1m5 0h1m4 0h1m1 0h3m1 0h1m6 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h6m1 0h2m1 0h1m1 0h3m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m2 0h1m2 0h1m5 0h4m-25 1h1m1 0h5m2 0h2m2 0h5m2 0h1m3 0h1m1 0h5m-28 1h1m1 0h1m1 0h1m2 0h1m1 0h1m5 0h4m1 0h1m2 0h2m1 0h2m-31 1h2m2 0h4m2 0h2m3 0h2m1 0h1m3 0h1m2 0h1m2 0h1m1 0h2m-31 1h4m3 0h1m2 0h2m1 0h2m3 0h1m1 0h1m3 0h1m2 0h5m-33 1h1m5 0h2m2 0h2m3 0h1m2 0h1m2 0h2m5 0h2m2 0h1m-33 1h4m1 0h1m2 0h2m1 0h6m3 0h1m4 0h2m3 0h3m-32 1h1m2 0h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h1m2 0h1m2 0h5m1 0h1m-32 1h3m2 0h1m5 0h1m1 0h2m1 0h1m1 0h4m2 0h3m2 0h2m-30 1h3m2 0h2m3 0h1m4 0h2m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-33 1h1m2 0h3m2 0h14m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h1m2 0h2m7 0h3m2 0h3m2 0h1m1 0h2m1 0h2m-30 1h2m3 0h7m2 0h3m2 0h1m2 0h2m1 0h6m-28 1h2m1 0h2m3 0h2m1 0h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-33 1h2m1 0h1m3 0h4m1 0h2m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h1m1 0h1m1 0h2m2 0h2m2 0h3m1 0h1m2 0h1m2 0h1m2 0h2m2 0h1m-32 1h1m1 0h3m2 0h1m4 0h1m1 0h2m5 0h2m1 0h8m-32 1h1m2 0h4m3 0h6m1 0h1m4 0h7m1 0h1m-23 1h1m1 0h1m1 0h3m3 0h3m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h2m1 0h1m1 0h2m2 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h4m2 0h6m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m2 0h2m2 0h1m1 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h3m7 0h2m2 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m5 0h1m2 0h2m1 0h2m1 0h1m2 0h2m1 0h2m-31 1h1m5 0h1m4 0h1m1 0h2m1 0h1m2 0h4m2 0h1m2 0h3m-31 1h7m1 0h1m3 0h2m2 0h2m5 0h5m1 0h3"/></svg>';
   const QUIZ = [
     ["How many legs does a lobster have, counting its claws?", "10", "6", "8", "14"],
-    ["Which planet is closest to the Sun?", "Mercury", "Venus", "Mars", "Earth"],
-    ["What is a group of lions called?", "A pride", "A pack", "A herd", "A parliament"],
+    ["Which planet spins on its side?", "Uranus", "Saturn", "Mars", "Jupiter"],
+    ["What is a group of crows called?", "A murder", "A gang", "A pack", "A parliament"],
     ["Which country gives London the Trafalgar Square Christmas tree?", "Norway", "Finland", "Canada", "Austria"],
     ["What is a baby kangaroo called?", "A joey", "A cub", "A kit", "A calf"],
     ["What is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"],
@@ -824,33 +881,33 @@
     ["Which spice usually costs the most by weight?", "Saffron", "Cinnamon", "Vanilla", "Cardamom"],
     ["How many hearts does an octopus have?", "3", "1", "2", "8"],
     ["Which country is home to Machu Picchu?", "Peru", "Mexico", "Chile", "Brazil"],
-    ["How many sides does a hexagon have?", "6", "5", "7", "8"],
+    ["How many sides does a dodecagon have?", "12", "10", "14", "20"],
     ["In which sport would you bowl a googly?", "Cricket", "Tenpin bowling", "Lawn bowls", "Rounders"],
-    ["Which of these birds can't fly?", "Penguin", "Owl", "Parrot", "Robin"],
+    ["Which bird can fly backwards?", "Hummingbird", "Kingfisher", "Swift", "Owl"],
     ["What is the hardest natural material here?", "Diamond", "Steel", "Granite", "Gold"],
     ["How many squares are in the 8 by 8 grid of a chessboard?", "64", "48", "72", "100"],
     ["Which one is NOT one of Santa's reindeer?", "Bouncer", "Vixen", "Cupid", "Comet"],
     ["Which gas do plants take in to make food?", "Carbon dioxide", "Oxygen", "Helium", "Nitrogen"],
-    ["Which is the tallest animal?", "Giraffe", "Elephant", "Camel", "Moose"],
+    ["Which of these mammals lays eggs?", "Platypus", "Kangaroo", "Hedgehog", "Bat"],
     ["Which country has the most people?", "India", "China", "USA", "Indonesia"],
     ["Where is the longest bone in your body?", "Thigh", "Upper arm", "Shin", "Back"],
     ["How many strings does a violin have?", "4", "5", "6", "3"],
-    ["Mix blue and yellow paint. What do you get?", "Green", "Orange", "Purple", "Brown"],
+    ["Which metal is liquid at room temperature?", "Mercury", "Lead", "Tin", "Zinc"],
     ["In which country did tea drinking begin?", "China", "India", "England", "Turkey"],
-    ["How many minutes are in a normal football match?", "90", "80", "60", "100"],
+    ["How many points is the black ball worth in snooker?", "7", "5", "6", "8"],
     ["Which is the largest animal of all?", "Blue whale", "Elephant", "Great white shark", "Giant squid"],
     ["Which city hosted the 2012 Olympics?", "London", "Paris", "Beijing", "Rio"],
-    ["Which instrument usually has 88 keys?", "Piano", "Accordion", "Church organ", "Xylophone"],
+    ["Which instrument usually has 47 strings and seven pedals?", "Harp", "Piano", "Cello", "Zither"],
     ["What is hummus mainly made from?", "Chickpeas", "Lentils", "Aubergine", "Butter beans"],
     ["Which planet has the Great Red Spot?", "Jupiter", "Mars", "Saturn", "Neptune"],
-    ["Which continent is the Sahara Desert in?", "Africa", "Asia", "Australia", "South America"],
+    ["Which country has the most lakes?", "Canada", "Finland", "USA", "Russia"],
     ["Who painted the Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Van Gogh", "Picasso"],
-    ["How many colours are in a rainbow?", "7", "6", "8", "5"],
+    ["How many official time zones does China use?", "1", "2", "3", "5"],
     ["Which language has the most native speakers?", "Mandarin", "English", "Spanish", "Hindi"],
     ["How many cards are in a pack without jokers?", "52", "50", "54", "48"],
     ["Diwali is known as the festival of what?", "Lights", "Snow", "Kites", "Drums"],
     ["What is the smallest prime number?", "2", "1", "3", "0"],
-    ["What does a caterpillar turn into?", "A butterfly", "A beetle", "A dragonfly", "A ladybird"]
+    ["What is a baby hare called?", "A leveret", "A kit", "A fawn", "A cub"]
   ];
   const EMO = [
     ["🦁👑", "The Lion King", "Madagascar", "The Jungle Book", "Narnia"],
@@ -907,8 +964,8 @@
   const SPLIT = [["Beach", "Mountains"], ["Tea", "Coffee"], ["Early bird", "Night owl"], ["Always too hot", "Always too cold"], ["Fight one horse-sized duck", "Fight 100 duck-sized horses"], ["Roast potatoes", "Chips"], ["Talk to animals", "Speak every language"], ["Phone call", "Text"], ["Lose your phone", "Lose your keys"], ["Be invisible", "Be able to fly"], ["Crunchy peanut butter", "Smooth peanut butter"], ["Sing in public", "Dance in public"], ["Go to the past", "Go to the future"], ["Cook", "Wash up"], ["Sweet popcorn", "Salty popcorn"], ["Never eat cheese again", "Never eat chocolate again"], ["Window seat", "Aisle seat"], ["Cats", "Dogs"], ["Always arrive an hour early", "Always arrive 20 minutes late"], ["Have a pause button", "Have a rewind button"], ["Camping", "Hotel"], ["Save the best bite for last", "Eat the best bite first"], ["Live in a treehouse", "Live on a boat"], ["Win every argument", "Win every board game"]];
   const WORDS = ["Airport", "Wedding", "Snowman", "Supermarket", "Dentist", "Pizza", "Swimming pool", "Football match", "Birthday cake", "Elephant", "School", "Umbrella", "Cinema", "Campfire", "Barbecue", "Hairdresser", "Spaghetti", "Zoo", "Train", "Library", "Ice cream", "Pirate", "Karaoke", "Castle", "Pyjamas", "Traffic jam", "Haunted house", "Lawnmower", "Penguin", "Beach", "Moon", "Fireworks", "Museum", "Bath", "Sandwich", "Gym", "Farm", "Robot", "Hospital", "Theme park"];
   const T = [
-    { n: "Quick quiz", d: "Eight questions. Faster is worth more.", k: 8, ph: [14, 6], max: 800, packs: 5 },
-    { n: "Emoji flicks", d: "Name the film from the emoji.", k: 8, ph: [14, 6], max: 800, packs: 3 },
+    { n: "Quick quiz", d: "Eight questions. Faster is worth more.", k: 8, ph: [12, 6], max: 800, packs: 5 },
+    { n: "Emoji flicks", d: "Name the film from the emoji.", k: 8, ph: [12, 6], max: 800, packs: 3 },
     { n: "Closest wins", d: "Slide to a number. Nearer scores more.", k: 6, ph: [18, 7, 7], max: 600, packs: 4 },
     { n: "Split the room", d: "Pick a side, then hold your phone up.", k: 6, ph: [10, 8, 7], max: 600, packs: 4 },
     { n: "Frenzy", d: "15 lightning mini-games from a stash of 135.", k: 15, ph: [4, 10, 4], max: 1500, packs: 9 },
@@ -945,6 +1002,7 @@
     S = { ...S, ...JSON.parse(localStorage.getItem("sofa1") || "{}") };
   } catch (e) {
   }
+  if (!S.uid) S.uid = Math.random().toString(36).slice(2, 10);
   while (S.used.length < 8) S.used.push(0);
   if (Date.now() - S.last > 216e5) {
     S.cur = null;
@@ -969,27 +1027,28 @@
     const start2 = Math.ceil((Date.now() + lead * 1e3) / 1e4) * 1e4, slot = start2 % HR / 1e4;
     return { code: 1e4 + slot * 250 + (type == 6 ? 205 : type == 7 ? 240 : type * 41) + sub2, start: start2, type, sub: sub2 };
   };
-  const rd = (c) => {
+  const rd = (c, any) => {
     const v = c - 1e4;
     if (!(v >= 0 && v < 9e4)) return null;
     const slot = Math.floor(v / 250), r = v % 250, sub2 = r % 41;
     let type = Math.floor(r / 41);
     if (type > 5 || type < 5 && sub2 >= T[type].packs) return null;
     if (type == 5 && sub2 < 3) type = 6;
-    else if (type == 5 && sub2 > 34) return sub2 - 35 < T[7].packs ? mkrd(c, slot, 7, sub2 - 35) : null;
-    return mkrd(c, slot, type, sub2);
+    else if (type == 5 && sub2 > 34) return sub2 - 35 < T[7].packs ? mkrd(c, slot, 7, sub2 - 35, any) : null;
+    return mkrd(c, slot, type, sub2, any);
   };
-  const mkrd = (c, slot, type, sub2) => {
+  const mkrd = (c, slot, type, sub2, any) => {
     let start2 = Math.floor(now() / HR) * HR + slot * 1e4;
     if (start2 - now() > HR / 2) start2 -= HR;
     if (now() - start2 > HR / 2) start2 += HR;
     const e = now() - start2;
-    if (e < -18e4 || type != 5 && e > len(type) * 1e3 + 6e4) return null;
+    if (!any && (e < -18e4 || type != 5 && e > len(type) * 1e3 + 6e4)) return null;
     return { code: c, start: start2, type, sub: sub2 };
   };
   const per = (t) => T[t].ph.reduce((a, b) => a + b), len = (t) => per(t) * T[t].k;
+  const el0 = (c) => c.hold != null ? c.hold : now() - c.start + (c.sh || 0);
   const at = (c) => {
-    const e = (now() - c.start) / 1e3;
+    const e = el0(c) / 1e3;
     if (c.type == 5) return { s: "imp" };
     if (e < 0) return { s: "lobby", left: -e };
     if (e >= len(c.type)) return { s: "end" };
@@ -1018,7 +1077,7 @@
   const put = (c, i, a, p) => {
     const r = rec(c);
     r.a[i] = a;
-    r.p[i] = Math.round(p);
+    r.p[i] = Math.round(p * (c.x || 1));
     save();
   };
   const ans = (c, i) => {
@@ -1040,7 +1099,7 @@
   };
   const PI2 = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const FG = [
-    ...[3, 4, 5, 6, 7, 8].map((x) => ["stop", `Stop the clock at exactly ${x} seconds`, "The numbers vanish after two seconds. Keep counting.", x]),
+    ...[3, 4, 5, 6, 7, 8].map((x) => ["stop", `Stop the clock at exactly ${x} seconds`, "The numbers vanish quickly. Keep counting.", x]),
     ...[5, 7].map((x) => ["stop", `Stop the countdown from ${x} at exactly zero`, "The numbers vanish. Count down in your head.", x, 1]),
     ["react", "Wait for green, then tap", "Too early scores nothing."],
     ["react", "Tap when the word NOW appears", "Other words will try to trick you.", ["NO", "NEW", "NOT", "KNOW", "SNOW"], "NOW"],
@@ -1913,9 +1972,9 @@
     const c = S.cur;
     if (!c || c.type == 5) return {};
     const a = at(c);
-    return a.s == "q" && ans(c, a.i) != null ? { aq: aqid(c, a.i) } : {};
+    return a.s == "q" && ans(c, a.i) != null ? { aq: aqid(c, a.i), lp: pts(c, a.i), lv: typeof ans(c, a.i) == "number" ? ans(c, a.i) : 0 } : {};
   };
-  const stand = () => [...S.board.map((b, i) => ({ ...b, i, live: onl.has(b.pid) })), ...S.role == "tv" && S.hp && S.name ? [{ n: S.name, av: S.av, p: total(), f: fbest(), i: -1 }] : []].sort((x, y) => y.p - x.p);
+  const stand = () => [...S.board.map((b, i) => ({ ...b, i, live: [...onl.values()].some((q) => q.u == b.pid) })), ...S.role == "tv" && S.hp && S.name ? [{ n: S.name, av: S.av, p: total(), f: fbest(), i: -1 }] : []].sort((x, y) => y.p - x.p);
   const lbH = (n) => {
     if (!onl.size) return "";
     const l = S.role == "tv" ? stand() : [...onl.values(), { n: S.name, p: total(), me: 1 }].sort((x, y) => y.p - x.p);
@@ -1942,21 +2001,24 @@
       room.onPeers((ch) => {
         var _a2, _b;
         const m = /* @__PURE__ */ new Map();
-        let rc = 0, tvOn = false;
+        let rc = 0, tvOn = false, tk = null;
         for (const p of ch.peers) {
           const d = (_a2 = p.presence) == null ? void 0 : _a2.k;
           if (d && typeof d == "object" && !p.sameTab && d.tv) {
             tvOn = true;
-            rc = rc || cln(d.r, 99999);
+            if (!rc) {
+              rc = cln(d.r, 99999);
+              tk = { x: d.x === 2 ? 2 : 1, sh: typeof d.sh == "number" && isFinite(d.sh) ? clamp(d.sh, -36e5, 36e5) : 0, ho: typeof d.ho == "number" && isFinite(d.ho) ? d.ho : null };
+            }
           }
           if (p.sameTab || p.kind != "viewer" || !d || typeof d != "object" || !d.n) continue;
-          m.set(p.peer, { n: String(d.n).slice(0, 14), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
+          m.set(p.peer, { n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
         }
         onl = m;
         onlv = "" + Date.now();
         if (S.role == "phone" && !S.solo && S.name && sub != "me") {
           if (rc && rc != S.left && rc != ((_b = S.cur) == null ? void 0 : _b.code)) {
-            const q = rd(rc);
+            const q = rd(rc, true);
             if (q) {
               S.cur = q;
               S.prev = null;
@@ -1969,10 +2031,26 @@
             S.prev = null;
             save();
           }
+          if (tk && S.cur && S.cur.code == rc) {
+            S.cur.sh = tk.sh;
+            S.cur.x = tk.x;
+            if (tk.ho != null) S.cur.hold = tk.ho;
+            else delete S.cur.hold;
+          }
+        }
+        {
+          const seen = {};
+          for (const q of [...m.values()].sort((x, y) => x.u < y.u ? -1 : 1)) {
+            const k = q.n.toLowerCase();
+            seen[k] = (seen[k] || 0) + 1;
+            if (seen[k] > 1) q.n = q.n.slice(0, 12) + " " + seen[k];
+          }
         }
         if (S.role == "tv") {
-          for (const [id, q] of m) {
-            let b = S.board.find((b2) => b2.pid == id) || S.board.find((b2) => b2.n.toLowerCase() == q.n.toLowerCase() && !m.has(b2.pid));
+          const ids = new Set([...m.values()].map((q) => q.u));
+          for (const q of m.values()) {
+            const id = q.u;
+            let b = S.board.find((b2) => b2.pid == id) || S.board.find((b2) => b2.n.toLowerCase() == q.n.toLowerCase() && !ids.has(b2.pid) && !(b2.pid && b2.p));
             if (!b) S.board.push(b = {});
             Object.assign(b, q, { pid: id });
           }
@@ -1994,8 +2072,9 @@
     return h ? { hc: c.start % 1e9, hi: (_d = a.i) != null ? _d : 3, h } : {};
   };
   setInterval(() => {
+    var _a, _b, _c, _d;
     if (!room) return;
-    const k = S.role == "phone" && !S.solo && S.name ? { n: S.name, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq() } : S.role == "tv" ? { tv: 1, ...S.hp ? myv() : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0 } : null, j = JSON.stringify(k);
+    const k = S.role == "phone" && !S.solo && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" ? { tv: 1, ...S.hp ? myv() : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_b = S.cur) == null ? void 0 : _b.sh) || 0, x: ((_c = S.cur) == null ? void 0 : _c.x) || 1, ...((_d = S.cur) == null ? void 0 : _d.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
     if (j != sent) {
       sent = j;
       room.presence({ k }).catch(() => {
@@ -2003,12 +2082,48 @@
       });
     }
   }, 350);
+  const mixGo = () => {
+    const m = S.mix;
+    m.i++;
+    if (m.i < m.q.length) {
+      act.go(m.q[m.i], 1);
+      if (m.i == m.q.length - 1) S.cur.x = 2;
+    } else {
+      S.mix = null;
+      S.cur = null;
+      sub = "bar";
+      bar = 0.1;
+    }
+    save();
+    K = "";
+  };
   const vk = () => {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f, _g;
     const pv = S.prev && live(S.prev), a = S.cur && at(S.cur);
-    return [S.role, S.solo, pv, sub, S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_a = S.cur) == null ? void 0 : _a.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_c = (_b = S.done[key(S.cur)]) == null ? void 0 : _b.a) != null ? _c : "") + ((_e = (_d = S.done[key(S.cur)]) == null ? void 0 : _d.me) != null ? _e : "") : Object.keys(S.done).length, S.board.length, sub == "board" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
+    return [S.role, S.solo, pv, sub, ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_e = (_d = S.done[key(S.cur)]) == null ? void 0 : _d.a) != null ? _e : "") + ((_g = (_f = S.done[key(S.cur)]) == null ? void 0 : _f.me) != null ? _g : "") : Object.keys(S.done).length, S.board.length, sub == "board" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
   };
   let pq = "";
+  const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
+  const snap = (c) => {
+    const m = {};
+    for (const b of stand()) m[b.pid || (b.i < 0 ? "me" : "n" + b.n)] = b.p;
+    S.base = { code: c.code, m };
+  };
+  const story = (c) => {
+    if (!S.base || S.base.code != c.code) return null;
+    const L = stand().map((b, i) => ({ n: b.n, p: b.p, i, w: S.base.m[b.pid || (b.i < 0 ? "me" : "n" + b.n)] || 0 })).map((b) => ({ ...b, g: b.p - b.w }));
+    if (L.length < 2) return null;
+    const o = [...L].sort((x, y) => y.w - x.w), win = [...L].sort((x, y) => y.g - x.g)[0];
+    if (!win.g) return null;
+    let up = null;
+    for (const b of L) {
+      const d = o.indexOf(b) - b.i;
+      if (b.g > 0 && d > 1 && (!up || d > up.d)) up = { n: b.n, d };
+    }
+    return { win, up: o.some((b) => b.w) ? up : null };
+  };
+  const MIX = [3, 0, 7, 4, 1, 2, 6];
+  let mixAt = 0;
   addEventListener("pointerdown", (e) => {
     if (e.target.closest("#peek")) {
       const I = imp(S.cur), b = $("#peek");
@@ -2067,6 +2182,21 @@
     S.cur = null;
   };
   const act = {
+    pause() {
+      S.pz = !S.pz;
+      K = "";
+    },
+    mix() {
+      S.mix = { q: [...MIX], i: -1 };
+      mixGo();
+    },
+    mixnow() {
+      mixGo();
+    },
+    mixoff() {
+      S.mix = null;
+      K = "";
+    },
     music() {
       S.music = S.music === false;
       K = "";
@@ -2114,7 +2244,11 @@
           S.left = c.code;
         }
         S.cur = null;
-        if (S.role == "tv") sub = "menu";
+        if (S.role == "tv") {
+          sub = "menu";
+          S.mix = null;
+          S.pz = false;
+        }
         return;
       }
       if (S.role == "tv" && !["menu", "setup"].includes(sub)) {
@@ -2182,15 +2316,19 @@
     nudge(v) {
       S.nudge += +v * -1;
     },
-    go(v) {
+    go(v, m) {
       v = +v;
-      const t = !S.tvr.length && !S.used.some((x) => x) ? 60 : 35;
+      if (!m) S.mix = null;
+      S.pz = false;
+      const t = onl.size ? 7 : !S.tvr.length && !S.used.some((x) => x) ? 60 : 35;
       start(v, v == 5 ? 0 : t);
       S.used[v]++;
     },
     more() {
-      const c = S.cur;
+      const c = S.cur, x = c.x;
       S.cur = mk(c.type, c.sub, 75);
+      if (x) S.cur.x = x;
+      S.cur.more = 1;
     },
     impn() {
       if (onl.size > 2) S.n = Math.min(34, onl.size + (S.hp ? 1 : 0));
@@ -2218,6 +2356,7 @@
       show = false;
     },
     menu() {
+      S.mix = null;
       S.cur = null;
       sub = "menu";
       show = false;
@@ -2228,20 +2367,17 @@
       bar = 0.1;
     },
     raise() {
-      const L = stand().map((b2) => b2.p), mx = Math.max(...L, 10), n = (v) => L.filter((p) => p > Math.round(v * mx / 10) * 10).length;
+      const L = stand().map((b) => b.p), mx = Math.max(...L, 10);
       if (!onl.size || L.length < 2) {
         bar = Math.min(0.98, bar + (bar < 0.5 ? 0.1 : 0.05));
         return;
       }
-      const was = n(bar);
-      let b = bar + (bar < 0.5 ? 0.1 : 0.05);
-      while (n(b) == was && b < 1) b += 0.01;
-      if (!n(b)) {
-        b = bar;
-        while (b < 1 && n(b + 5e-3)) b += 5e-3;
-        if (n(b) == was) b = 1 - 1e-9;
-      }
-      bar = Math.min(b, 0.99);
+      const V = Math.round(bar * mx), up = L.filter((p) => p > V), lo = Math.min(...up), rest = L.filter((p) => p < mx);
+      if (!up.length || lo == mx) return;
+      let t = Math.round((V + mx * 0.09) / 10) * 10;
+      if (t < lo) t = lo;
+      if (t >= mx) t = Math.max(...rest);
+      bar = t / mx;
     },
     low() {
       bar = Math.max(0.05, bar - 0.02);
@@ -2291,7 +2427,7 @@
     },
     lockn() {
       const c = S.cur, a = at(c), q = item(c, a.i).q, g = +$("#sl").value;
-      if (a.s == "q" && a.f < 2) put(c, a.i, g, 100 * Math.max(0, 1 - Math.max(0, Math.abs(g - q[1]) - q[4] / 2) / ((q[3] - q[2]) * 0.3)));
+      if (a.s == "q" && a.f < 2) put(c, a.i, g, 100 * Math.max(0, 1 - Math.max(0, Math.abs(g - q[1]) - q[4] / 2) / ((q[3] - q[2]) * 0.23)));
     },
     num(v) {
       const r = rec(S.cur);
