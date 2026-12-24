@@ -1,0 +1,6 @@
+{
+  "name": "sofa-games",
+  "private": true,
+  "scripts": { "build": "bash build.sh" },
+  "dependencies": { "esbuild": "0.21.5", "peerjs": "1.5.4", "qrcode-generator": "1.4.4" }
+}
