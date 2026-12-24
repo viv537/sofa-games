@@ -1,3 +1,4 @@
+var _a;
 {
   let liveUI2 = function() {
     if (busy) return;
@@ -17,10 +18,22 @@
     e.dataset.k = k;
     const chips = l.map((p) => `<span class="chip"><i style="background:${COL[p.av]}"></i>${esc(p.n)}</span>`).join("");
     e.innerHTML = (i && scr != "tv" ? `<button class="hot" style="width:100%" data-a="joinlive">${i.late ? `Join the ${i.r.mode == 3 ? "cup" : "race"} in progress` : `${esc(i.p.n)} is starting ${i.r.mode == 3 ? "the 3-race cup" : TR[i.r.mode].n}. Join!`}</button>` : "") + `<p class="note">${room ? l.length ? `${l.length} ${l.length == 1 ? "driver" : "drivers"} connected live` : "Live link is on. Other drivers appear here when they join." : "No live link here, so you will race computer rivals. With a race code, everyone starts together on the same track."}</p>${chips ? `<div class="row">${chips}</div>` : ""}`;
+  }, trim2 = function(e) {
+    if (!(R.watch || R.me.fin) || performance.now() - R.b0 < 6e3 || e < 20 || cut(R.code)[R.ix]) return;
+    const f = [...peers.values()].filter(same).map((p) => p.f);
+    if (R.me) f.push(R.me.fin);
+    const d = f.filter((x) => x);
+    R.wait = null;
+    if (!d.length) return;
+    const end = Math.min(...d) + 75, l = R.q.lim;
+    if (d.length == f.length) {
+      if (l - e > 10) cut(R.code)[R.ix] = +(l - e - 7).toFixed(1);
+    } else if (e >= end && l - e > 3) cut(R.code)[R.ix] = +(l - e - 1).toFixed(1);
+    else R.wait = Math.min(end, l) - e;
   }, begin2 = function(o, me, ix = 0) {
     const pl = plan(o.mode), q = pl[ix];
     world(q.ti);
-    R = { ...o, bi: o.bots, pl, ix, q, t: TR[q.ti], laps: q.laps, t0: o.solo || o.attract ? o.start : o.start + q.off * 1e3, last: performance.now(), acc: 0, said: 99, watch: !me };
+    R = { ...o, bi: o.bots, pl, ix, q, t: TR[q.ti], laps: q.laps, t0: o.solo || o.attract ? o.start : o.start + off(o.code, pl, ix) * 1e3, b0: performance.now(), last: performance.now(), acc: 0, said: 99, watch: !me };
     const t = R.t, n = NB[o.bots];
     R.bots = Array.from({ length: n }, (_, b) => ({ id: "b" + b, n: BN[b], av: (b * 3 + 4) % 16, fin: o.attract ? 1e9 : botFin(t, o.lvl, b, n, q.laps), s: 0, x: 0, z: 0, sp: 0 }));
     if (!o.attract && (!S.cup || S.cup.id != (o.code || o.sid))) S.cup = { id: o.code || o.sid, tab: {}, done: [] };
@@ -76,7 +89,7 @@
       }
     }
     m.st += (st - m.st) * Math.min(1, d * (Math.abs(st) > Math.abs(m.st) ? 10 : 14));
-    const al = Math.abs(m.lat), off = al > W + 0.9, bo = B.bo || K.ShiftLeft || K.ShiftRight || K.KeyE;
+    const al = Math.abs(m.lat), off2 = al > W + 0.9, bo = B.bo || K.ShiftLeft || K.ShiftRight || K.KeyE;
     if (bo && !m.bh && go2 && !m.fin && m.ni > 0 && m.bt < 0.3) {
       m.ni--;
       m.bt = 1.9;
@@ -92,13 +105,13 @@
     m.ny = ny;
     if (ny && !br) thr = 1;
     let top = ny ? 74 : 57;
-    if (off) top = ny ? 34 : 17;
-    const ax = thr * (ny ? 38 : 19) * clamp(1 - (m.v / (top * 1.03)) ** 2, m.v > top ? -1 : 0, 1) - (m.v > top ? (m.v - top) * (off ? 2.6 : 1.3) : 0) - br * (m.v > 0.5 ? 35 : 9) - (thr || br ? 0 : 3) - (hb && m.v > 3 ? 7 : 0);
+    if (off2) top = ny ? 34 : 17;
+    const ax = thr * (ny ? 38 : 19) * clamp(1 - (m.v / (top * 1.03)) ** 2, m.v > top ? -1 : 0, 1) - (m.v > top ? (m.v - top) * (off2 ? 2.6 : 1.3) : 0) - br * (m.v > 0.5 ? 35 : 9) - (thr || br ? 0 : 3) - (hb && m.v > 3 ? 7 : 0);
     m.v = clamp(m.v + ax * d, br && !thr ? -7 : m.v < 0 ? -7 : 0, 76);
-    const gp = t.G * 1.24 * (off ? 0.6 : 1) * (br ? 1.16 : thr ? 0.96 : 1.05), lim = Math.min(1.9, gp / Math.max(9, Math.abs(m.v)) * (hb ? 1.6 : 1)), wr = -m.st * lim * clamp(m.v / 7, -1, 1);
+    const gp = t.G * 1.24 * (off2 ? 0.6 : 1) * (br ? 1.16 : thr ? 0.96 : 1.05), lim = Math.min(1.9, gp / Math.max(9, Math.abs(m.v)) * (hb ? 1.6 : 1)), wr = -m.st * lim * clamp(m.v / 7, -1, 1);
     m.w = (m.w || 0) + (wr - (m.w || 0)) * Math.min(1, d * (hb ? 7 : 11));
     m.h += m.w * d;
-    const grab = (hb ? 2.1 : off ? 5 : 11) * (t.grip * 0.6 + 0.4);
+    const grab = (hb ? 2.1 : off2 ? 5 : 11) * (t.grip * 0.6 + 0.4);
     m.m = m.h + wrapA(m.m - m.h) * Math.exp(-d * grab);
     const sl = wrapA(m.h - m.m);
     m.slide = Math.abs(sl) * clamp(m.v / 12, 0, 1);
@@ -137,7 +150,7 @@
     m.roll += (-m.w * m.v * 22e-4 - m.roll) * Math.min(1, d * 7);
     m.pit += (Math.atan(q.g) * Math.cos(m.h - q.h) - ax * 16e-4 * -1 - m.pit) * Math.min(1, d * 8);
     m.sp += m.v * d / 0.44;
-    if (off && m.v > 8) shake = Math.max(shake, 0.22);
+    if (off2 && m.v > 8) shake = Math.max(shake, 0.22);
     const hit = (x, z, v) => {
       const dx = m.x - x, dz = m.z - z, l = Math.hypot(dx, dz);
       if (l < 2.7 && l > 0.01) {
@@ -210,7 +223,7 @@
     });
     save();
   }, hudDraw2 = function() {
-    hud.className = (R.watch ? "watch " : "") + (S.ctl == "tilt" ? "tilt" : "thumb");
+    hud.className = (R.watch ? "watch " : "") + (tiltOK() ? "tilt" : "thumb");
     hud.innerHTML = `<button class="back" data-a="quit" aria-label="Back">${arrow}</button><div class="tl"><b id="pos"></b><div><span id="lap"></span><span id="tim"></span></div></div><div id="tower"></div><canvas id="map" width="208" height="208"></canvas><div id="tags"></div><div id="mid"></div><div id="sub"></div><div id="spd"><b></b><small>km/h</small><i><u></u><u></u><u></u></i></div><div id="fps"></div>${wsvg("wheel")}<button class="p" id="bgo" data-b="go" ${S.auto ? 'style="opacity:.35"' : ""}>${S.auto ? "Auto" : "Go"}</button><button class="p" id="bbo" data-b="bo">Boost</button><button class="p" id="bdr" data-b="dr">Drift</button><button class="p" id="bbr" data-b="br">Brake</button>`;
     const c = $("#map"), k = R.watch ? 416 : 208;
     c.width = c.height = k;
@@ -236,7 +249,15 @@
     R.mapK = k / 208;
     R.txt = {};
   }, hudTick2 = function(n) {
-    if (S.ctl != "tilt" && R.me) {
+    {
+      const k = tiltOK();
+      if (R.tk !== k) {
+        R.tk = k;
+        hud.classList.toggle("tilt", k);
+        hud.classList.toggle("thumb", !k);
+      }
+    }
+    if (!tiltOK() && R.me) {
       const v = (steerIn() * 85).toFixed(0);
       if (R.txt.wh !== v) {
         R.txt.wh = v;
@@ -312,7 +333,7 @@
       $("#tower").style.setProperty("--n", Math.max(rows.length, 8));
     }
     const s = Math.ceil(-e);
-    put("#sub", e < 0 && R.ix == 0 && R.code ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode == 3 ? `, race ${R.ix + 1} of 3` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} in ${Math.max(0, Math.ceil(R.q.lim - e))}s` : "");
+    put("#sub", e < 0 && R.ix == 0 && R.code ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode == 3 ? `, race ${R.ix + 1} of 3` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : "");
     if (e < 0) {
       if (s != R.said) {
         R.said = s;
@@ -327,9 +348,9 @@
       }
     } else if (n > sayT && $("#mid").textContent) $("#mid").textContent = "";
   }, direct2 = function(n, l) {
-    var _a, _b, _c;
+    var _a2, _b, _c;
     if (n > shot.t) {
-      const j = shot.i = (((_a = shot.i) != null ? _a : -1) + 1) % SH.length;
+      const j = shot.i = (((_a2 = shot.i) != null ? _a2 : -1) + 1) % SH.length;
       shot.k = clock() < 4 ? "heli" : SH[j];
       shot.t = n + (shot.k == "whole" ? 6500 : 7500);
       let b = 0, g = 1e9;
@@ -579,7 +600,7 @@
           size2();
           draw2();
         }
-      } else if (e > R.q.lim) {
+      } else if (trim2(e), e > R.q.lim - cut(R.code)[R.ix]) {
         award2();
         R.shown = 1;
         scr = "results";
@@ -591,7 +612,7 @@
     if (scr == "results" && R.shown && !R.solo) {
       const nx = R.pl[R.ix + 1];
       if (nx) {
-        const w = Math.ceil((R.start + nx.off * 1e3 - Date.now()) / 1e3);
+        const w = Math.ceil((R.start + off(R.code, R.pl, R.ix + 1) * 1e3 - Date.now()) / 1e3);
         const q = $("#next");
         if (q) q.textContent = `${TR[nx.ti].n} starts in ${w}s`;
         if (w <= 13) {
@@ -603,11 +624,12 @@
       }
     }
   }, size2 = function() {
-    const w = innerWidth, h = innerHeight, s = $("#stage").style;
+    const w = bw = box.clientWidth || innerWidth, h = bh = box.clientHeight || innerHeight, g = $("#stage"), s = g.style;
     rot = !hud.hidden && h > w;
     const a = rot ? h : w, b = rot ? w : h;
     VW = a;
     VH = b;
+    g.className = rot ? "rot" : "";
     s.width = a + "px";
     s.height = b + "px";
     s.transform = rot ? `translateX(${w}px) rotate(90deg)` : "none";
@@ -624,20 +646,20 @@
     }
     ui.style.display = "";
     if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${btn("to", "Race", "hot", "setup")}${btn("to", "Join with a code", "", "code")}${btn("tv", "This is the TV screen")}${window.PARTY ? btn("party", "Invite players") : ""}${btn("to", "Driver and steering", "", "me")}${window.PARTY ? '<div id="live"></div>' : ""}</div></div>`;
-    if (scr == "me") h = sheet("Driver and steering", `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div><div class="row nw">${wsvg("dial")}<p class="note">${tmsg || (S.ctl == "tilt" ? "Hold the phone sideways and twist it like a steering wheel." : "Drag the wheel with your left thumb.")}</p></div><div class="seg">${btn("tilt", "Twist the phone", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">The line turns yellow, then red, when you need to brake.</p><p class="lbl">Driving help</p>${seg("hl", ["None", "Steering", "Steer and brake"], S.hl)}<p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${btn("back", "Done", "hot")}`);
-    if (scr == "setup") h = sheet("Set up a race", `<button data-a="mode" data-v="3" class="cup" aria-pressed="${S.mode == 3}"><b>3-race cup</b><small>All three tracks, points after each race, one champion</small></button><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${btn("all", "Start for everyone", "hot")}${btn("solo", "Practise on my own")}<div id="live"></div><div class="row">${btn("to", "Driver and steering", "", "me")}${btn("tog", `Sound ${S.mute ? "off" : "on"}`, "", "mute")}</div>`);
+    if (scr == "me") h = sheet("Driver and steering", `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div><div class="row nw">${wsvg("dial")}<p class="note">${tmsg || (S.ctl == "tilt" ? "Hold the phone sideways and twist it like a steering wheel." : "Drag the wheel with your left thumb, or tap Twist the phone and it sets everything up for you.")}</p></div><div class="seg">${btn("tilt", "Twist the phone (most fun)", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">The line turns yellow, then red, when you need to brake.</p><p class="lbl">Driving help</p>${seg("hl", ["None", "Steering", "Steer and brake"], S.hl)}<p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${btn("back", "Done", "hot")}`);
+    if (scr == "setup") h = sheet("Set up a race", `<button data-a="mode" data-v="3" class="cup" aria-pressed="${S.mode == 3}"><b>3-race cup</b><small>All three tracks, 5 laps each, points after each race</small></button><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${btn("all", "Start for everyone", "hot")}${btn("solo", "Practise on my own")}<div id="live"></div><div class="row">${btn("to", "Driver and steering", "", "me")}${btn("tog", `Sound ${S.mute ? "off" : "on"}`, "", "mute")}</div>`);
     if (scr == "code") h = sheet("Join a race", `<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Race code" autocomplete="off">${msg ? `<p class="err">${msg}</p>` : ""}${btn("join", "Drive", "hot")}${btn("watch", "Watch on this screen")}<div id="live"></div>`);
     if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><p class="tvp">Scan to open the game on your phone. This screen shows the whole race as soon as someone starts one.</p><div id="live"></div><div class="row">${btn("tvstart", "Start the 3-race cup from here", "hot")}${btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
     if (scr == "results") {
-      const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode == 3, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over = cup && !nx;
-      h = sheet(over ? T[0].me ? "You win the cup!" : `${esc(T[0].n)} wins the cup!` : R.watch ? `${R.t.n}: ${esc(f[0].n)} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over && !R.watch ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : btn("solo", "Go again", "hot") : nx ? '<p id="next" class="nxt"></p>' : btn("all", "Start another for everyone", "hot")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
+      const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode == 3, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over2 = cup && !nx;
+      h = sheet(over2 ? T[0].me ? "You win the cup!" : `${esc(T[0].n)} wins the cup!` : R.watch ? `${R.t.n}: ${esc(f[0].n)} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : btn("solo", "Go again", "hot") : nx ? '<p id="next" class="nxt"></p>' : btn("all", "Start another for everyone", "hot")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
     }
     const y = ui.scrollTop;
     ui.innerHTML = h;
     ui.scrollTop = y;
     liveUI2();
   };
-  var liveUI = liveUI2, begin = begin2, grid = grid2, phys = phys2, award = award2, hudDraw = hudDraw2, hudTick = hudTick2, direct = direct2, frame = frame2, size = size2, draw = draw2;
+  var liveUI = liveUI2, trim = trim2, begin = begin2, grid = grid2, phys = phys2, award = award2, hudDraw = hudDraw2, hudTick = hudTick2, direct = direct2, frame = frame2, size = size2, draw = draw2;
   const $ = (s) => document.querySelector(s), ui = $("#ui"), hud = $("#hud"), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const COL = ["#c8102e", "#1763c6", "#f2a900", "#eef0f2", "#22252b", "#0f8a5f", "#ff6a13", "#7a35c2", "#18a7b5", "#e8488b", "#7fae1b", "#8c5a2b", "#5b6b7d", "#ffd9a0", "#9fd3ff", "#4a0f1c"], BN = ["Marlow", "Vega", "Okoye", "Lindqvist", "Rossi", "Tanaka", "Brandt", "Silva", "Novak"], PTS = [20, 17, 15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
   let S = { name: "", av: 0, uid: Math.random().toString(36).slice(2, 10), ctl: "thumb", sens: 1, auto: false, help: true, mute: false, track: 0, mode: 3, lvl: 1, bots: 1, best: {}, cup: null, hl: 0, line: true, gfx: 1, fps: false };
@@ -800,24 +822,45 @@
     eg.gain.setTargetAtTime(m ? 0 : 0.03 + u * 0.012, T, 0.05);
     ng.gain.setTargetAtTime(m ? 0 : skid * 0.055, T, 0.05);
   };
-  let tiltV = 0, tiltAt = 0, thumbV = 0, rot = false, tmsg = "", perms = null, pst = "";
+  let tiltV = 0, tiltAt = -1e9, tC = 0, thumbV = 0, rot = false, tmsg = "", perms = null, pst = "";
   const K = {}, B = {};
   addEventListener("deviceorientation", (e) => {
-    var _a, _b, _c;
+    var _a2, _b, _c;
     if (e.beta == null || e.gamma == null) return;
     const b = e.beta * PI / 180, g = e.gamma * PI / 180, ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b);
-    let o = (_c = (_b = (_a = screen.orientation) == null ? void 0 : _a.angle) != null ? _b : window.orientation) != null ? _c : 0;
+    let o = (_c = (_b = (_a2 = screen.orientation) == null ? void 0 : _a2.angle) != null ? _b : window.orientation) != null ? _c : 0;
     if (rot) o += 90;
     o *= PI / 180;
-    const r = ux * Math.cos(o) - uy * Math.sin(o), a = -Math.asin(clamp(r, -1, 1)) * 180 / PI, m = Math.abs(a), v = m < 1.5 ? 0 : Math.sign(a) * Math.pow(clamp((m - 1.5) / [42, 31, 22][S.sens], 0, 1), 1.15);
+    const r = ux * Math.cos(o) - uy * Math.sin(o), raw = -Math.asin(clamp(r / Math.max(0.42, Math.hypot(ux, uy)), -1, 1)) * 180 / PI;
+    if (R.me && clock() < 0) tC = clamp(tC + (raw - tC) * 0.06, -12, 12);
+    const a = raw - tC, m = Math.abs(a), v = m < 1.5 ? 0 : Math.sign(a) * Math.pow(clamp((m - 1.5) / [46, 34, 24][S.sens], 0, 1), 1.15);
     tiltV += (v - tiltV) * 0.6;
     tiltAt = performance.now();
   });
+  const tiltOK = () => S.ctl == "tilt" && performance.now() - tiltAt < 1500;
   const steerIn = () => {
     const k = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0);
-    return k || (S.ctl == "tilt" ? performance.now() - tiltAt < 1500 ? tiltV : 0 : thumbV);
+    return k || (tiltOK() ? tiltV : thumbV);
+  };
+  let asked = 0;
+  const reask = () => {
+    const D = window.DeviceOrientationEvent;
+    if (S.ctl != "tilt" || asked || !(D == null ? void 0 : D.requestPermission) || performance.now() - tiltAt < 1500) return;
+    asked = 1;
+    D.requestPermission().catch(() => {
+      asked = 0;
+    });
+  };
+  for (const k of ["click", "touchend"]) addEventListener(k, reask, true);
+  const FUN = () => {
+    if (!S.pre) S.pre = { auto: S.auto, hl: S.hl };
+    S.auto = true;
+    S.hl = 1;
+    S.sens = 1;
+    S.line = true;
   };
   async function tiltOn() {
+    asked = 1;
     tmsg = "Checking…";
     draw2();
     const no = "Twist steering is not available here. It works when the link is open in Safari or Chrome, not inside the Claude app. The thumb wheel works everywhere.";
@@ -835,7 +878,7 @@
       const D = window.DeviceOrientationEvent;
       if (D == null ? void 0 : D.requestPermission) {
         if (await D.requestPermission() != "granted") {
-          tmsg = "Motion was turned down. Tap Twist the phone again to allow it.";
+          tmsg = "Motion is blocked for this page. Close Safari completely, open the link again, tap Twist the phone, then Allow.";
           S.ctl = "thumb";
           draw2();
           return;
@@ -845,7 +888,8 @@
       await new Promise((r) => setTimeout(r, 1300));
       if (tiltAt < t0) throw 0;
       S.ctl = "tilt";
-      tmsg = "Twist steering is on. Try it and watch the wheel.";
+      FUN();
+      tmsg = "All set: it accelerates by itself and helps you steer. Hold it sideways and twist it like a wheel. Try it now.";
     } catch (e) {
       S.ctl = "thumb";
       tmsg = no;
@@ -856,25 +900,25 @@
   let room = null, peers = /* @__PURE__ */ new Map(), lastTx = 0;
   const num = (v, a, b) => typeof v == "number" && isFinite(v) ? clamp(v, a, b) : 0;
   (async () => {
-    var _a;
+    var _a2;
     try {
-      perms = await ((_a = window.claude) == null ? void 0 : _a.use("permissions"));
+      perms = await ((_a2 = window.claude) == null ? void 0 : _a2.use("permissions"));
       if (perms) pst = await perms.state("motion");
     } catch (e) {
     }
   })();
   (async () => {
-    var _a;
+    var _a2;
     try {
-      room = await ((_a = window.claude) == null ? void 0 : _a.use("room"));
+      room = await ((_a2 = window.claude) == null ? void 0 : _a2.use("room"));
       if (!room) return;
       room.onPeers((c) => {
-        var _a2;
+        var _a3;
         const seen = /* @__PURE__ */ new Set();
         for (const p of c.peers) {
           if (p.sameTab || p.kind != "viewer") continue;
           seen.add(p.peer);
-          const d = (_a2 = p.presence) == null ? void 0 : _a2.k, o = peers.get(p.peer) || { x: 0, z: 0, h: 0, v: 0, i: -1 };
+          const d = (_a3 = p.presence) == null ? void 0 : _a3.k, o = peers.get(p.peer) || { x: 0, z: 0, h: 0, v: 0, i: -1 };
           peers.set(p.peer, o);
           if (!d || typeof d != "object") continue;
           const x = num(d.x, -700, 700), z = num(d.z, -700, 700);
@@ -886,6 +930,10 @@
             o.at = performance.now();
           }
           Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, race: num(d.r, 0, 999999) });
+          if (o.race && Array.isArray(d.q)) {
+            const c2 = cut(o.race);
+            for (let i = 0; i < 3; i++) c2[i] = Math.max(c2[i], num(d.q[i], 0, 900));
+          }
         }
         for (const k of peers.keys()) if (!seen.has(k)) peers.delete(k);
         liveUI2();
@@ -912,6 +960,7 @@
         Object.assign(k, { x: +m.x.toFixed(2), z: +m.z.toFixed(2), h: +wrapA(m.h + m.yaw).toFixed(3), v: +m.v.toFixed(1), s: +m.prog.toFixed(1), f: m.fin || 0, t: +m.st.toFixed(2) });
       } else k.w = 1;
       k.r = R.code;
+      k.q = cut(R.code);
     } else if (S.tv) k.w = 1;
     room.presence({ k }).catch(() => {
     });
@@ -920,16 +969,16 @@
   const invite = () => {
     for (const p of peers.values()) if (p.race && p.race != R.code) {
       const r = rd(p.race);
-      if (r) return { p, r, late: r.start < Date.now() + 1500 };
+      if (r && !over(r)) return { p, r, late: r.start < Date.now() + 1500 };
     }
     return null;
   };
-  const HR = 36e5, GAP = 26, LIM = (i) => Math.ceil(TR[i].lap * 2 / 0.6) + 4;
+  const HR = 36e5, GAP = 26, LAPS = 5, LIM = (i) => Math.ceil(TR[i].lap * LAPS / 0.6) + 4;
   const plan = (m) => {
-    if (m < 3) return [{ ti: m, laps: 3, off: 0, lim: Math.ceil(TR[m].lap * 3 / 0.6) + 4 }];
+    if (m < 3) return [{ ti: m, laps: LAPS, off: 0, lim: LIM(m) }];
     let o = 0;
     return [0, 1, 2].map((ti) => {
-      const r = { ti, laps: 2, off: o, lim: LIM(ti) };
+      const r = { ti, laps: LAPS, off: o, lim: LIM(ti) };
       o += r.lim + GAP;
       return r;
     });
@@ -947,6 +996,10 @@
     if (Date.now() - start > HR / 2) start += HR;
     const o = { code: c, start, ...dec(v % 250) }, p = plan(o.mode), z = p[p.length - 1], e = (Date.now() - start) / 1e3;
     return e < -150 || e > z.off + z.lim ? null : o;
+  };
+  const CUT = {}, cut = (c) => CUT[c] || (CUT[c] = [0, 0, 0]), off = (c, p, i) => p[i].off - (c ? cut(c).slice(0, i).reduce((a, b) => a + b, 0) : 0), over = (o) => {
+    const p = plan(o.mode), i = p.length - 1;
+    return (Date.now() - o.start) / 1e3 > off(o.code, p, i) + p[i].lim - cut(o.code)[i];
   };
   let left = 0, R = {}, scr = "home", msg = "", hyp = 0, busy = 0;
   const cl = { x: 0, y: 9, z: 0, lx: 0, ly: 0, lz: 0, h: 0 };
@@ -966,7 +1019,7 @@
     if (!R.solo) {
       for (const p of peers.values()) if (same(p)) l.push({ k: p.u, n: p.n, av: p.av, s: p.s, f: p.f, live: 1, o: p });
     }
-    return l.sort((a, b) => a.f && b.f ? a.f - b.f : a.f ? -1 : b.f ? 1 : b.s - a.s);
+    return l.sort((a, b) => a.f && b.f ? a.f - b.f || (a.k < b.k ? -1 : 1) : a.f ? -1 : b.f ? 1 : b.s - a.s);
   };
   const table = () => Object.values(S.cup.tab).sort((a, b) => b.p - a.p || b.w - a.w);
   const ord = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"), fmt = (s) => Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60).toFixed(1);
@@ -987,11 +1040,74 @@
     p.setXYZ(i, x + (Math.random() - 0.5) * 0.5, y + 0.25, z + (Math.random() - 0.5) * 0.5);
   };
   const dm3 = new THREE.Object3D(), LC = [lc(3526783), lc(16760878), lc(16722458)];
-  addEventListener("resize", () => setTimeout(size2, 60));
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none;z-index:-1";
+  document.body.appendChild(box);
+  let bw = 0, bh = 0;
+  const unzoom = () => {
+    const v = window.visualViewport, m = $("meta[name=viewport]");
+    if (!v || v.scale < 1.02 || scr != "race" || unzoom.t) return;
+    unzoom.t = 1;
+    const c = m.content;
+    m.content = c + ",minimum-scale=1,user-scalable=no";
+    setTimeout(() => {
+      m.content = c;
+      unzoom.t = 0;
+    }, 400);
+  };
+  const fit = () => {
+    if (scr == "race" && (scrollX || scrollY)) scrollTo(0, 0);
+    unzoom();
+    if (box.clientWidth != bw || box.clientHeight != bh) size2();
+  };
+  for (const k of ["resize", "orientationchange", "pageshow"]) addEventListener(k, () => [0, 120, 400, 1e3].forEach((t) => setTimeout(fit, t)));
+  (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", () => setTimeout(fit, 60));
+  setInterval(fit, 300);
+  const np = { passive: false }, race = () => scr == "race" && !R.watch && !R.attract;
+  for (const k of ["gesturestart", "gesturechange"]) document.addEventListener(k, (e) => e.preventDefault(), np);
+  document.addEventListener("touchstart", (e) => {
+    if (race() && !e.target.closest("[data-a]") && e.cancelable) e.preventDefault();
+  }, np);
+  document.addEventListener("touchmove", (e) => {
+    if ((race() || e.touches.length > 1) && e.cancelable) e.preventDefault();
+  }, np);
+  document.addEventListener("dblclick", (e) => e.preventDefault());
+  const arm = () => {
+    try {
+      if (!(history.state && history.state.sofa)) history.pushState({ sofa: 1 }, "");
+    } catch (e) {
+    }
+  };
+  addEventListener("click", arm);
+  addEventListener("popstate", () => {
+    if (scr == "home") return;
+    const q = document.querySelector(".party button");
+    if (q) q.click();
+    else if (scr == "race") say("Tap the arrow to leave", 1500);
+    else {
+      act.back();
+      draw2();
+    }
+    arm();
+  });
+  $("#gl").addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    let n = 0;
+    try {
+      n = +sessionStorage.getItem("gl") || 0;
+      sessionStorage.setItem("gl", n + 1);
+    } catch (x) {
+    }
+    if (n > 2) return;
+    S.gfx = 0;
+    save();
+    const go2 = () => document.hidden ? document.addEventListener("visibilitychange", go2, { once: true }) : location.reload();
+    setTimeout(go2, 300);
+  });
   const btn = (a, t, c = "", v = "") => `<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`, bk = `<button class="back" data-a="back" aria-label="Back">${arrow}</button>`;
   const sheet = (h, b, k = "") => `<div class="wrap"><div class="sheet ${k}"><div class="row">${bk}<h2>${h}</h2></div>${b}</div></div>`;
-  const mini = (t, i) => `<button data-a="mode" data-v="${i}" class="tk" aria-pressed="${S.mode == i}"><svg viewBox="0 0 208 208"><polygon points="${t.pt.filter((_, j) => j % 3 == 0).map((p) => t.mp(p.x, p.z).map((v) => v.toFixed(0)).join()).join(" ")}" fill="none" stroke="${t.c}" stroke-width="13" stroke-linejoin="round"/></svg><b>${t.n}</b><small>${S.best[i + "_3"] ? "Best " + fmt(S.best[i + "_3"]) : "3 laps"}</small></button>`;
-  const seg = (a, l, cur, off = 0) => `<div class="seg">${l.map((x, i) => btn(a, x, cur == i + off ? "on" : "", i + off)).join("")}</div>`;
+  const mini = (t, i) => `<button data-a="mode" data-v="${i}" class="tk" aria-pressed="${S.mode == i}"><svg viewBox="0 0 208 208"><polygon points="${t.pt.filter((_, j) => j % 3 == 0).map((p) => t.mp(p.x, p.z).map((v) => v.toFixed(0)).join()).join(" ")}" fill="none" stroke="${t.c}" stroke-width="13" stroke-linejoin="round"/></svg><b>${t.n}</b><small>${S.best[i + "_5"] ? "Best " + fmt(S.best[i + "_5"]) : "5 laps"}</small></button>`;
+  const seg = (a, l, cur, off2 = 0) => `<div class="seg">${l.map((x, i) => btn(a, x, cur == i + off2 ? "on" : "", i + off2)).join("")}</div>`;
   const rowsH = (l, f) => `<div class="tab ${l.length > 9 ? "two" : ""}">${l.map((x, j) => `<div class="${x.me ? "me" : ""}"><em>${j + 1}</em><i style="background:${COL[x.av]}"></i><span>${esc(x.n)}</span><b>${f(x, j)}</b></div>`).join("")}</div>`;
   const load = (f) => {
     busy = 1;
@@ -1006,7 +1122,7 @@
     }, 30));
   };
   const go = (o, me) => {
-    var _a;
+    var _a2;
     audio();
     S.tv = scr == "tv" || S.tv && !me;
     scr = "race";
@@ -1016,13 +1132,13 @@
       let ix = 0;
       if (!o.solo) {
         const p = plan(o.mode), e = (Date.now() - o.start) / 1e3;
-        while (ix < p.length - 1 && e > p[ix].off + p[ix].lim) ix++;
+        while (ix < p.length - 1 && e > off(o.code, p, ix) + p[ix].lim - cut(o.code)[ix]) ix++;
       }
       begin2(o, me, ix);
       size2();
     });
     try {
-      (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
+      (_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen").catch(() => {
       });
     } catch (e) {
     }
@@ -1072,6 +1188,11 @@
     thumb() {
       S.ctl = "thumb";
       tmsg = "";
+      if (S.pre) {
+        S.auto = S.pre.auto;
+        S.hl = S.pre.hl;
+        S.pre = null;
+      }
     },
     sens(v) {
       S.sens = +v;
@@ -1213,6 +1334,33 @@
   addEventListener("contextmenu", (e) => {
     if (e.target.tagName != "INPUT") e.preventDefault();
   });
+  try {
+    if (sessionStorage.getItem("sofaTv")) {
+      sessionStorage.removeItem("sofaTv");
+      S.tv = true;
+      scr = "tv";
+    }
+  } catch (e) {
+  }
+  if (window.PARTY) {
+    const v = (t) => (t.match(/game\.js\?v=(\w+)/) || [])[1], mine = v(document.documentElement.innerHTML);
+    let nw = "";
+    setInterval(async () => {
+      try {
+        if (!nw && mine) {
+          const t = v(await (await fetch(location.pathname, { cache: "reload" })).text());
+          if (t && t != mine && sessionStorage.getItem("upd") != t) nw = t;
+        }
+        if (nw && !busy && (scr == "home" || scr == "tv") && !document.querySelector(".party")) {
+          sessionStorage.setItem("upd", nw);
+          if (scr == "tv") sessionStorage.setItem("sofaTv", 1);
+          save();
+          location.reload();
+        }
+      } catch (e) {
+      }
+    }, 45e3);
+  }
   if (window.IS_TV) {
     S.gfx = 0;
     pr = PR();

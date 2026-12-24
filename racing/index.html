@@ -2,7 +2,8 @@
 <html lang="en" data-game="race"><head><meta charset="utf-8">
 <title>Sofa Grand Prix</title>
 <meta name="claude:search" content="Sofa Grand Prix is a realistic-looking 3D car racing game for phones, with a TV race view. Up to 14 drivers steer sports cars by twisting the phone or with a thumb wheel, with go, brake, drift and boost canisters to collect. Three tracks (a sea-cliff coast, autumn hills and a snowy mountain pass) make up a 3-race cup with points and a champion. Practise against computer rivals, start together with a five-digit code, or race live with invited players.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500;0,100,700;0,100,800;1,112,800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f3f4f6;--bg:#12151b;--pn:rgba(18,21,27,.9);--ln:rgba(255,255,255,.14);--hot:#f04a23}
@@ -14,7 +15,7 @@ h1,h2{font-weight:800;font-style:italic;font-stretch:112%;line-height:1.04;margi
 button{border:0;border-radius:10px;background:rgba(255,255,255,.13);font-weight:700;min-height:48px;padding:9px 16px;cursor:pointer;touch-action:manipulation}button:active{background:rgba(255,255,255,.24)}button.hot{background:var(--hot);color:#fff;font-size:18px;min-height:54px}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 input{border:2px solid var(--ln);border-radius:10px;background:rgba(255,255,255,.08);min-height:50px;padding:8px 14px;font-size:18px;width:100%;user-select:text;-webkit-user-select:text}
-#ui{position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column}
+#ui{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column}
 .home{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:max(26px,6vh) 22px 26px;background:linear-gradient(rgba(10,14,22,.5),transparent 34%,transparent 52%,rgba(10,14,22,.62))}
 .home h1{font-size:clamp(50px,15vw,104px);max-width:7em;color:#fff}.menu{display:grid;gap:10px;width:100%;max-width:420px}.menu button:not(.hot){background:rgba(18,21,27,.82)}
 .wrap{padding:12px;flex:1;display:flex}.sheet{background:var(--pn);border-radius:18px;padding:14px;width:100%;max-width:600px;display:grid;gap:11px;margin:auto}.sheet.wide{max-width:1100px}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
@@ -28,9 +29,10 @@ input{border:2px solid var(--ln);border-radius:10px;background:rgba(255,255,255,
 .tab>div{display:flex;gap:9px;align-items:center;padding:4px 8px;border-radius:7px}.tab .me{background:var(--hot)}.tab em{font-style:normal;width:22px;text-align:right;font-weight:800}.tab span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab b{font-variant-numeric:tabular-nums}.tab u{text-decoration:none;color:#ffb59f;margin-left:5px}.tab .me u{color:#fff}
 .wide .tab{font-size:min(16px,2.5vh)}.wide .tab>div{padding:1px 8px}.wide{gap:6px;padding:10px 14px}.tvw{flex:1;padding:clamp(12px,3vw,40px);background:rgba(12,15,21,.72);display:flex;flex-direction:column;gap:14px}.tvw h1{font-size:clamp(28px,7vmin,70px)}.tvg{flex:1;display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,56px);align-items:center}.tvg>div:last-child{display:grid;gap:14px}.qr{background:#fff;border-radius:14px;padding:10px}.qr svg{display:block;width:clamp(130px,46vmin,420px)}.tvp{font-size:clamp(17px,3.6vmin,30px);max-width:30em}
 @media(max-width:560px) and (orientation:portrait){.tvg{grid-template-columns:1fr;justify-items:center}}
-@media(orientation:landscape) and (max-height:560px){.home{flex-direction:row;align-items:center}.home h1{font-size:clamp(44px,10vw,84px);flex:1}.home .menu{max-width:330px}.sheet{max-width:760px}}
+@media(orientation:landscape) and (max-height:560px){.avs{grid-template-columns:repeat(16,1fr);gap:5px}.home{flex-direction:row;align-items:center}.home h1{font-size:clamp(44px,10vw,84px);flex:1}.home .menu{max-width:330px}.sheet{max-width:760px}}
 /* race display */
-#hud{position:absolute;top:0;right:0;bottom:0;left:0;font-weight:700;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.85)}#hud button{pointer-events:auto;position:absolute;touch-action:none;text-shadow:none}#hud .back{left:12px;top:10px;background:rgba(18,21,27,.6)}
+#stage{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}#stage.rot{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}#tags{position:absolute;left:calc(var(--l)*-1);top:calc(var(--t)*-1)}#stage,#stage *{touch-action:none}
+#hud{position:absolute;left:var(--l);right:var(--r);top:var(--t);bottom:var(--b);font-weight:700;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.85)}#hud button{pointer-events:auto;position:absolute;touch-action:none;text-shadow:none}#hud .back{left:12px;top:10px;background:rgba(18,21,27,.6)}
 .tl{position:absolute;left:72px;top:9px;display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums}#pos{font:italic 800 42px/1 Archivo,sans-serif}.tl span{display:block;font-size:16px;line-height:1.25}
 #map{position:absolute;right:14px;top:8px;width:112px;height:112px}
 #tower{position:absolute;left:12px;top:66px;font-size:13px;line-height:1.35;max-width:132px}#tower div{display:flex;gap:5px;align-items:center}#tower em{font-style:normal;width:17px;text-align:right}#tower span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}#tower i{width:10px;height:10px;border-width:1px}#tower .me{color:#ffb12b}.thumb:not(.watch) #tower div:nth-child(n+6){display:none}
@@ -48,5 +50,5 @@ input{border:2px solid var(--ln);border-radius:10px;background:rgba(255,255,255,
 </style></head><body>
 <div id="stage"><canvas id="gl"></canvas><div id="hud" hidden></div></div>
 <div id="ui"><div class="home"><h1>Sofa Grand Prix</h1></div></div><div id="load">Loading the track…</div>
-<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&/WebGL/i.test(e.message||''))l.textContent='This browser cannot show 3D graphics. Open the game on a phone, tablet or laptop and mirror that to the TV instead.'})</script><script src="../lib/peerjs.min.js?v=c2c48b56"></script><script src="../lib/qrcode.js?v=6e6189e2"></script><script src="../lib/net.js?v=84e1a117"></script><script src="three.min.js?v=eb854986"></script><script src="world.js?v=a6785fff"></script><script src="game.js?v=e3520deb"></script>
+<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden&&/WebGL/i.test(e.message||''))l.textContent='This browser cannot show 3D graphics. Open the game on a phone, tablet or laptop and mirror that to the TV instead.'})</script><script src="../lib/peerjs.min.js?v=c2c48b56"></script><script src="../lib/qrcode.js?v=6e6189e2"></script><script src="../lib/net.js?v=84e1a117"></script><script src="three.min.js?v=eb854986"></script><script src="world.js?v=a6785fff"></script><script src="game.js?v=ddd44d5c"></script>
 </body></html>
