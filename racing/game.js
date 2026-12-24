@@ -650,7 +650,7 @@ var _a;
       return;
     }
     ui.style.display = "";
-    if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${btn("to", "Race", "hot", "setup")}${btn("to", "Join with a code", "", "code")}${btn("tv", "This is the TV screen")}${window.PARTY ? btn("party", "Invite players") : ""}${btn("to", "Driver and steering", "", "me")}${window.PARTY ? '<div id="live"></div>' : ""}</div></div>`;
+    if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${btn("to", "Race", "hot", "setup")}${window.PARTY ? btn("joinp", "Join with the 4 letters on the TV") : btn("to", "Join with a code", "", "code")}${btn("tv", "This is the TV screen")}${window.PARTY ? btn("party", "Invite players") : ""}${btn("to", "Driver and steering", "", "me")}${window.PARTY ? '<div id="live"></div>' : ""}</div></div>`;
     if (scr == "me") h = sheet("Driver and steering", `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div><div class="row nw">${wsvg("dial")}<p class="note">${tmsg || (S.ctl == "tilt" ? "Hold the phone sideways and twist it like a steering wheel." : "Drag the wheel with your left thumb, or tap Twist the phone and it sets everything up for you.")}</p></div><div class="seg">${btn("tilt", "Twist the phone (most fun)", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">The line turns yellow, then red, when you need to brake.</p><p class="lbl">Driving help</p>${seg("hl", ["A little", "Normal", "Steer and brake"], S.hl)}<p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${btn("back", "Done", "hot")}`);
     if (scr == "setup") h = sheet("Set up a race", `<button data-a="mode" data-v="3" class="cup" aria-pressed="${S.mode == 3}"><b>3-race cup</b><small>All three tracks, 5 laps each, points after each race</small></button><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${btn("all", "Start for everyone", "hot")}${btn("solo", "Practise on my own")}<div id="live"></div><div class="row">${btn("to", "Driver and steering", "", "me")}${btn("tog", `Sound ${S.mute ? "off" : "on"}`, "", "mute")}${navigator.vibrate ? btn("tog", `Vibration ${S.vib ? "on" : "off"}`, "", "vib") : ""}</div>`);
     if (scr == "code") h = sheet("Join a race", `<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Race code" autocomplete="off">${msg ? `<p class="err">${msg}</p>` : ""}${btn("join", "Drive", "hot")}${btn("watch", "Watch on this screen")}<div id="live"></div>`);
@@ -1244,6 +1244,9 @@ var _a;
     },
     party() {
       PARTY.open();
+    },
+    joinp() {
+      PARTY.ask();
     },
     tv() {
       S.tv = true;

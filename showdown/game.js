@@ -822,23 +822,27 @@
     else if (a.f == 0 && music2.k != w && tune2(qs(c)[a.i] % 16, 0.34, w)) music2.k = w;
   }, phone2 = function() {
     var _a;
-    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span><span class="score">${(c == null ? void 0 : c.hold) != null ? "Paused" : total() + " pts"}</span></header>`;
+    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span>${c && isBoss() && c.type != 5 && a.s != "end" ? btn("rc", c.hold != null ? "Carry on" : "Pause", "quiet pz", "pause:") : ""}<span class="score">${(c == null ? void 0 : c.hold) != null ? "Paused" : total() + " pts"}</span></header>`;
     let m = "";
-    if (!S.name || sub == "me") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Who's playing?</h2><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(S.name)}"><div class="avs">${COL.map((_, i) => `<button data-a="av" data-v="${i}" aria-label="Character ${i + 1}" aria-pressed="${i == S.av}">${av(i)}</button>`).join("")}</div>${btn("named", "That's me", "main")}</div></div>`;
+    if (!S.name || sub == "me") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Who's playing?</h2><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(S.name)}">${avs()}${btn("named", "That's me", "main")}</div></div>`;
     if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practice a round</h2><p>Just you, no TV needed. Practice points don't count.</p>${T.map((t, i) => i == 5 ? "" : `<button data-a="solo" data-v="${i}" class="c${i % 4}">${t.n}</button>`).join("")}<p>Imposter needs at least three people, so there's no practice for that one.</p></div></div>`;
     if (!c && fin) {
       const m2 = fin.find((q) => q[0] == S.uid);
-      return `<div class="ph">${hd}<div class="mid"><p>Final result</p>${m2 ? `<div class="big num pop">${ORD(m2[3])}</div><h2>${m2[3] == 1 && m2[2] ? "You won!" : "out of " + fin.length}</h2><p>${m2[2]} points</p>` : ""}<div class="lb">${fin.slice(0, 8).map((q) => `<span${q[0] == S.uid ? ' class="me"' : ""}>${q[3]}. ${esc(q[1])} <b>${q[2]}</b></span>`).join("")}</div></div></div>`;
+      return `<div class="ph">${hd}<div class="mid"><p>Final result</p>${m2 ? `<div class="big num pop">${ORD(m2[3])}</div><h2>${m2[3] == 1 && m2[2] ? "You won!" : "out of " + fin.length}</h2><p>${m2[2]} points</p>` : ""}<div class="lb">${fin.slice(0, 8).map((q) => `<span${q[0] == S.uid ? ' class="me"' : ""}>${q[3]}. ${esc(q[1])} <b>${q[2]}</b></span>`).join("")}</div>${isBoss() ? `<div class="row" style="justify-content:center">${rb("menu", "Keep playing", "main")}${rb("newgame", "New game")}</div>` : ""}</div></div>`;
+    }
+    if (!c && WEB) {
+      const on = PARTY.linked(), L = [...onl.values()];
+      return `<div class="ph">${hd}<div class="mid wait1">${live(S.prev) && on ? btn("resume", "Rejoin the round", "main") : ""}${on && tvN != null ? `<div class="me1">${av(S.av)}</div><h2 class="pop">You're in, ${esc(S.name)}!</h2>${isBoss() ? "" : `<p>${tvN ? `Waiting for ${esc(tvN)} to start.` : ((b) => `Waiting for ${b ? esc(b.n) : "someone"} to start.`)([...onl.values()].find((p) => p.u == boss))} Keep this screen open.</p>`}<div class="pls">${L.map((p) => chip(p)).join("")}</div>${isBoss() ? ctrl() : boss ? btn("rc", "Let me run it", "quiet", "boss:") : ""}` : on ? `<h2>Connected to ${PARTY.code}</h2><p>Waiting for the TV screen to open.</p>` : lost() ? `<h2>Can't find party ${PARTY.code}</h2><p>1. Check the TV shows the letters <b>${PARTY.code}</b>.</p><p>2. Join the same Wi-Fi as the TV, not mobile data.</p>${btn("retry", "Try again", "main")}${btn("askp", "Type different letters")}` : `<h2>Joining party ${PARTY.code}</h2><p>One moment.</p>`}</div><div class="row">${btn("me", "Change name or character", "quiet")}</div></div>`;
     }
     if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Rejoin the round", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
     if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}${c.x == 2 ? ": double points!" : ""}</p><div class="big num" id="cd"></div><h2>You're in!</h2><p>${RULE[c.type]}</p>${S.solo ? "" : window.PARTY ? "" : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
     else if (a.s == "end") {
       let p = 0;
       for (const i in rec(c).p) p += rec(c).p[i];
-      m = `<div class="mid"><p>You scored</p><div class="big num pop">${p}</div>${S.solo ? btn("solo", "Play it again", "main", c.type) + btn("back", "Pick another round") : `<h2>${total()} points in total</h2>${lbH(5)}<p>Look up at the TV.</p>${onl.size || window.PARTY ? "<p>The next round starts by itself.</p>" : btn("next", "Enter the next code", "main")}`}</div>`;
+      m = `<div class="mid"><p>You scored</p><div class="big num pop">${p}</div>${S.solo ? btn("solo", "Play it again", "main", c.type) + btn("back", "Pick another round") : `<h2>${total()} points in total</h2>${lbH(5)}<p>Look up at the TV.</p>${isBoss() ? `<div class="row" style="justify-content:center">${tvM ? rb("mixnow", "Start the next one now", "main") + rb("mixoff", "Stop the mix") : rb("menu", "Next round", "main")}${rb("finish", "End game")}</div>` : onl.size || window.PARTY ? "<p>The next round starts by itself.</p>" : btn("next", "Enter the next code", "main")}`}</div>`;
     } else if (a.s == "imp") {
       const I = imp(c), r = rec(c);
-      m = !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>Number ${peek}, hold to peek</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
+      m = !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${WEB ? "" : btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>Number ${peek}, hold to peek</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
     } else {
       const i = a.i;
       if (qz(c)) {
@@ -859,7 +863,7 @@
     const hd = (x = "") => `<header>${bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${window.PARTY && c ? btn("party", "Join", "quiet") : ""}${c && c.type != 5 && a.s != "end" ? btn("pause", S.pz ? "Resume" : "Pause", "quiet") : ""}${!c && live(S.prev) ? btn("resume", "Carry on with " + T[S.prev.type].n, "main") : ""}</header>`;
     const W = (b2) => `<div class="tv">${b2}</div>`, tall = innerHeight > innerWidth && !window.IS_TV && !S.up;
     if (tall && sub != "setup" && (!c || a.s != "q")) return `<div class="ph"><header>${bk}</header><div class="mid"><svg class="turn" viewBox="0 0 120 90"><rect x="8" y="8" width="104" height="66" rx="6" fill="#2b0b0d"/><rect x="13" y="13" width="94" height="56" rx="2" fill="#ffc629"/><path d="M40 82h40" stroke="#2b0b0d" stroke-width="7" stroke-linecap="round"/><rect x="36" y="26" width="48" height="28" rx="5" fill="#d92f1f" stroke="#2b0b0d" stroke-width="4"/></svg><h2>Turn this phone sideways</h2><p>The TV copies the shape of your phone, so sideways fills the whole screen.</p><p>Nothing happening? Turn off rotation lock in Control Centre. If it still stays upright, open the game in Safari instead of the Claude app.</p>${btn("up", "Carry on upright", "quiet")}</div></div>`;
-    if (sub == "setup") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>This is the TV screen</h2><p>Mirror this phone to the TV and turn it sideways. You can still play: tap answers right here and nothing on screen will give you away.</p><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}">${btn("tvgo", "Start hosting and play too", "main")}${btn("tvonly", "Just host from this screen")}</div></div>`;
+    if (sub == "setup") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>This is the TV screen</h2><p>Mirror this phone to the TV and turn it sideways. You can still play: tap answers right here and nothing on screen will give you away.</p><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}">${avs()}${btn("tvgo", "Start hosting and play too", "main")}${btn("tvonly", "Just host from this screen")}</div></div>`;
     if (!c) {
       if (sub == "bar") {
         const L = stand(), known = onl.size > 0, mx = known ? Math.max(...L.map((b2) => b2.p), 10) : S.tvr.reduce((s, t) => s + T[t].max, 0) || 800, V = known ? Math.round(bar * mx) : Math.round(bar * mx / 10) * 10, up = L.filter((b2) => b2.p > V), win = known && up.length && up.every((b2) => b2.p == up[0].p);
@@ -868,12 +872,16 @@
           return av((_a = b2.av) != null ? _a : 0);
         }).join("")}</div><p style="font-size:1.3em">takes the crown with ${up[0].p} points</p></div>` : `<div class="q"><p style="font-size:1.3em">Everyone on your feet. Stay standing if you have more than</p><div class="big num pop" style="font-size:clamp(56px,24vmin,260px);color:var(--y)">${V}</div>${known ? `<p style="font-size:1.2em"><b>${up.length} still standing</b></p><div class="lb">${up.map((b2) => `<span>${esc(b2.n)}</span>`).join("")}</div>` : '<p style="font-size:1.3em">Last one standing takes the crown.</p>'}</div>`) + `<div class="row" style="justify-content:center">${btn("low", "Lower it a touch", "quiet")}${win ? "" : btn("raise", "Raise the bar", "main")}${btn("finish", "Final result")}${btn("menu", "Back to rounds")}</div>`);
       }
+      if (sub == "lobby" && WEB) {
+        const L = [...S.hp && S.name ? [{ n: S.name, av: S.av }] : [], ...onl.values()], ok = PARTY.linked();
+        return W(hd("Lobby") + `<div class="lby"><div class="lq"><div class="qw">${window.QR || ""}</div></div><div class="lr"><p>${ok ? "Join the Wi-Fi, then point your camera at the square. Or type" : "Opening the party. Your letters are"}</p><div class="pcode">${PARTY.code}</div><h2>${L.length ? `${L.length} ${L.length == 1 ? "player" : "players"} in` : "Nobody in yet"}</h2>${((b2) => b2 ? `<p><b>${esc(b2.n)}</b> starts the rounds from their phone</p>` : "")([...onl.values()].find((p) => p.u == boss))}<div class="pls">${L.map((p) => chip(p)).join("")}</div></div></div><div class="row" style="justify-content:center">${btn("go", "Start Frenzy", "main", "4")}${btn("mix", "Start Party mix", "main")}${btn("menu", "Pick another round")}${btn("board", "Leaderboard", "quiet")}</div>`);
+      }
       if (sub == "win") {
         const L = finl(), W1 = L.filter((b2) => b2.k == 1 && b2.p), pod = [L[1], L[0], L[2]].filter((b2) => b2 && b2.p);
         return W(hd("Final result") + (W1.length ? `<div class="fin"><h2 class="pop">${W1.length > 1 ? "It is a tie: " : ""}${W1.map((b2) => esc(b2.n)).join(" and ")} ${W1.length > 1 ? "win" : "wins"}!</h2><div class="pod">${pod.map((b2) => {
           var _a;
           return `<div class="p${b2.k}">${av((_a = b2.av) != null ? _a : 0)}<b>${esc(b2.n)}</b><div><em>${ORD(b2.k)}</em>${b2.p}</div></div>`;
-        }).join("")}</div><div class="lb">${L.slice(3, 20).map((b2) => `<span>${b2.k}. ${esc(b2.n)} <b>${b2.p}</b></span>`).join("")}</div></div>${[...Array(26)].map((_, i2) => `<i class="cf" style="left:${i2 * 37 % 100}%;background:${COL[i2 % 16]};animation-delay:${-(i2 * 0.43) % 5}s"></i>`).join("")}` : '<div class="q"><h2>No scores yet</h2><p>Play a round first.</p></div>') + `<div class="row" style="justify-content:center">${btn("menu", "Keep playing", "main")}${btn("board", "Full leaderboard")}${btn("newgame", show ? "Tap again to wipe scores" : "New game", "quiet")}</div>`);
+        }).join("")}</div><div class="lb">${L.slice(3, 20).map((b2) => `<span>${b2.k}. ${esc(b2.n)} <b>${b2.p}</b></span>`).join("")}</div></div>${[...Array(26)].map((_, i2) => `<i class="cf" style="left:${i2 * 37 % 100}%;background:${COL[i2 % 16]};animation-delay:${-(i2 * 0.43) % 5}s"></i>`).join("")}` : '<div class="q"><h2>No scores yet</h2><p>Play a round first.</p></div>') + `<div class="row" style="justify-content:center">${btn("menu", "Keep playing", "main")}${btn("board", "Full leaderboard")}${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
       }
       if (sub == "board") {
         const L = stand();
@@ -883,16 +891,16 @@
         }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "Back to rounds")}</div>`);
       }
       if (sub == "impn") return W(hd() + `<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn("n", "−", "", "-1")}<span class="big num" style="min-width:2ch">${S.n}</span>${btn("n", "+", "", "1")}</div><p>Count yourself in. You'll peek on someone else's phone, because this one is on the TV.</p>${btn("go", "Start Imposter", "main", "5")}</div>`);
-      return W(hd() + `<h2>Pick a round</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn"><div class="qw">${window.QR || QR}</div><b>Scan to join</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${btn("mix", "Party mix", "main")}${btn("bar", "Last one standing")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again to wipe scores" : "New game", "quiet")}</div>`);
+      return W(hd() + `<h2>Pick a round</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${btn("mix", "Party mix", "main")}${btn("bar", "Last one standing")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
-    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>Type this code on your phone</p><div class="big code">${c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}</p><div class="row" style="margin-top:10px">${btn("more", "Need more time? New code")}</div></div></div>`);
+    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>${WEB ? "Still time to join. Scan, or type" : "Type this code on your phone"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}</p><div class="row" style="margin-top:10px">${WEB ? btn("more", "Need more time?") : btn("more", "Need more time? New code")}</div></div></div>`);
     if (a.s == "end") {
       return W(hd(T[c.type].n) + `<div class="q">${((st2) => st2 ? `<p>${T[c.type].n} winner</p><h2 class="pop" style="color:var(--y)">${esc(st2.win.n)}, +${st2.win.g}</h2>${st2.up ? `<p>Biggest climb: ${esc(st2.up.n)}, up ${st2.up.d} places</p>` : ""}` : '<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix ? `<b class="nx">${S.mix.i + 1 < S.mix.q.length ? "Next: " + T[S.mix.q[S.mix.i + 1]].n + (S.mix.i + 2 == S.mix.q.length ? ", double points," : "") : "Next: the final showdown"} in <span id="mx"></span></b>${btn("mixnow", "Start now", "main")}${btn("mixoff", "Stop the mix", "quiet")}${btn("finish", "End game", "quiet")}` : btn("menu", "Next round", "main") + btn("board", "Leaderboard") + btn("finish", "End game: who won?")}</div>`);
     }
     if (a.s == "imp") {
       const I = imp(c);
-      return W(hd("Imposter") + (show ? `<div class="q"><p style="font-size:1.3em">The secret word was</p><h2>${I.word}</h2><p style="font-size:1.3em">and the imposter was</p><div class="big num pop" style="color:var(--y)">Number ${I.who}</div><p>Tap the result on your phone. Caught: 200 each. Got away: 400 to the imposter.</p>${hs && ans(c, 0) == null ? `<div class="row">${esc(S.name)} scored ${btn("imph", "0", "", "0")}${btn("imph", "200", "", "200")}${btn("imph", "400", "", "400")}</div>` : ""}</div><div class="row" style="justify-content:center">${btn("impn", "Play again", "main")}${btn("menu", "Back to rounds")}</div>` : `<div class="lob">${qr}<div><p>Type this code, then tap your number</p><div class="big code">${c.code}</div><p>Everyone gives a one-word clue about the secret word. The imposter has to bluff. Then count to three and all point at who you suspect.</p><div class="row" style="margin-top:10px">${btn("reveal", "We have voted. Reveal!", "main")}</div></div></div>`));
+      return W(hd("Imposter") + (show ? `<div class="q"><p style="font-size:1.3em">The secret word was</p><h2>${I.word}</h2><p style="font-size:1.3em">and the imposter was</p><div class="big num pop" style="color:var(--y)">Number ${I.who}</div><p>Tap the result on your phone. Caught: 200 each. Got away: 400 to the imposter.</p>${hs && ans(c, 0) == null ? `<div class="row">${esc(S.name)} scored ${btn("imph", "0", "", "0")}${btn("imph", "200", "", "200")}${btn("imph", "400", "", "400")}</div>` : ""}</div><div class="row" style="justify-content:center">${btn("impn", "Play again", "main")}${btn("menu", "Back to rounds")}</div>` : `<div class="lob">${qr}<div><p>${WEB ? "On your phone, tap your number. Not in yet? Scan, or type" : "Type this code, then tap your number"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><p>Everyone gives a one-word clue about the secret word. The imposter has to bluff. Then count to three and all point at who you suspect.</p><div class="row" style="margin-top:10px">${btn("reveal", "We have voted. Reveal!", "main")}</div></div></div>`));
     }
     const i = a.i, st = `${i + 1} of ${T[c.type].k}`, lk = hs && ans(c, i) != null ? ` · ${esc(S.name)} is locked in` : "";
     let b = "";
@@ -918,7 +926,7 @@
       if (e && f) e.focus();
     }
   }, paintAll2 = function() {
-    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", "Join on this phone<small>Everyone taps this one</small>", "main")}${btn("tv", "Run the TV<small>One person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../" style="color:var(--cream);font-weight:700;padding:10px">All games</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
+    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../" style="color:var(--cream);font-weight:700;padding:10px">All games</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
   }, pace2 = function(c, a) {
     var _a;
     if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
@@ -2436,7 +2444,67 @@
     return `<h2 class="pop">${v == null ? "No answer" : p ? "+" + p : "Not this time"}</h2>`;
   };
   let K = "", ls = -1;
-  let room = null, sent = "", fin = null;
+  let room = null, sent = "", fin = null, tvN = null, boss = "", tvS = "", tvM = 0, cmd = null, heardC = {};
+  const WEB = !!window.PARTY, born = performance.now(), lost = () => WEB && PARTY.joined && !PARTY.linked() && performance.now() - born > 9e3;
+  const taken = () => new Set([...onl.values()].map((v) => v.av)), freeAv = () => {
+    const t = taken(), f = COL.map((_, i) => i).filter((i) => !t.has(i));
+    return f.length ? f[Math.floor(Math.random() * f.length)] : S.av;
+  };
+  const dimAv = () => {
+    const t = taken(), full = t.size >= 16;
+    document.querySelectorAll(".avs button").forEach((b) => {
+      b.disabled = !full && t.has(+b.dataset.v) && +b.dataset.v != S.av;
+    });
+  };
+  const avs = () => `<div class="avs">${COL.map((_, i) => `<button data-a="av" data-v="${i}" aria-label="Character ${i + 1}" aria-pressed="${i == S.av}">${av(i)}</button>`).join("")}</div>`;
+  const CMDS = { go: (v) => {
+    v = +v;
+    if (!T[v]) return;
+    if (v == 5) {
+      act.impn();
+      act.go(5);
+    } else act.go(v);
+  }, mix: () => act.mix(), mixnow: () => S.mix && act.mixnow(), mixoff: () => act.mixoff(), pause: () => S.cur && act.pause(), menu: () => act.menu(), lobby: () => {
+    act.menu();
+    sub = "lobby";
+  }, finish: () => act.finish(), reveal: () => {
+    var _a;
+    return ((_a = S.cur) == null ? void 0 : _a.type) == 5 && !show && act.reveal();
+  }, newgame: () => {
+    show = true;
+    S.mix = null;
+    S.cur = null;
+    act.newgame();
+  } };
+  const rule = () => {
+    var _a;
+    const L = [...onl.values()];
+    if (S.role != "tv" || sub == "setup") return;
+    const was = boss;
+    if (S.hp) boss = "";
+    else if (!L.some((p) => p.u == boss)) boss = ((_a = L[0]) == null ? void 0 : _a.u) || "";
+    for (const p of L) {
+      const c = p.cm;
+      if (!c || c[0] == heardC[p.u]) continue;
+      const first = !(p.u in heardC);
+      heardC[p.u] = c[0];
+      if (first && Date.now() - c[0] > 6e3) continue;
+      if (S.hp) continue;
+      if (c[1] == "boss") boss = p.u;
+      else if (p.u == boss && CMDS[c[1]]) {
+        CMDS[c[1]](c[2]);
+        K = "";
+        save();
+      }
+    }
+    if (was != boss) K = "";
+  };
+  const isBoss = () => WEB && S.role == "phone" && !S.solo && boss && boss == S.uid, rb = (f, l, cls = "", v = "") => btn("rc", l, cls, f + ":" + v);
+  const ctrl = () => `<h2>You're in charge</h2><p>No rush. When everyone's in, press Start.</p>${rb("go", "Start Frenzy", "main", 4)}${rb("mix", "Start Party mix", "main")}<p>Or pick another round</p><div class="rcg">${T.map((t, i) => i == 4 ? "" : rb("go", t.n, "c" + [0, 1, 2, 3, 2, 3, 0, 1][i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "End game: who won?")}${rb("lobby", "Show the lobby", "quiet")}</div>`;
+  const chip = (p, me) => {
+    var _a;
+    return `<div class="pl${me ? " me" : ""}">${av((_a = p.av) != null ? _a : 0)}<b>${esc(p.n)}</b></div>`;
+  };
   const ORD = (k) => k + (k % 100 > 10 && k % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th");
   const finl = () => {
     const L = stand().map((b) => ({ ...b, u: b.i < 0 ? S.uid : b.pid || "" }));
@@ -2449,7 +2517,7 @@
       room = await ((_a = window.claude) == null ? void 0 : _a.use("room"));
       if (!room) return;
       room.onPeers((ch) => {
-        var _a2, _b;
+        var _a2, _b, _c, _d;
         const m = /* @__PURE__ */ new Map();
         let rc = 0, tvOn = false, tk = null, fin2 = null, gid = 0;
         for (const p of ch.peers) {
@@ -2464,9 +2532,42 @@
             }
           }
           if (p.sameTab || p.kind != "viewer" || !d || typeof d != "object" || !d.n) continue;
-          m.set(p.peer, { n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), sq: cln(d.sq, 1e11), so: Array.isArray(d.so) && d.so.length == 3 && d.so.every((v) => typeof v == "number" && isFinite(v)) ? [clamp(d.so[0], -1, 1), clamp(d.so[1], 0, 1), d.so[2] < 0 ? -1 : 1] : null, lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
+          m.set(p.peer, { cm: Array.isArray(d.cm) && typeof d.cm[0] == "number" ? [d.cm[0], String(d.cm[1]), String((_b = d.cm[2]) != null ? _b : "")] : null, n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), sq: cln(d.sq, 1e11), so: Array.isArray(d.so) && d.so.length == 3 && d.so.every((v) => typeof v == "number" && isFinite(v)) ? [clamp(d.so[0], -1, 1), clamp(d.so[1], 0, 1), d.so[2] < 0 ? -1 : 1] : null, lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
         }
+        {
+          const by = {};
+          for (const [k, v] of [...m]) {
+            if (v.u == S.uid) {
+              m.delete(k);
+              continue;
+            }
+            if (by[v.u] != null) m.delete(by[v.u]);
+            by[v.u] = k;
+          }
+        }
+        {
+          const d = ch.peers.map((p) => {
+            var _a3;
+            return (_a3 = p.presence) == null ? void 0 : _a3.k;
+          }).find((d2) => d2 && d2.tv);
+          if (S.role == "phone") {
+            boss = d ? String(d.bs || "") : "";
+            tvS = d ? String(d.ts || "") : "";
+            tvM = d && d.mx ? 1 : 0;
+          }
+        }
+        tvN = tvOn ? ((_c = ch.peers.map((p) => {
+          var _a3;
+          return (_a3 = p.presence) == null ? void 0 : _a3.k;
+        }).find((d) => d && d.tv)) == null ? void 0 : _c.n) || "" : null;
         onl = m;
+        dimAv();
+        rule();
+        if (!S.avp && S.name && sub != "me" && sub != "setup" && (S.role == "phone" || S.role == "tv" && S.hp) && [...onl.values()].some((v) => v.av == S.av && v.u < S.uid)) {
+          S.av = freeAv();
+          K = "";
+          save();
+        }
         onlv = "" + Date.now();
         if (S.role == "phone" && !S.solo && tvOn) {
           fin = fin2;
@@ -2483,7 +2584,7 @@
           }
         }
         if (S.role == "phone" && !S.solo && S.name && sub != "me") {
-          if (rc && rc != S.left && rc != ((_b = S.cur) == null ? void 0 : _b.code)) {
+          if (rc && rc != S.left && rc != ((_d = S.cur) == null ? void 0 : _d.code)) {
             const q = rd(rc, true);
             if (q) {
               S.cur = q;
@@ -2495,6 +2596,12 @@
           } else if (tvOn && !rc && S.cur && S.cur.type != 5 && at(S.cur).s != "end") {
             S.cur = null;
             S.prev = null;
+            save();
+          }
+          if (!rc && S.cur && ["menu", "lobby"].includes(tvS)) {
+            S.cur = null;
+            S.prev = null;
+            peek = 0;
             save();
           }
           if (tk && S.cur && S.cur.code == rc) {
@@ -2548,7 +2655,7 @@
   setInterval(() => {
     var _a, _b, _c, _d, _e, _f, _g, _h;
     if (!room) return;
-    const k = S.role == "phone" && !S.solo && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" ? { tv: 1, g: S.gid, ...sub == "win" && !S.cur ? { fn: finl().slice(0, 20).map((b) => [b.u, b.n, b.p, b.k]) } : {}, ...S.hp && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...myv(), ...myq(), cr: ((_b = S.cur) == null ? void 0 : _b.code) || 0 } : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_c = S.cur) == null ? void 0 : _c.sh) || 0, x: ((_d = S.cur) == null ? void 0 : _d.x) || 1, sg: ((_e = S.cur) == null ? void 0 : _e.sg) || 0, ...((_f = S.cur) == null ? void 0 : _f.q) ? { q: S.cur.q } : {}, ...((_g = S.cur) == null ? void 0 : _g.br) ? { br: S.cur.br } : {}, ...((_h = S.cur) == null ? void 0 : _h.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
+    const k = S.role == "phone" && !S.solo && S.name && sub != "me" ? { cm: cmd, n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" && sub == "setup" ? null : S.role == "tv" ? { tv: 1, g: S.gid, bs: boss, ts: S.cur ? "round" : sub, mx: S.mix ? 1 : 0, ...sub == "win" && !S.cur ? { fn: finl().slice(0, 20).map((b) => [b.u, b.n, b.p, b.k]) } : {}, ...S.hp && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...myv(), ...myq(), cr: ((_b = S.cur) == null ? void 0 : _b.code) || 0 } : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_c = S.cur) == null ? void 0 : _c.sh) || 0, x: ((_d = S.cur) == null ? void 0 : _d.x) || 1, sg: ((_e = S.cur) == null ? void 0 : _e.sg) || 0, ...((_f = S.cur) == null ? void 0 : _f.q) ? { q: S.cur.q } : {}, ...((_g = S.cur) == null ? void 0 : _g.br) ? { br: S.cur.br } : {}, ...((_h = S.cur) == null ? void 0 : _h.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
     if (j != sent) {
       sent = j;
       room.presence({ k }).catch(() => {
@@ -2574,7 +2681,7 @@
   const vk = () => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
     const pv = S.prev && live(S.prev), a = S.cur && at(S.cur);
-    return [S.role, S.solo, pv, sub, JSON.stringify(fin), ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_d = S.cur) == null ? void 0 : _d.sg, (_f = (_e = S.cur) == null ? void 0 : _e.br) == null ? void 0 : _f.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_h = (_g = S.done[key(S.cur)]) == null ? void 0 : _g.shot) != null ? _h : "") + JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.a) != null ? _j : "") + ((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.me) != null ? _l : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
+    return [S.role, S.solo, pv, sub, WEB && (sub == "lobby" || S.role == "phone" && !S.cur && sub != "me") ? [PARTY.linked(), lost(), tvN, [...onl.values()].map((v) => v.n + v.av)].join() : "", boss, tvS, tvM, JSON.stringify(fin), ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_d = S.cur) == null ? void 0 : _d.sg, (_f = (_e = S.cur) == null ? void 0 : _e.br) == null ? void 0 : _f.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_h = (_g = S.done[key(S.cur)]) == null ? void 0 : _g.shot) != null ? _h : "") + JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.a) != null ? _j : "") + ((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.me) != null ? _l : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
   };
   let pq = "";
   const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
@@ -2719,7 +2826,32 @@
         }
       });
     },
+    none() {
+    },
+    tvh() {
+      S.role = "tv";
+      S.solo = 0;
+      S.cur = null;
+      act.tvonly();
+    },
+    rc(v) {
+      const [f, x] = v.split(":");
+      cmd = [Math.max(Date.now(), ((cmd == null ? void 0 : cmd[0]) || 0) + 1), f, x];
+    },
+    lobby() {
+      sub = "lobby";
+    },
+    askp() {
+      PARTY.ask();
+    },
+    retry() {
+      location.reload();
+    },
     phone() {
+      if (WEB && !PARTY.joined) {
+        PARTY.ask();
+        return;
+      }
       S.role = "phone";
       S.solo = 0;
       sub = "";
@@ -2796,10 +2928,14 @@
     av(v) {
       S.name = $("#name").value.trim() || S.name;
       S.av = +v;
-      sub = "me";
+      S.avp = 1;
+      sub = S.role == "tv" ? "setup" : "me";
     },
     named() {
-      if (nm()) sub = "";
+      if (nm()) {
+        sub = "";
+        if (taken().has(S.av)) S.av = freeAv();
+      }
     },
     me() {
       sub = "me";
@@ -2808,13 +2944,21 @@
       if (nm()) {
         if (!S.gid) S.gid = 1 + Math.floor(Math.random() * 9e8);
         S.hp = true;
-        sub = "menu";
+        sub = WEB ? "lobby" : "menu";
+        if (WEB) {
+          save();
+          PARTY.hostUp();
+        }
       }
     },
     tvonly() {
       if (!S.gid) S.gid = 1 + Math.floor(Math.random() * 9e8);
       S.hp = false;
-      sub = "menu";
+      sub = WEB ? "lobby" : "menu";
+      if (WEB) {
+        save();
+        PARTY.hostUp();
+      }
     },
     join() {
       const r = rd(+$("#code").value.replace(/\D/g, ""));
@@ -2930,7 +3074,8 @@
       if (show) {
         S.gid = 1 + Math.floor(Math.random() * 9e8);
         S.done = {};
-        sub = "menu";
+        sub = WEB ? "lobby" : "menu";
+        S.board = S.board.filter((b) => [...onl.values()].some((v) => v.u == b.pid));
         S.prev = null;
         S.pm = null;
         S.tvr = [];
@@ -2996,14 +3141,35 @@
   }
   if (S.role == "tv" && !S.gid) S.gid = 1 + Math.floor(Math.random() * 9e8);
   if (window.IS_TV) {
-  } else if (window.PARTY && PARTY.joined && S.role == "home") S.role = "phone";
-  sub = S.role == "phone" ? "" : "menu";
+  } else if (WEB && PARTY.joined) {
+    if (S.role == "tv" || S.solo) {
+      S.cur = null;
+      S.prev = null;
+      S.mix = null;
+      S.pm = null;
+    }
+    S.role = "phone";
+    S.solo = 0;
+  } else if (WEB && !PARTY.host && !S.solo) S.role = "home";
+  sub = S.role == "phone" ? "" : WEB ? "lobby" : "menu";
+  if (S.av == null || !S.avp) S.av = Math.floor(Math.random() * 16);
+  if (WEB && PARTY.joined && S.pc != PARTY.code) {
+    S.pc = PARTY.code;
+    S.cur = null;
+    S.prev = null;
+    S.left = 0;
+    S.done = {};
+    S.gid = 0;
+    S.avp = 0;
+    S.av = Math.floor(Math.random() * 16);
+    sub = "me";
+  }
   if (window.PARTY) {
     const v = (t) => (t.match(/game\.js\?v=(\w+)/) || [])[1], mine = v(document.documentElement.innerHTML);
     let nw = "";
     const idle = () => {
       var _a;
-      return !S.cur && !S.mix && !/^INPUT$/.test(((_a = document.activeElement) == null ? void 0 : _a.tagName) || "") && !document.querySelector(".party") && (S.role == "tv" ? sub == "menu" : S.role == "home" || !sub && !S.solo);
+      return !S.cur && !S.mix && !/^INPUT$/.test(((_a = document.activeElement) == null ? void 0 : _a.tagName) || "") && !document.querySelector(".party") && (S.role == "tv" ? sub == "menu" || sub == "lobby" : S.role == "home" || !sub && !S.solo);
     };
     setInterval(async () => {
       try {
