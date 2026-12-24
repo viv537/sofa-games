@@ -1160,7 +1160,7 @@
     { n: "Emoji flicks", d: "Name the film from the emoji.", k: 8, ph: [12, 6], max: 800, packs: 3 },
     { n: "Closest wins", d: "Slide to a number. Nearer scores more.", k: 6, ph: [18, 7, 7], max: 600, packs: 4 },
     { n: "Split the room", d: "Pick a side, then hold your phone up.", k: 6, ph: [10, 8, 7], max: 600, packs: 4 },
-    { n: "Frenzy", d: "15 lightning mini-games from a stash of 135.", k: 15, ph: [4, 10, 4], max: 1500, packs: 9 },
+    { n: "Frenzy", d: "15 lightning mini-games from a stash of 150.", k: 15, ph: [4, 10, 4], max: 1500, packs: 10 },
     { n: "Imposter", d: "One of you doesn't know the secret word.", k: 1, ph: [1], max: 400, packs: 1 },
     { n: "Bowls", d: "One bowl each, one green. Get closest to the jack.", k: 4, ph: [4, 42, 8], max: 640, packs: 3 },
     { n: "Name that carol", d: "The TV plays a Christmas tune. Name it fast.", k: 8, ph: [15, 6], max: 800, packs: 2 }
@@ -1234,15 +1234,27 @@
     if (start2 - now() > HR / 2) start2 -= HR;
     if (now() - start2 > HR / 2) start2 += HR;
     const e = now() - start2;
-    if (!any && (e < -18e4 || type != 5 && e > len(type) * 1e3 + 6e4)) return null;
+    if (!any && (e < -18e4 || type != 5 && e > len(type) * 1e3 + 15e4)) return null;
     return { code: c, start: start2, type, sub: sub2 };
   };
   const per = (t) => T[t].ph.reduce((a, b) => a + b), len = (t) => per(t) * T[t].k;
   const el0 = (c) => c.hold != null ? c.hold : now() - c.start + (c.sh || 0);
+  const GO = { hoops: 20, golf: 20, pins: 17, darts: 14, pens: 18 }, go4 = (c, i) => GO[fg(c, i)[0]] || 10;
   const at = (c) => {
     const e = el0(c) / 1e3;
     if (c.type == 5) return { s: "imp" };
     if (e < 0) return { s: "lobby", left: -e };
+    if (c.type == 4) {
+      let r2 = e, i2 = 0;
+      for (; i2 < 15; i2++) {
+        const p2 = [4, go4(c, i2), 4];
+        for (let f2 = 0; f2 < 3; f2++) {
+          if (r2 < p2[f2]) return { s: "q", i: i2, f: f2, el: r2, left: p2[f2] - r2, dur: p2[f2] };
+          r2 -= p2[f2];
+        }
+      }
+      return { s: "end" };
+    }
     if (e >= len(c.type)) return { s: "end" };
     const p = per(c.type), i = Math.floor(e / p);
     let r = e - i * p, f = 0;
@@ -1299,9 +1311,9 @@
     ["mash", "Tap as fast as you can", "Eight seconds. Go wild."],
     ...[13, 17, 23, 31].map((n) => ["exact", `Tap exactly ${n} times, then stop`, "No counter to help you.", n]),
     ["lr", "Left, right, left, right", "Swap sides on every tap. As many as you can."],
-    ...[["🐶", "🐺"], ["🍊", "🍑"], ["🌕", "🌝"], ["😀", "😃"], ["🍏", "🥝"], ["🐭", "🐹"], ["🕐", "🕑"], ["🙂", "🙃"], ["🦆", "🐤"], ["🍓", "🍒"], ["🐧", "🐦"], ["🎾", "🥎"], ["📘", "📙"], ["💚", "💛"]].map(([a, b]) => ["odd", "Find the odd one out", "One of these is not like the others.", a, b]),
-    ...["🦁", "🎅", "🍌", "👑", "🐙", "🚲", "🎸", "🧦"].map((a) => ["find", `Find the ${a}`, "It is hiding in the crowd.", a]),
-    ...["🐑", "🍪", "🎈", "🐝", "⭐", "🍎", "🐟", "🎁", "🦋", "🍩"].map((a) => ["count", `How many ${a}?`, "You get three seconds to look.", a]),
+    ...[["🐶", "🐺"], ["🍊", "🍑"], ["🌕", "🌝"], ["😀", "😃"], ["🍏", "🥝"], ["🐭", "🐹"], ["🕐", "🕑"], ["🙂", "🙃"], ["🦆", "🐤"], ["🍓", "🍒"], ["🐧", "🐦"], ["🎾", "🥎"], ["📘", "📙"], ["💚", "💛"], ["🚙", "🚗"], ["🌲", "🌳"], ["🐮", "🐷"]].map(([a, b]) => ["odd", "Find the odd one out", "One of these is not like the others.", a, b]),
+    ...["🦁", "🎅", "🍌", "👑", "🐙", "🚲", "🎸", "🧦", "🦖", "🍦"].map((a) => ["find", `Find the ${a}`, "It is hiding in the crowd.", a]),
+    ...["🐑", "🍪", "🎈", "🐝", "⭐", "🍎", "🐟", "🎁", "🦋", "🍩", "🚗", "🐸"].map((a) => ["count", `How many ${a}?`, "You get three seconds to look.", a]),
     ...[4, 5, 6, 7].map((n) => ["flash", `Remember a ${n}-digit number`, "Look hard. It will vanish.", n]),
     ["ink", "Tap the colour of the ink", "Ignore what the word says. Five in a row.", 0],
     ["ink", "Tap the colour the word says", "Ignore the ink. Five in a row.", 1],
@@ -1328,16 +1340,21 @@
     ["arrow", "Tap the OPPOSITE of the arrow", "Five in a row.", 1],
     ["still", "Do nothing at all", "Seriously. Do not touch the screen."],
     ["beat", "Tap once every second", "Six steady taps. Feel the beat."],
-    ["hoops", "Hoops: swipe it in", "As many baskets as you can.", 0],
-    ["hoops", "Moving hoop", "It will not stay still. Lead your shot.", 1],
-    ["hoops", "Tiny hoop", "Straight swipes only.", 2],
-    ...[["The straight one", "Mind the planks."], ["The sliding gate", "Time it right."], ["The dogleg", "Bounce it off the wall."], ["The windmill", "Wait for your gap."]].map(([n, h], k) => ["golf", "Mini golf: " + n.toLowerCase(), h + " Fewest putts wins.", k]),
+    ["hoops", "Hoops: shoot!", "Twenty seconds. It starts moving once you warm up.", 0],
+    ["hoops", "Moving hoop", "Lead your shot. Last five seconds count double.", 1],
+    ["hoops", "Tiny moving hoop", "Small target, steady hands.", 2],
+    ["hoops", "Hoops: figure of eight", "It goes up, down and sideways.", 3],
+    ["hoops", "Hoops: faster every basket", "The better you are, the quicker it gets.", 4],
+    ...[["The straight one", "Mind the planks."], ["The sliding gate", "Time it right."], ["The dogleg", "Bounce it off the wall."], ["The windmill", "Wait for your gap."], ["Two gates", "They slide opposite ways."], ["The pinball", "Pick a path through the posts."]].map(([n, h], k) => ["golf", "Mini golf: " + n.toLowerCase(), h + " Fewest putts wins.", k]),
     ["pins", "Ten-pin bowling", "Two balls. Pull back and let go.", 0],
     ["pins", "Ten-pin: pick up the split", "Three balls for three pins.", 1],
-    ["darts", "Darts: tap to throw", "Three darts. The aim wobbles.", 0],
-    ["darts", "Darts: moving board", "Three darts at a drifting board.", 1],
-    ["pens", "Penalty shoot-out", "Three shots. Beat the keeper.", 0],
-    ["pens", "Penalties: the big keeper", "Three shots. He guesses well.", 1],
+    ["pins", "Ten-pin: the sliding rack", "The pins will not wait for you. Two balls.", 2],
+    ["darts", "Darts: tap to throw", "Four darts. Tap when the aim is over the bull.", 0],
+    ["darts", "Darts: moving board", "Four darts at a drifting board.", 1],
+    ["darts", "Darts: shrinking board", "Four darts. Do not hang about.", 2],
+    ["pens", "Penalty shoot-out", "Five shots. Beat the keeper.", 0],
+    ["pens", "Penalties: the big keeper", "Five shots. He guesses well.", 1],
+    ["pens", "Hit the moving target", "Five shots at a ring that will not sit still.", 2],
     ...[2, 3, 4, 5].map((x) => ["press", `Hold your finger down for exactly ${x} seconds`, "No clock. Trust yourself.", x])
   ];
   const FO = (() => {
@@ -1360,15 +1377,24 @@
   const CV = (el) => {
     el.className = "gz cz";
     el.innerHTML = "<canvas></canvas>";
-    const c = el.firstChild, w = el.clientWidth || 340, h = el.clientHeight || 300, k = Math.min(devicePixelRatio || 1, 2);
+    const c = el.firstChild, w = el.clientWidth || 340, h = el.clientHeight || 300, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(8e5 / (w * h)));
     c.width = w * k;
     c.height = h * k;
-    const g = c.getContext("2d");
+    const g = c.getContext("2d", { alpha: false });
     g.scale(k, k);
     g.lineCap = "round";
     g.textAlign = "center";
     g.font = '800 18px "Baloo 2",sans-serif';
     return [g, w, h];
+  };
+  const layer = (w, h, f) => {
+    const k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(8e5 / (w * h))), c = document.createElement("canvas");
+    c.width = Math.ceil(w * k);
+    c.height = Math.ceil(h * k);
+    const g = c.getContext("2d");
+    g.scale(k, k);
+    f(g);
+    return c;
   };
   const orb = (g, x, y, r, a, b) => {
     const l = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
@@ -1442,126 +1468,220 @@
   };
   const SPORT = {
     hoops(el, g0, r, done, t, x) {
-      const [g, w, h] = CV(el), rw = Math.min(w, h * 1.2) * [0.2, 0.2, 0.135][x], ry = h * 0.33, R = rw * 0.43, by = h * 0.86;
-      let B = [], n = 0, sh = 0, rd2 = 0, pop = 0, lt = 0;
-      drag(el, (dx, dy, s, l) => {
-        if (t() < rd2 || -dy < h * 0.06) return;
-        const p = l / h / s;
-        rd2 = t() + 0.42;
-        sh++;
-        B.push({ u: 0, tx: w / 2 + dx / -dy * (by - ry), p, st: 0, x: w / 2, y: by, vx: 0, vy: 0 });
+      const [g, w, h] = CV(el), rw = Math.min(w, h * 1.15) * (x == 2 ? 0.15 : 0.21), RY = h * 0.31, R = Math.min(w, h * 1.15) * 0.088, by = h * 0.85, FL = 0.6;
+      const bg = layer(w, h, (g2) => {
+        const b = g2.createLinearGradient(0, 0, 0, h);
+        b.addColorStop(0, "#3b1a4a");
+        b.addColorStop(0.64, "#7a2e58");
+        b.addColorStop(0.645, "#d08c4a");
+        b.addColorStop(1, "#a86630");
+        g2.fillStyle = b;
+        g2.fillRect(0, 0, w, h);
+        g2.fillStyle = "rgba(255,220,180,.13)";
+        for (let i = 0; i < 60; i++) {
+          g2.beginPath();
+          g2.arc(i * 97 % w, h * (0.4 + i * 53 % 22 / 100), h * 0.018, 0, 7);
+          g2.fill();
+        }
+        g2.strokeStyle = "rgba(120,60,25,.35)";
+        g2.lineWidth = 2;
+        for (let i = -9; i < 10; i++) {
+          g2.beginPath();
+          g2.moveTo(w / 2 + i * w * 0.06, h * 0.645);
+          g2.lineTo(w / 2 + i * w * 0.2, h);
+          g2.stroke();
+        }
+        g2.strokeStyle = "rgba(255,243,220,.6)";
+        g2.lineWidth = 4;
+        g2.beginPath();
+        g2.ellipse(w / 2, h * 0.99, w * 0.36, h * 0.18, 0, Math.PI, Math.PI * 2);
+        g2.stroke();
       });
+      const S1 = R * 1.6, ball = layer(S1 * 2 + 4, S1 * 2 + 4, (g2) => {
+        const c = S1 + 2;
+        orb(g2, c, c, S1, "#ffb862", "#c2531a");
+        g2.strokeStyle = "rgba(50,20,10,.75)";
+        g2.lineWidth = S1 * 0.055;
+        g2.beginPath();
+        g2.arc(c, c, S1, 0, 7);
+        g2.moveTo(c - S1, c);
+        g2.lineTo(c + S1, c);
+        g2.moveTo(c, c - S1);
+        g2.lineTo(c, c + S1);
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(c - S1 * 1.15, c, S1 * 0.85, -0.95, 0.95);
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(c + S1 * 1.15, c, S1 * 0.85, 2.2, 4.08);
+        g2.stroke();
+      });
+      const board = layer(rw * 2.6, rw * 1.7, (g2) => {
+        g2.fillStyle = "#fff3dc";
+        g2.fillRect(rw * 0.1, rw * 0.1, rw * 2.4, rw * 1.45);
+        g2.strokeStyle = "#d92f1f";
+        g2.lineWidth = rw * 0.06;
+        g2.strokeRect(rw * 0.1, rw * 0.1, rw * 2.4, rw * 1.45);
+        g2.strokeRect(rw * 0.85, rw * 0.75, rw * 0.9, rw * 0.62);
+      });
+      let ph = 0;
+      const spd = () => [n < 3 ? 0 : Math.min(1.3, 0.5 + n * 0.06), 1.25, 0.9, 1.15, 0.7 + n * 0.13][x], pos = (q) => x == 3 ? [w / 2 + Math.sin(q) * w * 0.27, RY + Math.sin(q * 2) * h * 0.085] : [w / 2 + Math.sin(q) * w * [0.24, 0.29, 0.2, 0, 0.27][x], RY];
+      let B = [], F = [], n = 0, sc = 0, sh = 0, rd2 = 0, lt = 0, net = 0, row = 0, fg2 = null;
+      const GOT = 20;
+      const shoot = (dx, dy) => {
+        const v = t();
+        if (v < rd2 || -dy < h * 0.07) return false;
+        rd2 = v + 0.2;
+        sh++;
+        B.push({ u: 0, x0: w / 2 + (fg2 ? fg2[0] : 0), y0: by + (fg2 ? fg2[1] : 0), k: dx / -dy, st: 0, x: 0, y: 0, vx: 0, vy: 0, a: 0 });
+        fg2 = null;
+        return true;
+      };
+      let s0 = null;
+      el.onpointerdown = (e) => {
+        e.preventDefault();
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch (z) {
+        }
+        s0 = [e.clientX, e.clientY];
+      };
+      el.onpointermove = (e) => {
+        if (!s0) return;
+        const dx = e.clientX - s0[0], dy = e.clientY - s0[1];
+        fg2 = [clamp(dx, -w * 0.3, w * 0.3) * 0.55, clamp(dy, -h * 0.2, h * 0.08) * 0.55];
+        if (-dy > h * 0.2 && shoot(dx, dy)) s0 = null;
+      };
+      el.onpointerup = el.onpointercancel = (e) => {
+        if (!s0) return;
+        const dx = e.clientX - s0[0], dy = e.clientY - s0[1];
+        s0 = null;
+        if (!shoot(dx, dy)) fg2 = null;
+      };
+      const say2 = (s, X, Y) => {
+        F.push({ s, X, Y, l: 0.9 });
+      };
       return { tick(v) {
-        const d = Math.min(0.04, v - lt);
+        const d = Math.min(0.1, v - lt);
         lt = v;
-        const hx = x == 1 ? w / 2 + Math.sin(v * 1.7) * w * 0.26 : x == 2 ? w / 2 + Math.sin(v * 0.9) * w * 0.1 : w / 2;
-        const bg = g.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#3b1a4a");
-        bg.addColorStop(0.62, "#7a2e58");
-        bg.addColorStop(0.63, "#c98544");
-        bg.addColorStop(1, "#a86630");
-        g.fillStyle = bg;
-        g.fillRect(0, 0, w, h);
-        g.strokeStyle = "rgba(255,243,220,.5)";
-        g.lineWidth = 3;
+        ph += d * spd();
+        const [hx, ry] = pos(ph);
+        g.drawImage(bg, 0, 0, w, h);
+        g.fillStyle = "rgba(30,10,10,.25)";
         g.beginPath();
-        g.ellipse(w / 2, h * 0.98, w * 0.34, h * 0.17, 0, PI2 / 2, PI2);
-        g.stroke();
-        g.fillStyle = "#fff3dc";
-        g.fillRect(hx - rw * 1.15, ry - rw * 1.35, rw * 2.3, rw * 1.42);
-        g.strokeStyle = "#d92f1f";
-        g.lineWidth = 4;
-        g.strokeRect(hx - rw * 0.42, ry - rw * 0.72, rw * 0.84, rw * 0.6);
-        const back = () => {
-          g.strokeStyle = "#ff5a2a";
-          g.lineWidth = rw * 0.09;
+        g.ellipse(hx, h * 0.67, rw * 0.8, h * 0.012, 0, 0, 7);
+        g.fill();
+        g.fillStyle = "#4a3a55";
+        g.fillRect(hx - rw * 0.06, ry - rw * 0.2, rw * 0.12, h * 0.66 - ry + rw * 0.2);
+        g.drawImage(board, hx - rw * 1.3, ry - rw * 1.5, rw * 2.6, rw * 1.7);
+        const last = v > GOT - 5, rim = (a, b) => {
+          g.strokeStyle = last ? "#ffc629" : "#ff5a2a";
+          g.lineWidth = rw * 0.1;
           g.beginPath();
-          g.ellipse(hx, ry, rw * 0.6, rw * 0.15, 0, PI2 / 2, PI2);
+          g.ellipse(hx, ry, rw * 0.6, rw * 0.15, 0, a, b);
           g.stroke();
-        }, front = () => {
-          g.strokeStyle = "rgba(255,255,255,.85)";
-          g.lineWidth = 1.6;
-          for (let i = 0; i <= 6; i++) {
-            const a = -0.6 + i * 0.2, s = pop > v ? 1.25 : 1;
-            g.beginPath();
-            g.moveTo(hx + a * rw, ry + rw * 0.05);
-            g.lineTo(hx + (a * 0.55 + 0.12) * rw, ry + rw * 0.72 * s);
-            g.moveTo(hx + a * rw, ry + rw * 0.05);
-            g.lineTo(hx + (a * 0.55 - 0.12) * rw, ry + rw * 0.72 * s);
-            g.stroke();
-          }
-          g.strokeStyle = "#ff5a2a";
-          g.lineWidth = rw * 0.09;
-          g.beginPath();
-          g.ellipse(hx, ry, rw * 0.6, rw * 0.15, 0, 0, PI2 / 2);
-          g.stroke();
+        }, db = (b, s) => {
+          const q = (S1 * 2 + 4) * s / 1.6;
+          g.save();
+          g.translate(b.x, b.y);
+          g.rotate(b.a);
+          g.drawImage(ball, -q / 2, -q / 2, q, q);
+          g.restore();
         };
-        const db = (b) => {
-          const s = mixn(1.55, 1, Math.min(1, b.u));
-          orb(g, b.x, b.y, R * s, "#ffb05a", "#c85a1a");
-          g.strokeStyle = "rgba(50,20,10,.7)";
-          g.lineWidth = 1.6;
-          g.beginPath();
-          g.arc(b.x, b.y, R * s, 0, 7);
-          g.moveTo(b.x - R * s, b.y);
-          g.lineTo(b.x + R * s, b.y);
-          g.moveTo(b.x, b.y - R * s);
-          g.lineTo(b.x, b.y + R * s);
-          g.stroke();
-        };
-        back();
+        rim(Math.PI, Math.PI * 2);
         for (const b of B) {
           if (b.st == 0) {
-            b.u += d / 0.78;
-            const u = Math.min(b.u, 1);
-            b.x = w / 2 + (b.tx - w / 2) * u;
-            b.y = by + (ry - by) * u - Math.min(1.25, 0.75 + b.p * 0.12) * h * 0.3 * 4 * u * (1 - u) * 0.8;
+            b.u += d / FL;
+            const u = Math.min(1, b.u), tx = b.x0 + b.k * (b.y0 - ry);
+            b.x = b.x0 + (tx - b.x0) * u;
+            b.y = b.y0 + (ry - b.y0) * u - h * 0.36 * 4 * u * (1 - u) * 0.5;
+            b.a += d * 7;
             if (b.u >= 1) {
-              const o = (b.tx - hx) / rw;
-              if (b.p > 0.55 && Math.abs(o) < 0.38) {
+              const o = (b.x - hx) / rw, ao = Math.abs(o);
+              if (ao < 0.43) {
                 b.st = 1;
-                b.x = hx + o * rw * 0.5;
-                b.vy = h * 0.9;
+                const sw = ao < 0.2;
+                row++;
                 n++;
-                pop = v + 0.3;
-                beep(880, 0.2);
-                beep(1175, 0.2, 0.08);
+                const p = (sw ? 7 : 5) * (last ? 2 : 1);
+                sc += p;
+                b.x = hx + o * rw * 0.5;
+                b.vx = 0;
+                b.vy = h * 0.8;
+                net = v + 0.35;
+                say2((sw ? "Swish!" : "In!") + (last ? " x2" : ""), hx, ry - rw * 1.7);
+                beep(sw ? 1047 : 880, 0.18);
+                beep(sw ? 1568 : 1175, 0.2, 0.07);
               } else {
                 b.st = 2;
-                b.vx = (Math.sign(o) || 1) * w * (0.25 + Math.random() * 0.3);
-                b.vy = -h * 0.35;
-                beep(180, 0.12);
+                row = 0;
+                const near2 = ao < 0.85;
+                b.vx = (Math.sign(o) || 1) * w * (near2 ? 0.35 : 0.12);
+                b.vy = near2 ? -h * 0.55 : h * 0.2;
+                if (near2) beep(200, 0.1);
               }
             }
           } else {
-            b.vy += h * 2.4 * d;
+            b.vy += h * 2.6 * d;
             b.x += b.vx * d;
             b.y += b.vy * d;
+            b.a += d * 5;
           }
-          if (b.st == 1 && b.y < ry + rw * 0.8) db(b);
+          if (b.st == 1 && b.y < ry + rw * 0.75) db(b, 1);
         }
-        front();
-        for (const b of B) if (b.st != 1 || b.y >= ry + rw * 0.8) {
-          if (b.y < h + 60) db(b);
+        g.strokeStyle = "rgba(255,255,255,.9)";
+        g.lineWidth = 1.8;
+        const nl = net > v ? 1.3 : 1, sway = net > v ? Math.sin(v * 40) * rw * 0.04 : 0;
+        g.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const a = -0.57 + i * 0.19;
+          for (const z of [-0.13, 0.13]) {
+            g.moveTo(hx + a * rw, ry + rw * 0.06);
+            g.lineTo(hx + (a * 0.55 + z) * rw + sway, ry + rw * 0.72 * nl);
+          }
         }
+        g.stroke();
+        rim(0, Math.PI);
+        B = B.filter((b) => b.y < h + R * 3);
+        for (const b of B) if (b.st != 1 || b.y >= ry + rw * 0.75) db(b, b.st ? 1 : 1.6 - 0.6 * Math.min(1, b.u));
         if (v >= rd2) {
-          shade(g, w / 2, by + R * 1.5, R * 1.3, R * 0.3);
-          db({ x: w / 2, y: by, u: 0 });
+          const f = fg2 || [0, 0];
+          shade(g, w / 2 + f[0], by + S1 * 0.95, S1 * 0.9, S1 * 0.18);
+          db({ x: w / 2 + f[0], y: by + f[1], a: 0 }, 1.6);
         }
         g.fillStyle = "#fff";
-        g.font = `800 ${Math.max(20, h * 0.07)}px "Titan One",sans-serif`;
-        g.fillText(n + " in", w * 0.14 + 10, h * 0.1 + 8);
-        if (!sh && v > 1) {
-          g.font = '800 17px "Baloo 2",sans-serif';
-          g.fillText("Swipe up to shoot", w / 2, h * 0.62);
+        g.font = `800 ${Math.max(21, h * 0.065)}px "Titan One",sans-serif`;
+        g.textAlign = "left";
+        g.fillText(n, 14, h * 0.09 + 8);
+        g.textAlign = "center";
+        for (const f of F) {
+          f.l -= d;
+          f.Y -= d * h * 0.12;
+          g.globalAlpha = Math.max(0, Math.min(1, f.l * 2));
+          g.fillStyle = "#ffc629";
+          g.fillText(f.s, f.X, f.Y);
+        }
+        g.globalAlpha = 1;
+        F = F.filter((f) => f.l > 0);
+        g.fillStyle = "#fff";
+        if (!sh && v > 0.5) {
+          g.font = '800 18px "Baloo 2",sans-serif';
+          g.fillText("Flick the ball at the hoop", w / 2, h * 0.6);
+        } else if (last) {
+          g.font = `800 ${Math.max(16, h * 0.045)}px "Baloo 2",sans-serif`;
+          g.fillStyle = "#ffc629";
+          g.fillText("Double points!", w / 2, h * 0.6);
+        } else if (row > 2) {
+          g.font = '800 18px "Baloo 2",sans-serif';
+          g.fillText(row + " in a row!", w / 2, h * 0.6);
         }
       }, end() {
-        done(`${n} ${n == 1 ? "basket" : "baskets"} from ${sh}`, n * (x == 2 ? 25 : 20));
+        done(`${n} ${n == 1 ? "basket" : "baskets"} from ${sh}`, sc * 0.6);
       } };
     },
     golf(el, g0, r, done, t, x) {
       const [g, w, h] = CV(el), ls2 = w > h, s = ls2 ? Math.min(w / 160, h / 108) : Math.min(w / 108, h / 160), ox = (w - (ls2 ? 150 : 100) * s) / 2, oy = (h - (ls2 ? 100 : 150) * s) / 2, P = (a, b2) => ls2 ? [ox + (150 - b2) * s, oy + a * s] : [ox + a * s, oy + b2 * s], V = (dx, dy) => ls2 ? [dy, -dx] : [dx, dy];
-      const L = [{ h: [50, 16], b: [50, 134], w: [[14, 62, 34, 9], [56, 92, 30, 9]] }, { h: [50, 16], b: [50, 134], w: [[0, 70, 36, 9], [64, 70, 36, 9]], mv: [30, 46, 20, 8, 0.9, 32] }, { h: [82, 20], b: [20, 134], w: [[0, 64, 66, 9]] }, { h: [50, 16], b: [50, 134], w: [[0, 46, 30, 8], [70, 46, 30, 8]], mv: [40, 84, 24, 8, 1.4, 36] }][x], b = { x: L.b[0], y: L.b[1], vx: 0, vy: 0, r: 3.1 }, H = L.h;
+      const L = [{ h: [50, 16], b: [50, 134], w: [[14, 62, 34, 9], [56, 92, 30, 9]] }, { h: [50, 16], b: [50, 134], w: [[0, 70, 36, 9], [64, 70, 36, 9]], mv: [30, 46, 20, 8, 0.9, 32] }, { h: [82, 20], b: [20, 134], w: [[0, 64, 66, 9]] }, { h: [50, 16], b: [50, 134], w: [[0, 46, 30, 8], [70, 46, 30, 8]], mv: [40, 84, 24, 8, 1.4, 36] }, { h: [50, 14], b: [50, 136], w: [], mv: [30, 44, 34, 8, 0.8, 30], m2: [30, 88, 34, 8, -1.1, 30] }, { h: [50, 16], b: [50, 134], w: [[46, 44, 8, 8], [24, 62, 8, 8], [68, 62, 8, 8], [46, 80, 8, 8], [24, 98, 8, 8], [68, 98, 8, 8]] }][x], b = { x: L.b[0], y: L.b[1], vx: 0, vy: 0, r: 3.1 }, H = L.h;
       let n = 0, aim = null, sunk = 0, lt = 0;
       drag(el, (dx, dy) => {
         const [a, c] = V(-dx, -dy), l = Math.hypot(a, c), p = Math.min(1, l / (Math.min(w, h) * 0.42));
@@ -1574,16 +1694,14 @@
         aim = dx || dy ? V(-dx, -dy) : null;
       });
       return { tick(v) {
-        let d = Math.min(0.05, v - lt);
+        let d = Math.min(0.1, v - lt);
         lt = v;
         const W = [...L.w];
-        let mvx = 0;
-        if (L.mv) {
-          const m = L.mv;
+        for (const m of [L.mv, L.m2]) if (m) {
           W.push([50 - m[2] / 2 + Math.sin(v * m[4] * 2) * m[5], m[1], m[2], m[3]]);
         }
-        for (let k = 0; k < 6 && !sunk; k++) {
-          const q = d / 6, sp = roll(b, q, 74);
+        for (let k = 0; k < 10 && !sunk; k++) {
+          const q = d / 10, sp = roll(b, q, 74);
           if (b.x < b.r) {
             b.x = b.r;
             b.vx = Math.abs(b.vx) * 0.8;
@@ -1678,16 +1796,17 @@
           const q = ls2 ? [w * 0.5, h - 14] : [w / 2, h * 0.73];
           g.fillText("Pull back, then let go", ...q);
         }
-        if (sunk && v > sunk + 0.7) done(n == 1 ? "Hole in one!" : `In the hole in ${n}`, 100 - (n - 1) * 13);
+        if (sunk && v > sunk + 0.7) done(n == 1 ? "Hole in one!" : `In the hole in ${n}`, Math.max(25, 100 - (n - 1) * 13));
       }, end() {
         const l = Math.hypot(b.x - H[0], b.y - H[1]);
-        sunk ? done(`In the hole in ${n}`, 100 - (n - 1) * 13) : done(n ? `Missed by ${Math.round(l)} cm` : "Never putted", n ? Math.max(0, 40 - l * 0.35) : 0);
+        sunk ? done(`In the hole in ${n}`, Math.max(25, 100 - (n - 1) * 13)) : done(n ? `Missed by ${Math.round(l)} cm` : "Never putted", n ? Math.max(0, 40 - l * 0.35) : 0);
       } };
     },
     pins(el, g0, r, done, t, x) {
-      const [g, w, h] = CV(el), pj = persp(w, h, -5.5, 3.3), rack = x ? [[-1.15, 18.2], [1.15, 18.2], [-0.4, 17.2]] : [[0, 15.2], [-0.4, 16.2], [0.4, 16.2], [-0.8, 17.2], [0, 17.2], [0.8, 17.2], [-1.15, 18.2], [-0.4, 18.2], [0.4, 18.2], [1.15, 18.2]], pin = rack.map((q) => ({ x: q[0], y: q[1], ox: q[0], oy: q[1], vx: 0, vy: 0, r: 0.17, m: 1, f: 0, a: 0 }));
+      const [g, w, h] = CV(el), pj = persp(w, h, -5.5, 3.3), rack = x == 1 ? [[-1.15, 18.2], [1.15, 18.2], [-0.4, 17.2]] : [[0, 15.2], [-0.4, 16.2], [0.4, 16.2], [-0.8, 17.2], [0, 17.2], [0.8, 17.2], [-1.15, 18.2], [-0.4, 18.2], [0.4, 18.2], [1.15, 18.2]], pin = rack.map((q) => ({ x: q[0], y: q[1], ox: q[0], oy: q[1], vx: 0, vy: 0, r: 0.17, m: 1, f: 0, a: 0 }));
       let bl = null, th = 0, aim = null, lt = 0, w8 = 0;
-      const mx = x ? 3 : 2;
+      const mx = x == 1 ? 3 : 2;
+      let off = 0, sl = x == 2;
       drag(el, (dx, dy) => {
         if (bl || th >= mx || dy < h * 0.05) return;
         const p = Math.min(1, dy / (h * 0.4));
@@ -1696,10 +1815,18 @@
         beep(120, 0.4);
       }, (dx, dy) => aim = dy > 4 ? [dx, dy] : null);
       return { tick(v) {
-        const d = Math.min(0.05, v - lt);
+        const d = Math.min(0.1, v - lt);
         lt = v;
-        for (let k = 0; k < 5; k++) {
-          const q = d / 5;
+        if (sl) {
+          const o = Math.sin(v * 1.15) * 0.55;
+          for (const p of pin) {
+            p.x = p.ox = p.ox - off + o;
+          }
+          off = o;
+          if (bl && bl.y > 13.6) sl = false;
+        }
+        for (let k = 0; k < 9; k++) {
+          const q = d / 9;
           if (bl) {
             bl.x += bl.vx * q;
             bl.y += bl.vy * q;
@@ -1792,176 +1919,234 @@
       } };
     },
     darts(el, g0, r, done, t, x) {
-      const [g, w, h] = CV(el), R = Math.min(w, h) * 0.43, cx = w / 2, cy = h / 2, D = [], f = [1, 1.5][x], a0 = r() * 6;
-      let sc = 0, lt = -1;
-      const C = (v) => [cx + Math.sin(v * 2.1 * f + a0) * R * 0.62 + Math.sin(v * 4.7 * f) * R * 0.2, cy + Math.sin(v * 2.9 * f + a0 * 2) * R * 0.62 + Math.cos(v * 3.9 * f) * R * 0.2], M = (v) => x ? [Math.sin(v * 1.1) * w * 0.13, 0] : [0, 0];
+      const [g, w, h] = CV(el), R0 = Math.min(w, h) * 0.43, cx = w / 2, cy = h / 2, D = [], f = x == 1 ? 1.35 : 1, a0 = r() * 6;
+      let sc = 0, lt = -1, F = null;
+      const RR = (v) => R0 * (x == 2 ? Math.max(0.42, 1 - v / 14) : 1), C = (v) => [cx + (Math.sin(v * 2 * f + a0) * 0.6 + Math.sin(v * 4.3 * f) * 0.17) * R0, cy + (Math.sin(v * 2.7 * f + a0 * 2) * 0.6 + Math.cos(v * 3.7 * f) * 0.17) * R0], M = (v) => x == 1 ? Math.sin(v * 1.1) * w * 0.13 : 0;
+      const face = layer(R0 * 2.4, R0 * 2.4, (g2) => {
+        const c = R0 * 1.2, R = R0;
+        g2.fillStyle = "#1d1512";
+        g2.beginPath();
+        g2.arc(c, c, R * 1.09, 0, 7);
+        g2.fill();
+        const S20 = Math.PI / 10;
+        for (let i = 0; i < 20; i++) {
+          const a = i * S20;
+          for (const [q, k] of [[1, i % 2 ? "#1f8a4c" : "#d23a2a"], [0.94, i % 2 ? "#f1e3c4" : "#26201d"], [0.6, i % 2 ? "#1f8a4c" : "#d23a2a"], [0.54, i % 2 ? "#f1e3c4" : "#26201d"]]) {
+            g2.fillStyle = k;
+            g2.beginPath();
+            g2.moveTo(c, c);
+            g2.arc(c, c, R * q, a, a + S20);
+            g2.fill();
+          }
+        }
+        g2.fillStyle = "#1f8a4c";
+        g2.beginPath();
+        g2.arc(c, c, R * 0.24, 0, 7);
+        g2.fill();
+        g2.fillStyle = "#d23a2a";
+        g2.beginPath();
+        g2.arc(c, c, R * 0.11, 0, 7);
+        g2.fill();
+      });
       el.onpointerdown = (e) => {
         e.preventDefault();
         const v = t();
-        if (D.length > 2 || v - lt < 0.35) return;
+        if (D.length > 3 || v - lt < 0.3) return;
         lt = v;
-        const c = C(v), m = M(v), dx = c[0] - m[0] - cx, dy = c[1] - m[1] - cy, q = Math.hypot(dx, dy) / R, p = q < 0.1 ? 50 : q < 0.22 ? 25 : q < 0.45 ? 18 : q < 0.7 ? 12 : q < 1 ? 6 : 0;
+        const c = C(v), R = RR(v), nx = (c[0] - M(v) - cx) / R, ny = (c[1] - cy) / R, q = Math.hypot(nx, ny), p = q < 0.12 ? 50 : q < 0.25 ? 25 : q < 0.5 ? 18 : q < 0.75 ? 12 : q < 1 ? 6 : 0;
         sc += p;
-        D.push([dx, dy, p]);
-        beep(p > 20 ? 900 : 240, 0.12);
+        D.push([nx, ny]);
+        F = [p == 50 ? "Bullseye!" : p ? "+" + p : "Missed!", v];
+        beep(p > 20 ? 900 : p ? 420 : 160, 0.12);
+        if (p == 50) tada();
       };
       return { tick(v) {
         g.fillStyle = "#5a2c1c";
         g.fillRect(0, 0, w, h);
-        const m = M(v);
-        g.save();
-        g.translate(cx + m[0], cy + m[1]);
+        const R = RR(v), X = cx + M(v), q = R * 2.4;
         g.fillStyle = "rgba(0,0,0,.3)";
         g.beginPath();
-        g.arc(6, 8, R * 1.1, 0, 7);
+        g.arc(X + 6, cy + 8, R * 1.1, 0, 7);
         g.fill();
-        g.fillStyle = "#1d1512";
-        g.beginPath();
-        g.arc(0, 0, R * 1.08, 0, 7);
-        g.fill();
-        for (let i = 0; i < 20; i++) {
-          const a = i * PI2 / 20;
-          for (const [q, c] of [[1, i % 2 ? "#1f8a4c" : "#d23a2a"], [0.94, i % 2 ? "#f1e3c4" : "#26201d"], [0.45, i % 2 ? "#1f8a4c" : "#d23a2a"], [0.39, i % 2 ? "#f1e3c4" : "#26201d"]]) {
-            g.fillStyle = c;
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.arc(0, 0, R * q, a, a + PI2 / 20);
-            g.fill();
-          }
-        }
-        g.fillStyle = "#1f8a4c";
-        g.beginPath();
-        g.arc(0, 0, R * 0.22, 0, 7);
-        g.fill();
-        g.fillStyle = "#d23a2a";
-        g.beginPath();
-        g.arc(0, 0, R * 0.1, 0, 7);
-        g.fill();
+        g.drawImage(face, X - q / 2, cy - q / 2, q, q);
         for (const d of D) {
-          g.strokeStyle = "#ddd";
+          const a = X + d[0] * R, b = cy + d[1] * R;
+          g.strokeStyle = "#e8e8ee";
           g.lineWidth = 4;
           g.beginPath();
-          g.moveTo(d[0], d[1]);
-          g.lineTo(d[0] + R * 0.1, d[1] + R * 0.2);
+          g.moveTo(a, b);
+          g.lineTo(a + R0 * 0.1, b + R0 * 0.2);
           g.stroke();
           g.fillStyle = "#ffc629";
           g.beginPath();
-          g.moveTo(d[0] + R * 0.08, d[1] + R * 0.15);
-          g.lineTo(d[0] + R * 0.06, d[1] + R * 0.33);
-          g.lineTo(d[0] + R * 0.2, d[1] + R * 0.28);
+          g.moveTo(a + R0 * 0.08, b + R0 * 0.15);
+          g.lineTo(a + R0 * 0.06, b + R0 * 0.33);
+          g.lineTo(a + R0 * 0.2, b + R0 * 0.28);
           g.fill();
         }
-        g.restore();
-        if (D.length < 3) {
-          const c = C(v);
-          g.strokeStyle = "#fff";
-          g.lineWidth = 3;
-          g.beginPath();
-          g.arc(c[0], c[1], R * 0.13, 0, 7);
-          g.moveTo(c[0] - R * 0.2, c[1]);
-          g.lineTo(c[0] + R * 0.2, c[1]);
-          g.moveTo(c[0], c[1] - R * 0.2);
-          g.lineTo(c[0], c[1] + R * 0.2);
-          g.stroke();
-        } else if (v - lt > 0.8) this.end();
+        if (D.length < 4) {
+          const c = C(v), z = R0 * 0.12;
+          g.lineWidth = 6;
+          g.strokeStyle = "rgba(0,0,0,.5)";
+          for (let k = 0; k < 2; k++) {
+            g.beginPath();
+            g.arc(c[0], c[1], z, 0, 7);
+            g.moveTo(c[0] - z * 1.6, c[1]);
+            g.lineTo(c[0] + z * 1.6, c[1]);
+            g.moveTo(c[0], c[1] - z * 1.6);
+            g.lineTo(c[0], c[1] + z * 1.6);
+            g.stroke();
+            g.lineWidth = 3;
+            g.strokeStyle = "#fff";
+          }
+        } else if (v - lt > 0.9) this.end();
         g.fillStyle = "#fff";
-        g.font = '800 22px "Titan One",sans-serif';
-        g.fillText(sc, 30, 32);
+        g.font = '800 24px "Titan One",sans-serif';
+        g.fillText(sc, 34, 34);
+        g.fillText(`${4 - D.length} left`, w - 52, 34);
+        if (F && v - F[1] < 0.8) {
+          g.fillStyle = "#ffc629";
+          g.fillText(F[0], w / 2, 36);
+        }
       }, end() {
-        done(`${sc} with ${D.length} darts`, sc * 1.25);
+        done(`${sc} with ${D.length} darts`, sc);
       } };
     },
     pens(el, g0, r, done, t, x) {
-      const [g, w, h] = CV(el), gw = Math.min(w * 0.8, h * 1.5), gh = Math.min(gw * 0.42, h * 0.4), gx = (w - gw) / 2, gy = h * 0.16, by = h * 0.84, R = gh * 0.12, kw = gw * [0.13, 0.16][x];
-      let S0 = [], b = null, n = 0, sh = 0, rd2 = 0, lt = 0, kx = 0.5, kt = 0.5, mg = "";
-      drag(el, (dx, dy) => {
-        if (b || sh > 2 || t() < rd2 || -dy < h * 0.06) return;
-        sh++;
-        const l = clamp(-dy / (h * 0.55), 0, 1.25);
-        b = { u: 0, tx: w / 2 + dx / -dy * (by - gy - gh * 0.5) * 1.05, ty: gy + gh * (1 - l * 0.95) };
-        kt = clamp((b.tx - gx) / gw + (r() - 0.5) * [0.75, 0.5][x], 0.1, 0.9);
-        beep(140, 0.1);
-      });
-      return { tick(v) {
-        const d = Math.min(0.05, v - lt);
-        lt = v;
-        const idle = 0.5 + Math.sin(v * 2.6) * 0.22;
-        kx += ((b ? kt : idle) - kx) * Math.min(1, d * (b ? 6 : 8));
-        if (b) {
-          b.u += d / 0.5;
-          if (b.u >= 1) {
-            const o = b.tx > gx + R && b.tx < gx + gw - R && b.ty > gy, sv = Math.abs(b.tx - (gx + kx * gw)) < kw && b.ty > gy + gh * 0.12;
-            mg = !o ? "Wide!" : sv ? "Saved!" : "Goal!";
-            if (o && !sv) {
-              n++;
-              beep(660, 0.2);
-              beep(990, 0.25, 0.1);
-            } else beep(150, 0.2);
-            b = null;
-            rd2 = v + 0.55;
-          }
-        }
-        const s = g.createLinearGradient(0, 0, 0, h);
+      const [g, w, h] = CV(el), gw = Math.min(w * 0.84, h * 1.5), gh = Math.min(gw * 0.44, h * 0.42), gx = (w - gw) / 2, gy = h * 0.15, by = h * 0.83, R = gh * 0.12, kw = gw * [0.12, 0.155, 0][x], tgt = x == 2;
+      let b = null, n = 0, sc = 0, sh = 0, rd2 = 0, lt = 0, kx = 0.5, kt = 0.5, mg = "", f0 = null;
+      const N = 5;
+      const bg = layer(w, h, (g2) => {
+        const s = g2.createLinearGradient(0, 0, 0, h);
         s.addColorStop(0, "#1d3f6e");
         s.addColorStop(0.45, "#4f86b8");
         s.addColorStop(0.46, "#3f9a48");
         s.addColorStop(1, "#2f7d3a");
-        g.fillStyle = s;
-        g.fillRect(0, 0, w, h);
-        g.strokeStyle = "rgba(255,255,255,.45)";
-        g.lineWidth = 1;
-        for (let i = 1; i < 16; i++) {
-          g.beginPath();
-          g.moveTo(gx + gw * i / 16, gy);
-          g.lineTo(gx + gw * i / 16, gy + gh);
-          g.stroke();
+        g2.fillStyle = s;
+        g2.fillRect(0, 0, w, h);
+        const cl = ["#d9452f", "#f3f1ea", "#f2b632", "#2b2d35", "#8fd0ff"];
+        for (let q = 0; q < 5; q++) for (let i = 0; i < w / 9; i++) {
+          g2.fillStyle = cl[(i * 7 + q * 3) % 5];
+          g2.beginPath();
+          g2.arc(i * 9 + q % 2 * 4, h * 0.03 + q * h * 0.05, 3.4, 0, 7);
+          g2.fill();
         }
-        for (let i = 1; i < 7; i++) {
-          g.beginPath();
-          g.moveTo(gx, gy + gh * i / 7);
-          g.lineTo(gx + gw, gy + gh * i / 7);
-          g.stroke();
+        g2.strokeStyle = "rgba(255,255,255,.45)";
+        g2.lineWidth = 1;
+        g2.beginPath();
+        for (let i = 1; i < 18; i++) {
+          g2.moveTo(gx + gw * i / 18, gy);
+          g2.lineTo(gx + gw * i / 18, gy + gh);
         }
-        g.strokeStyle = "#fff";
-        g.lineWidth = 7;
-        g.beginPath();
-        g.moveTo(gx, gy + gh);
-        g.lineTo(gx, gy);
-        g.lineTo(gx + gw, gy);
-        g.lineTo(gx + gw, gy + gh);
-        g.stroke();
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(0, gy + gh + 2);
-        g.lineTo(w, gy + gh + 2);
-        g.stroke();
-        const X = gx + kx * gw, ly = b ? clamp((kt - 0.5) * 2.4, -1, 1) * Math.min(1, b.u * 1.5) : 0;
-        shade(g, X, gy + gh, kw * 0.9, 5);
-        g.save();
-        g.translate(X, gy + gh);
-        g.rotate(ly * 0.9);
-        g.fillStyle = "#ffc629";
-        g.fillRect(-gh * 0.13, -gh * 0.62, gh * 0.26, gh * 0.36);
-        g.fillStyle = "#2b0b0d";
-        g.fillRect(-gh * 0.13, -gh * 0.28, gh * 0.1, gh * 0.28);
-        g.fillRect(gh * 0.03, -gh * 0.28, gh * 0.1, gh * 0.28);
-        g.strokeStyle = "#ffc629";
-        g.lineWidth = gh * 0.09;
-        g.beginPath();
-        g.moveTo(-gh * 0.1, -gh * 0.55);
-        g.lineTo(-kw * 0.8, -gh * 0.8);
-        g.moveTo(gh * 0.1, -gh * 0.55);
-        g.lineTo(kw * 0.8, -gh * 0.8);
-        g.stroke();
-        orb(g, 0, -gh * 0.74, gh * 0.11, "#f3c39a", "#b97a50");
-        g.restore();
-        const u = b ? b.u : 0, px = b ? w / 2 + (b.tx - w / 2) * u : w / 2, py = b ? by + (b.ty - by) * u - Math.sin(u * PI2 / 2) * h * 0.05 : by, q = R * (1.7 - 0.7 * u);
-        if (b || sh < 3) {
-          shade(g, px, Math.max(py, gy + gh) + q, q, q * 0.3);
+        for (let i = 1; i < 8; i++) {
+          g2.moveTo(gx, gy + gh * i / 8);
+          g2.lineTo(gx + gw, gy + gh * i / 8);
+        }
+        g2.stroke();
+        g2.strokeStyle = "#fff";
+        g2.lineWidth = 7;
+        g2.beginPath();
+        g2.moveTo(gx, gy + gh);
+        g2.lineTo(gx, gy);
+        g2.lineTo(gx + gw, gy);
+        g2.lineTo(gx + gw, gy + gh);
+        g2.stroke();
+        g2.lineWidth = 3;
+        g2.beginPath();
+        g2.moveTo(0, gy + gh + 2);
+        g2.lineTo(w, gy + gh + 2);
+        g2.stroke();
+      });
+      const T2 = (v) => [gx + gw * (0.5 + Math.sin(v * 1.3) * 0.34), gy + gh * (0.45 + Math.cos(v * 1.9) * 0.2)];
+      const fire = (dx, dy) => {
+        if (b || sh >= N || t() < rd2 || -dy < h * 0.07) return false;
+        sh++;
+        const l = clamp(-dy / (h * 0.5), 0.1, 1.15);
+        b = { u: 0, tx: w / 2 + dx / -dy * (by - gy - gh * 0.5) * 1.05, ty: gy + gh * (1.02 - l * 0.95) };
+        {
+          const z = (b.tx - gx) / gw;
+          kt = clamp((r() < [0.5, 0.34, 0][x] ? 1 - z : z) + (r() - 0.5) * 0.36, 0.12, 0.88);
+        }
+        ;
+        beep(140, 0.1);
+        return true;
+      };
+      let s0 = null;
+      el.onpointerdown = (e) => {
+        e.preventDefault();
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch (z) {
+        }
+        s0 = [e.clientX, e.clientY];
+      };
+      el.onpointermove = (e) => {
+        if (s0) f0 = [clamp(e.clientX - s0[0], -30, 30) * 0.4, clamp(e.clientY - s0[1], -30, 30) * 0.4];
+      };
+      el.onpointerup = el.onpointercancel = (e) => {
+        if (!s0) return;
+        fire(e.clientX - s0[0], e.clientY - s0[1]);
+        s0 = f0 = null;
+      };
+      return { tick(v) {
+        const d = Math.min(0.1, v - lt);
+        lt = v;
+        const idle = 0.5 + Math.sin(v * 2.6) * 0.24;
+        kx += ((b ? kt : idle) - kx) * Math.min(1, d * (b ? [2.7, 3.7, 1][x] : 8));
+        const [TX, TY] = T2(v), TR = gh * 0.17;
+        if (b) {
+          b.u += d / 0.45;
+          if (b.u >= 1) {
+            const o = b.tx > gx + R * 0.6 && b.tx < gx + gw - R * 0.6 && b.ty > gy + 2, sv = !tgt && Math.abs(b.tx - (gx + kx * gw)) < kw && b.ty > gy + gh * 0.1, hit = tgt && Math.hypot(b.tx - TX, b.ty - TY) < TR + R * 0.8, ok = tgt ? hit : o && !sv;
+            mg = !o ? "Wide!" : tgt ? hit ? "Bang on!" : "Missed the ring" : sv ? "Saved!" : "Goal!";
+            if (ok) {
+              n++;
+              sc += 20;
+              beep(660, 0.2);
+              beep(990, 0.25, 0.1);
+            } else beep(150, 0.2);
+            b = null;
+            rd2 = v + 0.45;
+          }
+        }
+        g.drawImage(bg, 0, 0, w, h);
+        if (tgt) {
+          g.lineWidth = TR * 0.3;
+          for (const [q2, c] of [[1, "#d92f1f"], [0.62, "#fff3dc"], [0.25, "#d92f1f"]]) {
+            g.strokeStyle = c;
+            g.beginPath();
+            g.arc(TX, TY, TR * q2, 0, 7);
+            g.stroke();
+          }
+        } else {
+          const X = gx + kx * gw, ly = b ? clamp((kt - 0.5) * 2.4, -1, 1) * Math.min(1, b.u * 1.5) : 0;
+          shade(g, X, gy + gh, kw * 0.9, 5);
+          g.save();
+          g.translate(X, gy + gh);
+          g.rotate(ly * 0.9);
+          g.fillStyle = "#ffc629";
+          g.fillRect(-gh * 0.13, -gh * 0.62, gh * 0.26, gh * 0.36);
+          g.fillStyle = "#2b0b0d";
+          g.fillRect(-gh * 0.13, -gh * 0.28, gh * 0.1, gh * 0.28);
+          g.fillRect(gh * 0.03, -gh * 0.28, gh * 0.1, gh * 0.28);
+          g.strokeStyle = "#ffc629";
+          g.lineWidth = gh * 0.09;
+          g.beginPath();
+          g.moveTo(-gh * 0.1, -gh * 0.55);
+          g.lineTo(-kw * 0.8, -gh * 0.8);
+          g.moveTo(gh * 0.1, -gh * 0.55);
+          g.lineTo(kw * 0.8, -gh * 0.8);
+          g.stroke();
+          orb(g, 0, -gh * 0.74, gh * 0.11, "#f3c39a", "#b97a50");
+          g.restore();
+        }
+        const u = b ? b.u : 0, F = f0 || [0, 0], px = b ? w / 2 + (b.tx - w / 2) * u : w / 2 + F[0], py = b ? by + (b.ty - by) * u - Math.sin(u * Math.PI) * h * 0.05 : by + F[1], q = R * (1.8 - 0.8 * u);
+        if (b || sh < N) {
+          if (!b) shade(g, px, py + q, q, q * 0.3);
           orb(g, px, py, q, "#fff", "#b9bcc6");
           g.fillStyle = "#22242a";
           for (let i = 0; i < 5; i++) {
-            const a = i * PI2 / 5 + u * 9;
+            const a = i * 1.2566 + u * 9;
             g.beginPath();
             g.arc(px + Math.cos(a) * q * 0.6, py + Math.sin(a) * q * 0.6, q * 0.2, 0, 7);
             g.fill();
@@ -1969,14 +2154,16 @@
         }
         g.fillStyle = "#fff";
         g.font = `800 ${Math.max(22, h * 0.08)}px "Titan One",sans-serif`;
-        if (v < rd2) g.fillText(mg, w / 2, h * 0.68);
-        else if (!sh && v > 0.6) {
-          g.font = '800 17px "Baloo 2",sans-serif';
-          g.fillText("Swipe to shoot", w / 2, h * 0.68);
+        if (v < rd2) g.fillText(mg, w / 2, h * 0.69);
+        else if (!sh && v > 0.5) {
+          g.font = '800 18px "Baloo 2",sans-serif';
+          g.fillText("Flick the ball to shoot", w / 2, h * 0.69);
         }
-        if (sh > 2 && !b && v > rd2 + 0.4) this.end();
+        g.font = '800 22px "Titan One",sans-serif';
+        g.fillText(`${n} / ${N}`, 40, h - 14);
+        if (sh >= N && !b && v > rd2 + 0.3) this.end();
       }, end() {
-        done(`${n} ${n == 1 ? "goal" : "goals"} from ${sh}`, n * 34);
+        done(`${n} from ${N}`, sc);
       } };
     }
   };
@@ -2444,7 +2631,7 @@
     },
     solo(v) {
       drop();
-      S.cur = { ...mk(+v, v == 4 ? Math.floor(Math.random() * 9) : v == 6 ? Math.floor(Math.random() * 3) : T[v].packs - 1, 0), start: now() + 5e3 };
+      S.cur = { ...mk(+v, v == 4 ? Math.floor(Math.random() * 10) : v == 6 ? Math.floor(Math.random() * 3) : T[v].packs - 1, 0), start: now() + 5e3 };
     },
     resume() {
       S.cur = S.prev;
