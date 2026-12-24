@@ -7,7 +7,7 @@ var _a;
       go(i.r, false);
       return;
     }
-    if (i && i.p.race != left && window.PARTY && S.name && (scr == "home" || scr == "results" && !(R.pl && R.pl[R.ix + 1] && !R.solo) || scr == "setup" || scr == "code") && PARTY.joined) {
+    if (i && i.p.race != left && window.PARTY && S.name && (scr == "home" || scr == "results" && !(R.pl && R.pl[R.ix + 1] && !R.solo) || scr == "setup" || scr == "code" || scr == "me" && !typing() && i.r.start - Date.now() < 7e3) && PARTY.joined) {
       go(i.r, true);
       return;
     }
@@ -17,7 +17,7 @@ var _a;
     if (e.dataset.k == k) return;
     e.dataset.k = k;
     const chips = l.map((p) => `<span class="chip"><i style="background:${COL[p.av]}"></i>${esc(p.n)}</span>`).join("");
-    e.innerHTML = (i && scr != "tv" ? `<button class="hot" style="width:100%" data-a="joinlive">${i.late ? `Join the ${i.r.mode == 3 ? "cup" : "race"} in progress` : `${esc(i.p.n)} is starting ${i.r.mode == 3 ? "the 3-race cup" : TR[i.r.mode].n}. Join!`}</button>` : "") + `<p class="note">${room ? l.length ? `${l.length} ${l.length == 1 ? "driver" : "drivers"} connected live` : "Live link is on. Other drivers appear here when they join." : "No live link here, so you will race computer rivals. With a race code, everyone starts together on the same track."}</p>${chips ? `<div class="row">${chips}</div>` : ""}`;
+    e.innerHTML = (i && scr == "tv" ? `<button class="hot" style="width:100%" data-a="joinlive">Watch the race</button>` : i ? `<button class="hot" style="width:100%" data-a="joinlive">${i.late ? `Join the ${i.r.mode == 3 ? "cup" : "race"} in progress` : `${esc(i.p.n)} is starting ${i.r.mode == 3 ? "the 3-race cup" : TR[i.r.mode].n}. Join!`}</button>` : "") + `<p class="note">${room ? l.length ? `${l.length} ${l.length == 1 ? "driver" : "drivers"} connected live` : "Live link is on. Other drivers appear here when they join." : "No live link here, so you will race computer rivals. With a race code, everyone starts together on the same track."}</p>${chips ? `<div class="row">${chips}</div>` : ""}`;
   }, trim2 = function(e) {
     if (!(R.watch || R.me.fin) || performance.now() - R.b0 < 6e3 || e < 20 || cut(R.code)[R.ix]) return;
     const f = [...peers.values()].filter(same).map((p) => p.f);
@@ -333,7 +333,7 @@ var _a;
       $("#tower").style.setProperty("--n", Math.max(rows.length, 8));
     }
     const s = Math.ceil(-e);
-    put("#sub", e < 0 && R.ix == 0 && R.code ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode == 3 ? `, race ${R.ix + 1} of 3` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : "");
+    put("#sub", e < 0 && R.ix == 0 && R.code && !window.PARTY ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode == 3 ? `, race ${R.ix + 1} of 3` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : "");
     if (e < 0) {
       if (s != R.said) {
         R.said = s;
@@ -643,6 +643,7 @@ var _a;
     cam.aspect = a / b;
     cam.updateProjectionMatrix();
   }, draw2 = function() {
+    var _a2, _b, _c;
     let h = "";
     if (scr == "race") {
       ui.style.display = "none";
@@ -658,7 +659,7 @@ var _a;
     if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><p class="tvp">Scan to join, or type <b style="letter-spacing:.15em">${window.PARTY ? PARTY.code : ""}</b>. When everyone's in, start the race.</p><div id="live"></div><div class="row">${btn("tvstart", "Start the 3-race cup", "hot")}${window.PARTY ? btn("mv", "Back to the lobby") : btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
     if (scr == "results") {
       const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode == 3, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over2 = cup && !nx;
-      h = sheet(over2 ? T[0].me ? "You win the cup!" : `${esc(T[0].n)} wins the cup!` : R.watch ? `${R.t.n}: ${esc(f[0].n)} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${nx && !R.solo ? `<div class="row"><p id="next" class="nxt" style="flex:1"></p>${btn("skipnext", "Start next race now", "hot")}</div>` : ""}${R.solo && nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : ""}${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? "" : btn("solo", "Go again", "hot") : nx ? "" : btn("all", "Start another for everyone", "hot") + (window.PARTY ? btn("mv", "Everyone back to the lobby") : "")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
+      h = sheet(over2 ? ((_a2 = T[0]) == null ? void 0 : _a2.me) ? "You win the cup!" : `${esc(((_b = T[0]) == null ? void 0 : _b.n) || "Nobody")} wins the cup!` : R.watch ? `${R.t.n}: ${esc(((_c = f[0]) == null ? void 0 : _c.n) || "nobody")} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${nx && !R.solo ? `<div class="row"><p id="next" class="nxt" style="flex:1"></p>${btn("skipnext", "Start next race now", "hot")}</div>` : ""}${R.solo && nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : ""}${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch && pi ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? "" : btn("solo", "Go again", "hot") : nx ? "" : btn("all", "Start another for everyone", "hot") + (window.PARTY ? btn("mv", "Everyone back to the lobby") : "")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
     }
     const y = ui.scrollTop;
     ui.innerHTML = h;
@@ -944,7 +945,7 @@ var _a;
             o.v = num(d.v, -10, 70);
             o.at = performance.now();
           }
-          Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, race: num(d.r, 0, 999999) });
+          Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, race: num(d.r, 0, 999999), cs: d.cs && Array.isArray(d.cs.t) ? { id: d.cs.id, n: num(d.cs.n, 0, 3), t: d.cs.t.slice(0, 30).filter(Array.isArray).map((x2) => [String(x2[0]), String(x2[1]).slice(0, 12), Math.floor(num(x2[2], 0, 15)), num(x2[3], 0, 999), num(x2[4], 0, 9)]) } : null });
           if (o.race && Array.isArray(d.q)) {
             const c2 = cut(o.race);
             for (let i = 0; i < 3; i++) {
@@ -958,6 +959,7 @@ var _a;
         }
         for (const k of peers.keys()) if (!seen.has(k)) peers.delete(k);
         liveUI2();
+        adopt();
       }, () => {
         room = null;
         peers.clear();
@@ -979,7 +981,10 @@ var _a;
       if (R.me) {
         const m = R.me;
         Object.assign(k, { x: +m.x.toFixed(2), z: +m.z.toFixed(2), h: +wrapA(m.h + m.yaw).toFixed(3), v: +m.v.toFixed(1), s: +m.prog.toFixed(1), f: m.fin || 0, t: +m.st.toFixed(2) });
-      } else k.w = 1;
+      } else {
+        k.w = 1;
+        if (scr == "results" && R.mode == 3 && S.cup) k.cs = { id: S.cup.id, n: S.cup.done.length, t: Object.entries(S.cup.tab).map(([a, x]) => [a, x.n, x.av, x.p, x.w]) };
+      }
       k.r = R.code;
       k.q = cut(R.code);
     } else if (S.tv) k.w = 1;
@@ -987,6 +992,27 @@ var _a;
     });
   };
   const racers = () => [...peers.values()].filter((p) => p.n && !p.w), same = (p) => R.code && p.code == R.code && p.ix == R.ix && !p.w;
+  const typing = () => {
+    var _a2;
+    return ((_a2 = document.activeElement) == null ? void 0 : _a2.tagName) == "INPUT";
+  };
+  const adopt = () => {
+    if (scr != "results" || R.watch || R.solo || !S.cup) return;
+    for (const p of peers.values()) {
+      const c = p.w && p.cs;
+      if (!c || c.id != S.cup.id || c.n <= S.cup.done.length - 1) continue;
+      const k = JSON.stringify(c.t);
+      if (adopt.k == k) return;
+      adopt.k = k;
+      const t = {};
+      for (const x of c.t) t[x[0]] = { n: x[1], av: x[2], p: x[3], w: x[4], me: x[0] == S.uid };
+      if (!t[S.uid] && S.cup.tab[S.uid]) t[S.uid] = S.cup.tab[S.uid];
+      S.cup.tab = t;
+      save();
+      draw2();
+      return;
+    }
+  };
   const invite = () => {
     for (const p of peers.values()) if (p.race && p.race != R.code) {
       const r = rd(p.race);
@@ -1217,6 +1243,13 @@ var _a;
     }
   };
   let from = "home";
+  const lobbyTV = () => {
+    try {
+      return window.PARTY && PARTY.host && JSON.parse(localStorage.getItem("sofa1") || "{}").role == "tv";
+    } catch (e) {
+      return false;
+    }
+  };
   const readName = () => {
     const e = $("#name");
     if (e) {
@@ -1235,6 +1268,17 @@ var _a;
       toAttract();
     },
     back() {
+      if (scr == "tv" && lobbyTV()) {
+        PARTY.move("show");
+        return;
+      }
+      if (S.tv && window.PARTY && PARTY.host && scr != "tv") {
+        scr = "tv";
+        msg = "";
+        toAttract();
+        tx(1);
+        return;
+      }
       scr = scr == "me" ? from : "home";
       if (scr == "home") S.tv = false;
       if (scr == "results") scr = "setup";
@@ -1339,7 +1383,7 @@ var _a;
     joinlive() {
       const i = invite();
       left = 0;
-      if (i) go(i.r, true);
+      if (i) go(i.r, scr != "tv");
     },
     endrace() {
       const c = cut(R.code);
@@ -1433,6 +1477,10 @@ var _a;
       sessionStorage.removeItem("sofaTv");
       S.tv = true;
       scr = "tv";
+      save();
+    } else if (window.PARTY) {
+      if (PARTY.host && S.tv) scr = "tv";
+      else S.tv = false;
     }
   } catch (e) {
   }
@@ -1473,6 +1521,14 @@ var _a;
     }
     localStorage.setItem("sofa1", JSON.stringify(o));
   };
+  addEventListener("visibilitychange", () => {
+    var _a2;
+    if (!document.hidden && scr != "home") try {
+      (_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen").catch(() => {
+      });
+    } catch (e) {
+    }
+  });
   if (window.IS_TV) {
     S.gfx = 0;
     pr = PR();
@@ -1481,6 +1537,7 @@ var _a;
   } else if (window.PARTY && PARTY.joined && !S.name) {
     scr = "me";
     from = "home";
+    S.av = Math.floor(Math.random() * 16);
   }
   draw2();
   load(() => {

@@ -18,13 +18,15 @@ move:function(g){if(host){my.gt=g;dirty=true;send(true);setTimeout(function(){le
 /* start being the TV: opens this device's own party */
 hostUp:function(){if(host)return;var c=get('sofa-host')||mk();set('sofa-host',c);try{history.replaceState(history.state,'',location.pathname+'#'+c)}catch(e){}if(!idle){location.reload();return}idle=false;host=true;code=c;P.code=c;P.host=true;ID='sofa-'+GAME+'-'+c;mkQR();claim();startHost()}};
 window.IS_TV=/Tizen|SMART-?TV|Web0S|HbbTV/i.test(navigator.userAgent);
-var gone=0,OTHER=show?'race':'show',DIR={race:'racing',show:'showdown'};function leave(g){if(gone||!DIR[g]||g==GAME)return;gone=1;try{P.onleave&&P.onleave(g)}catch(e){}location.href=new URL('../'+DIR[g]+'/',location.href.split('#')[0]).href+'#'+code}
+var gone=0,OTHER=show?'race':'show',DIR={race:'racing',show:'showdown'};function leave(g){if(gone||!DIR[g]||g==GAME)return;gone=1;try{P.onleave&&P.onleave(g)}catch(e){}location.replace(new URL('../'+DIR[g]+'/',location.href.split('#')[0]).href+'#'+code)}
+/* a page brought back by a swipe has dead connections: start it afresh */
+addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
 var fire=function(){var l=[],n=0;for(var k in all){if(k!=me){l.push({peer:k,by:null,sameTab:false,isMe:false,kind:'viewer',presence:all[k]});n++}}P.count=n;if(cb)cb({peers:l.concat([{peer:me||'me',sameTab:true,isMe:true,kind:'viewer',presence:my}])});paint()};
 var cfg=function(){var c=get('sofa-peercfg');try{c=c&&JSON.parse(c)}catch(e){c=null}return c||{}};
 var ID='sofa-'+GAME+'-'+code;
 var clean=function(d){return d&&typeof d=='object'?d:{}};
 function startHost(){me='h';peer=new Peer(ID,cfg());peer.on('open',function(){st='Party is open';open=true;paint()});
-peer.on('connection',function(c){c.on('open',function(){if(Object.keys(conns).length>19){c.close();return}conns[c.peer]={c:c,q:0};dirty=true});c.on('data',function(d){if(!d)return;if(d.t){try{c.send({t:d.t,h:real()})}catch(e){}return}if(d.p&&conns[c.peer]){if(d.q<conns[c.peer].q)return;conns[c.peer].q=d.q;conns[c.peer].at=real();all[c.peer]=clean(d.p);if(all[c.peer].mv&&!my.gt)P.move(all[c.peer].mv);dirty=true;fire()}});var bye=function(){delete conns[c.peer];delete all[c.peer];dirty=true;fire()};c.on('close',bye);c.on('error',bye)});
+peer.on('connection',function(c){c.on('open',function(){if(Object.keys(conns).length>19){c.close();return}conns[c.peer]={c:c,q:0,at:real()};dirty=true});c.on('data',function(d){if(!d)return;if(d.t){try{c.send({t:d.t,h:real()})}catch(e){}return}if(d.p&&conns[c.peer]){if(d.q<conns[c.peer].q)return;conns[c.peer].q=d.q;conns[c.peer].at=real();all[c.peer]=clean(d.p);if(all[c.peer].mv&&!my.gt)P.move(all[c.peer].mv);dirty=true;fire()}});var bye=function(){delete conns[c.peer];delete all[c.peer];dirty=true;fire()};c.on('close',bye);c.on('error',bye)});
 peer.on('disconnected',function(){if(!peer.destroyed)setTimeout(function(){try{peer.reconnect()}catch(e){}},1500)});
 peer.on('error',function(e){if(e.type=='unavailable-id'){st='Reopening the party…';paint();peer.destroy();setTimeout(startHost,2500)}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){st='No internet connection to open the party';paint();if(!open){peer.destroy();setTimeout(startHost,4000)}}})}
 /* a link can stall without any error (locked phone, weak Wi-Fi). The host speaks every second, so silence means try again */
