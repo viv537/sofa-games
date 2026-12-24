@@ -832,7 +832,7 @@
     }
     if (!c && WEB) {
       const on = PARTY.linked(), L = [...onl.values()];
-      return `<div class="ph">${hd}<div class="mid wait1">${live(S.prev) && on ? btn("resume", "Rejoin the round", "main") : ""}${on && tvN != null ? `<div class="me1">${av(S.av)}</div><h2 class="pop">You're in, ${esc(S.name)}!</h2>${isBoss() ? "" : `<p>${tvN ? `Waiting for ${esc(tvN)} to start.` : ((b) => `Waiting for ${b ? esc(b.n) : "someone"} to start.`)([...onl.values()].find((p) => p.u == boss))} Keep this screen open.</p>`}<div class="pls">${L.map((p) => chip(p)).join("")}</div>${isBoss() ? ctrl() : boss ? btn("rc", "Let me run it", "quiet", "boss:") : ""}` : on ? `<h2>Connected to ${PARTY.code}</h2><p>Waiting for the TV screen to open.</p>` : lost() ? `<h2>Can't find party ${PARTY.code}</h2><p>1. Check the TV shows the letters <b>${PARTY.code}</b>.</p><p>2. Join the same Wi-Fi as the TV, not mobile data.</p>${btn("retry", "Try again", "main")}${btn("askp", "Type different letters")}` : `<h2>Joining party ${PARTY.code}</h2><p>One moment.</p>`}</div><div class="row">${btn("me", "Change name or character", "quiet")}</div></div>`;
+      return `<div class="ph">${hd}<div class="mid wait1">${live(S.prev) && on ? btn("resume", "Rejoin the round", "main") : ""}${on && tvN != null ? `<div class="me1">${av(S.av)}</div><h2>You're in, ${esc(S.name)}!</h2>${isBoss() ? "" : `<p>${tvN ? `Waiting for ${esc(tvN)} to start.` : ((b) => `Waiting for ${b ? esc(b.n) : "someone"} to start.`)([...onl.values()].find((p) => p.u == boss))} Keep this screen open.</p>`}<p><b>Who's in: ${L.length + 1}</b></p><div class="pls">${chip({ n: S.name, av: S.av }, 1)}${L.map((p) => chip(p)).join("")}</div>${isBoss() ? ctrl() : boss ? btn("rc", "Let me run it", "quiet", "boss:") : ""}` : on ? `<h2>Connected to ${PARTY.code}</h2><p>Waiting for the TV screen to open.</p>` : lost() ? `<h2>Can't find party ${PARTY.code}</h2><p>1. Check the TV shows the letters <b>${PARTY.code}</b>.</p><p>2. Join the same Wi-Fi as the TV, not mobile data.</p>${btn("retry", "Try again", "main")}${btn("askp", "Type different letters")}` : `<h2>Joining party ${PARTY.code}</h2><p>One moment.</p>`}</div><div class="row">${btn("me", "Change name or character", "quiet")}</div></div>`;
     }
     if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Rejoin the round", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
     if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}${c.x == 2 ? ": double points!" : ""}</p><div class="big num" id="cd"></div><h2>You're in!</h2><p>${RULE[c.type]}</p>${S.solo ? "" : window.PARTY ? "" : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
@@ -873,8 +873,8 @@
         }).join("")}</div><p style="font-size:1.3em">takes the crown with ${up[0].p} points</p></div>` : `<div class="q"><p style="font-size:1.3em">Everyone on your feet. Stay standing if you have more than</p><div class="big num pop" style="font-size:clamp(56px,24vmin,260px);color:var(--y)">${V}</div>${known ? `<p style="font-size:1.2em"><b>${up.length} still standing</b></p><div class="lb">${up.map((b2) => `<span>${esc(b2.n)}</span>`).join("")}</div>` : '<p style="font-size:1.3em">Last one standing takes the crown.</p>'}</div>`) + `<div class="row" style="justify-content:center">${btn("low", "Lower it a touch", "quiet")}${win ? "" : btn("raise", "Raise the bar", "main")}${btn("finish", "Final result")}${btn("menu", "Back to rounds")}</div>`);
       }
       if (sub == "lobby" && WEB) {
-        const L = [...S.hp && S.name ? [{ n: S.name, av: S.av }] : [], ...onl.values()], ok = PARTY.linked();
-        return W(hd("Lobby") + `<div class="lby"><div class="lq"><div class="qw">${window.QR || ""}</div></div><div class="lr"><p>${ok ? "Join the Wi-Fi, then point your camera at the square. Or type" : "Opening the party. Your letters are"}</p><div class="pcode">${PARTY.code}</div><h2>${L.length ? `${L.length} ${L.length == 1 ? "player" : "players"} in` : "Nobody in yet"}</h2>${((b2) => b2 ? `<p><b>${esc(b2.n)}</b> starts the rounds from their phone</p>` : "")([...onl.values()].find((p) => p.u == boss))}<div class="pls">${L.map((p) => chip(p)).join("")}</div></div></div><div class="row" style="justify-content:center">${btn("go", "Start Frenzy", "main", "4")}${btn("mix", "Start Party mix", "main")}${btn("menu", "Pick another round")}${btn("board", "Leaderboard", "quiet")}</div>`);
+        const L = [...S.hp && S.name ? [{ n: S.name, av: S.av }] : [], ...onl.values()], ok = PARTY.linked(), w = naming(), b2 = [...onl.values()].find((p) => p.u == boss);
+        return W(hd("Lobby") + `<div class="lby"><div class="lq"><div class="qw">${window.QR || ""}</div><p>${ok ? "Scan to join, or type" : "Opening the party"}</p><div class="pcode">${PARTY.code}</div></div><div class="lr"><h2>${L.length ? `Who's in: ${L.length}` : "Who's in: nobody yet"}</h2><div class="pls big1 ${L.length > 8 ? "many" : ""}">${L.map((p) => chip(p)).join("")}${w ? `<div class="pl ghost"><b>${w} typing ${w == 1 ? "a name" : "names"}…</b></div>` : ""}</div>${L.length ? "" : "<p>Point your phone camera at the square. Your name shows up here.</p>"}</div></div><div class="row" style="justify-content:center">${btn("menu", "Choose a game", "main")}${btn("board", "Leaderboard", "quiet")}${b2 ? `<b class="nx">${esc(b2.n)} can also choose on their phone</b>` : ""}</div>`);
       }
       if (sub == "win") {
         const L = finl(), W1 = L.filter((b2) => b2.k == 1 && b2.p), pod = [L[1], L[0], L[2]].filter((b2) => b2 && b2.p);
@@ -891,7 +891,7 @@
         }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "Back to rounds")}</div>`);
       }
       if (sub == "impn") return W(hd() + `<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn("n", "−", "", "-1")}<span class="big num" style="min-width:2ch">${S.n}</span>${btn("n", "+", "", "1")}</div><p>Count yourself in. You'll peek on someone else's phone, because this one is on the TV.</p>${btn("go", "Start Imposter", "main", "5")}</div>`);
-      return W(hd() + `<h2>Pick a round</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${btn("mix", "Party mix", "main")}${btn("bar", "Last one standing")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
+      return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${WEB ? btn("race", "Racing: Sofa Grand Prix", "main") : btn("bar", "Last one standing")}${btn("mix", "Party mix", "main")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
     if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>${WEB ? "Still time to join. Scan, or type" : "Type this code on your phone"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}</p><div class="row" style="margin-top:10px">${WEB ? btn("more", "Need more time?") : btn("more", "Need more time? New code")}</div></div></div>`);
@@ -926,7 +926,7 @@
       if (e && f) e.focus();
     }
   }, paintAll2 = function() {
-    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../" style="color:var(--cream);font-weight:700;padding:10px">All games</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
+    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
   }, pace2 = function(c, a) {
     var _a;
     if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
@@ -2444,7 +2444,7 @@
     return `<h2 class="pop">${v == null ? "No answer" : p ? "+" + p : "Not this time"}</h2>`;
   };
   let K = "", ls = -1;
-  let room = null, sent = "", fin = null, tvN = null, boss = "", tvS = "", tvM = 0, cmd = null, heardC = {};
+  let room = null, sent = "", fin = null, tvN = null, hello = {}, boss = "", tvS = "", tvM = 0, cmd = null, heardC = {};
   const WEB = !!window.PARTY, born = performance.now(), lost = () => WEB && PARTY.joined && !PARTY.linked() && performance.now() - born > 9e3;
   const taken = () => new Set([...onl.values()].map((v) => v.av)), freeAv = () => {
     const t = taken(), f = COL.map((_, i) => i).filter((i) => !t.has(i));
@@ -2457,7 +2457,20 @@
     });
   };
   const avs = () => `<div class="avs">${COL.map((_, i) => `<button data-a="av" data-v="${i}" aria-label="Character ${i + 1}" aria-pressed="${i == S.av}">${av(i)}</button>`).join("")}</div>`;
-  const CMDS = { go: (v) => {
+  const toast = (t) => {
+    let e = $("#toast");
+    if (!e) {
+      e = document.createElement("div");
+      e.id = "toast";
+      e.setAttribute("role", "status");
+      document.body.appendChild(e);
+    }
+    e.textContent = t;
+    e.className = "on";
+    clearTimeout(e.t);
+    e.t = setTimeout(() => e.className = "", 2600);
+  };
+  const CMDS = { race: () => act.race(), go: (v) => {
     v = +v;
     if (!T[v]) return;
     if (v == 5) {
@@ -2500,7 +2513,8 @@
     if (was != boss) K = "";
   };
   const isBoss = () => WEB && S.role == "phone" && !S.solo && boss && boss == S.uid, rb = (f, l, cls = "", v = "") => btn("rc", l, cls, f + ":" + v);
-  const ctrl = () => `<h2>You're in charge</h2><p>No rush. When everyone's in, press Start.</p>${rb("go", "Start Frenzy", "main", 4)}${rb("mix", "Start Party mix", "main")}<p>Or pick another round</p><div class="rcg">${T.map((t, i) => i == 4 ? "" : rb("go", t.n, "c" + [0, 1, 2, 3, 2, 3, 0, 1][i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "End game: who won?")}${rb("lobby", "Show the lobby", "quiet")}</div>`;
+  const ctrl = () => `<h2>You're in charge</h2><p>No rush. When everyone's in, choose a game.</p>${rb("go", "Start Frenzy", "main", 4)}${rb("mix", "Start Party mix", "main")}${rb("race", "Racing: Sofa Grand Prix", "main")}<p>Or another round</p><div class="rcg">${T.map((t, i) => i == 4 ? "" : rb("go", t.n, "c" + [0, 1, 2, 3, 2, 3, 0, 1][i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "End game: who won?")}${rb("lobby", "Show the lobby", "quiet")}</div>`;
+  const naming = () => WEB ? Math.max(0, PARTY.count - onl.size) : 0;
   const chip = (p, me) => {
     var _a;
     return `<div class="pl${me ? " me" : ""}">${av((_a = p.av) != null ? _a : 0)}<b>${esc(p.n)}</b></div>`;
@@ -2560,6 +2574,11 @@
           var _a3;
           return (_a3 = p.presence) == null ? void 0 : _a3.k;
         }).find((d) => d && d.tv)) == null ? void 0 : _c.n) || "" : null;
+        {
+          const old = new Set([...onl.values()].map((v) => v.u)), nw = [...m.values()].filter((v) => !old.has(v.u) && !(hello[v.u] > Date.now() - 6e4));
+          for (const v of nw) hello[v.u] = Date.now();
+          if (S.role == "tv" && sub != "setup" && nw.length) toast(nw.map((v) => v.n).join(", ") + (nw.length > 1 ? " have joined!" : " has joined!"));
+        }
         onl = m;
         dimAv();
         rule();
@@ -2681,7 +2700,7 @@
   const vk = () => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
     const pv = S.prev && live(S.prev), a = S.cur && at(S.cur);
-    return [S.role, S.solo, pv, sub, WEB && (sub == "lobby" || S.role == "phone" && !S.cur && sub != "me") ? [PARTY.linked(), lost(), tvN, [...onl.values()].map((v) => v.n + v.av)].join() : "", boss, tvS, tvM, JSON.stringify(fin), ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_d = S.cur) == null ? void 0 : _d.sg, (_f = (_e = S.cur) == null ? void 0 : _e.br) == null ? void 0 : _f.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_h = (_g = S.done[key(S.cur)]) == null ? void 0 : _g.shot) != null ? _h : "") + JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.a) != null ? _j : "") + ((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.me) != null ? _l : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
+    return [S.role, S.solo, pv, sub, WEB && (sub == "lobby" || S.role == "phone" && !S.cur && sub != "me") ? [PARTY.linked(), lost(), tvN, S.role == "tv" ? naming() : 0, [...onl.values()].map((v) => v.n + v.av)].join() : "", boss, tvS, tvM, JSON.stringify(fin), ((_a = S.cur) == null ? void 0 : _a.hold) != null, S.pz, !!S.mix, (_b = S.cur) == null ? void 0 : _b.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_c = S.cur) == null ? void 0 : _c.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_d = S.cur) == null ? void 0 : _d.sg, (_f = (_e = S.cur) == null ? void 0 : _e.br) == null ? void 0 : _f.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_h = (_g = S.done[key(S.cur)]) == null ? void 0 : _g.shot) != null ? _h : "") + JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.a) != null ? _j : "") + ((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.me) != null ? _l : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
   };
   let pq = "";
   const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
@@ -2827,6 +2846,9 @@
       });
     },
     none() {
+    },
+    race() {
+      PARTY.move("race");
     },
     tvh() {
       S.role = "tv";
@@ -3151,6 +3173,18 @@
     S.role = "phone";
     S.solo = 0;
   } else if (WEB && !PARTY.host && !S.solo) S.role = "home";
+  if (WEB) PARTY.onleave = () => {
+    const k = "sofagp2", o = JSON.parse(localStorage.getItem(k) || "{}");
+    if (S.name) {
+      o.name = S.name.slice(0, 12);
+      o.av = S.av;
+    }
+    localStorage.setItem(k, JSON.stringify(o));
+    if (S.role == "tv" && !S.hp) sessionStorage.setItem("sofaTv", 1);
+    S.cur = null;
+    S.mix = null;
+    save();
+  };
   sub = S.role == "phone" ? "" : WEB ? "lobby" : "menu";
   if (S.av == null || !S.avp) S.av = Math.floor(Math.random() * 16);
   if (WEB && PARTY.joined && S.pc != PARTY.code) {
