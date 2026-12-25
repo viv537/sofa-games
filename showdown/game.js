@@ -781,7 +781,7 @@
   }, tune2 = function(i, vol, id, then) {
     stopTune();
     if (!ac || ac.state != "running" || !loud()) return false;
-    const [, bpm, str] = TU[i], q = 60 / bpm, g = ac.createGain();
+    const [, bpm, str] = i, q = 60 / bpm, g = ac.createGain();
     g.gain.value = vol;
     g.connect(ac.destination);
     let t = ac.currentTime + 0.12, b = 0;
@@ -816,13 +816,13 @@
   }, music2 = function(c, a) {
     if (!ac) return;
     let w = "";
-    if (c && c.type == 7 && a.s == "q" && (a.f == 0 || mus)) w = "q" + c.start + a.i;
+    if (c && tuney(c) && a.s == "q" && (a.f == 0 || mus)) w = "q" + c.start + a.i;
     else if (S.role == "tv" && S.music !== false && (!c || a.s != "q")) w = "bg";
     const h = mus ? mus.id : "";
     if (w == h) return;
     if (!w) return stopTune();
-    if (w == "bg") tune2(trk++ % 8, 0.075, "bg");
-    else if (a.f == 0 && music2.k != w && tune2(qs(c)[a.i] % 16, 0.34, w)) music2.k = w;
+    if (w == "bg") tune2(TU[trk++ % 8], 0.075, "bg");
+    else if (a.f == 0 && music2.k != w && tune2(((L) => L[qs(c)[a.i] % L.length])(c.type == 8 ? FT : TU), 0.34, w)) music2.k = w;
   }, phone2 = function() {
     var _a;
     const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span>${c && isBoss() && c.type != 5 && a.s != "end" ? btn("rc", tvP ? "Carry on" : "Pause", "quiet pz", "pause:") : ""}<span class="score">${(c == null ? void 0 : c.hold) != null ? "Paused" : total() + " pts"}</span></header>`;
@@ -852,7 +852,7 @@
       const i = a.i;
       if (qz(c)) {
         const it = item(c, i);
-        m = `${timer()}<div class="mid" style="flex:none">${a.f ? res(c, a) : `<h2 ${c.type == 1 ? 'class="emo"' : ""}>${c.type == 7 ? "Name that carol" : esc(it.q[0])}</h2>`}</div>${optsH(it, c, a)}`;
+        m = `${timer()}<div class="mid" style="flex:none">${a.f ? res(c, a) : `<h2 ${emoQ(it.q[0]) ? 'class="emo"' : ""}>${tuney(c) ? T[c.type].n : esc(it.q[0])}</h2>`}</div>${optsH(it, c, a)}`;
       } else if (c.type == 2) {
         const q = item(c, i).q, v = ans(c, i);
         m = `${timer()}<div class="mid">${a.f == 2 ? `<p>The answer is</p><div class="big num">${q[1]}</div><p>${v == null ? "" : "You said " + v}</p>${res(c, a)}` : `<h2>${q[0]}</h2>${a.f == 1 || v != null ? `<p>${v == null ? "Out of time" : "You said"}</p><div class="big num">${v != null ? v : "–"}</div>` : slider(q)}`}</div>`;
@@ -896,7 +896,7 @@
         }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "Back to rounds")}</div>`);
       }
       if (sub == "impn") return W(hd() + `<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn("n", "−", "", "-1")}<span class="big num" style="min-width:2ch">${S.n}</span>${btn("n", "+", "", "1")}</div><p>${S.hp ? "Count yourself in. You'll peek on someone else's phone, because this one is on the TV." : "Count everyone. Anyone without a phone can peek on a friend's."}</p>${btn("go", "Start Imposter", "main", "5")}</div>`);
-      return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${WEB ? btn("race", "Racing: Sofa Grand Prix", "main") : btn("bar", "Last one standing")}${btn("mix", "Party mix", "main")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
+      return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1, 2, 3][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${WEB ? btn("race", "Racing: Sofa Grand Prix", "main") : btn("bar", "Last one standing")}${btn("mix", "Party mix", "main")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
     if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>${WEB ? "Still time to join. Scan, or type" : "Type this code on your phone"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}${c.x == 2 ? "" : " The last one counts double."}</p><div class="row" style="margin-top:10px">${WEB ? btn("more", "Need more time?") : btn("more", "Need more time? New code")}</div></div></div>`);
@@ -911,7 +911,7 @@
     let b = "";
     if (qz(c)) {
       const it = item(c, i);
-      b = `<div class="q"><h2 class="${c.type == 1 ? "emo" : ""}">${c.type == 7 ? a.f ? esc(it.q[0]) : NOTE : esc(it.q[0])}</h2></div>${optsH(it, c, a, 1)}`;
+      b = `<div class="q"><h2 class="${emoQ(it.q[0]) ? "emo" : ""}">${tuney(c) ? a.f ? esc(it.q[0]) : NOTE + T[c.type].n : esc(it.q[0])}</h2></div>${optsH(it, c, a, 1)}`;
     } else if (c.type == 2) {
       const q = item(c, i).q, v = ans(c, i);
       b = `<div class="q"><h2>${q[0]}</h2>${a.f == 0 ? `<p style="font-size:1.3em">Between ${q[2]} and ${q[3]}. Lock in your guess.</p>` : a.f == 1 ? hs ? v == null ? `<p>Phones are locked. ${esc(S.name)}, quick, your guess!</p>${slider(q)}` : `<p>${esc(S.name)} says</p><div class="big num">${v}</div>` : '<p style="font-size:1.3em">Phones are locked. Drum roll…</p>' : `<div class="big num pop" style="font-size:clamp(70px,28vmin,260px);color:var(--y)">${q[1]}</div>${hs ? `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}`}</div>`;
@@ -921,7 +921,7 @@
     } else if (c.type == 6) b = bwH(c, a, 1);
     else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p></div>`);
     const sd = onl.size > 1 && c.type != 4 && c.type != 6;
-    return W(hd(st + ((c.type < 4 || c.type == 7) && a.f == 0 ? lk : "")) + timer() + (a.f == 0 && last2(c, i) ? DBL : "") + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
+    return W(hd(st + ((c.type < 4 || c.type > 6) && a.f == 0 ? lk : "")) + timer() + (a.f == 0 && last2(c, i) ? DBL : "") + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
   }, draw2 = function() {
     const keep = [...app.querySelectorAll("input[id]:not([type=range])")].map((e) => [e.id, e.value, e == document.activeElement]);
     paintAll2();
@@ -931,7 +931,7 @@
       if (e && f) e.focus();
     }
   }, paintAll2 = function() {
-    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
+    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, ten daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
   }, pace2 = function(c, a) {
     var _a;
     if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
@@ -1306,7 +1306,9 @@
     { n: "Frenzy", d: "15 lightning mini-games. A new random mix every time.", k: 15, ph: [9, 10, 4], max: 1500, packs: 10 },
     { n: "Imposter", d: "One of you doesn't know the secret word.", k: 1, ph: [1], max: 400, packs: 1 },
     { n: "Bowls", d: "One bowl each, one green. Get closest to the jack.", k: 4, ph: [9, 42, 8], max: 640, packs: 3 },
-    { n: "Name that carol", d: "The TV plays a Christmas tune. Name it fast.", k: 8, ph: [15, 8], max: 800, packs: 2 }
+    { n: "Name that carol", d: "The TV plays a Christmas tune. Name it fast.", k: 8, ph: [15, 8], max: 800, packs: 2 },
+    { n: "Name that tune", d: "The TV plays a world-famous tune. Name it fast.", k: 8, ph: [15, 8], max: 800, packs: 2 },
+    { n: "Pop songs", d: "Chart hits: crack the emoji, name the singer.", k: 8, ph: [12, 8], max: 800, packs: 2 }
   ];
   const JB = "e e e2 e e e2 e g c1.5 d.5 e4 f f f1.5 f.5 f e e e.5 e.5", TU = [
     ["Jingle Bells", 196, JB + " e d d e d2 g2 " + JB + " g g f d c4"],
@@ -1324,14 +1326,170 @@
     ["Auld Lang Syne", 116, "g, c1.5 c.5 c e d1.5 c.5 d e c1.5 c.5 e g a3 a g1.5 e.5 e c d1.5 c.5 d e c1.5 a,.5 a, g, c3"],
     ["In the Bleak Midwinter", 96, "e1.5 f.5 g e d2 c2 d1.5 e.5 d a, d4 e1.5 f.5 g e d2 c2 d e d1.5 c.5 c4"],
     ["Ding Dong Merrily on High", 176, "c c d.5 c.5 b,.5 a,.5 g,3 g, a, c c b, c2 c2 c c d.5 c.5 b,.5 a,.5 g,3 g, a, c c b, c2 c2"],
-    ["While Shepherds Watched", 116, "c e1.5 d.5 c f f e d2 e g g #f g3"]
+    ["While Shepherds Watched", 116, "c e1.5 d.5 c f f e d2 e g g #f g3"],
+    ["We Three Kings", 176, "b2 a g2 e #f g #f e3 b2 a g2 e #f g #f e3 g2 g a2 a b2 b d' c' b a b a g2 #f e3"],
+    ["Good Christian Men, Rejoice", 190, "f f2 f a2 _b c'2 d' c'2 c' f2 f a2 _b c'2 d' c'3 c'2 d' c'2 _b a2 g f3 f3"],
+    ["Sussex Carol", 190, "d' d'2 b c'2 d' b a g a2 #f g2 g a b c' b2 a g2 d' d'2 b c'2 d' b a g a2 #f g2 g a b c' b2 a g3"],
+    ["O Come, O Come, Emmanuel", 126, "e g b b b a c' b a g2 a b g e g a #f e d e3"],
+    ["Angels from the Realms of Glory", 150, "a a a c' c'1.5 _b.5 a2 a g a c' a1.5 g.5 f2 c'2 d'.5 c'.5 _b.5 a.5 _b2 c'.5 _b.5 a.5 g.5 a2 _b.5 a.5 g.5 f.5 g1.5 c.5 c2"],
+    ["O Holy Night", 150, "e2 e e g3 g a a f a c'4 g g e d c2 e f g2 f d c4"],
+    ["Carol of the Bells", 176, "_b a.5 _b.5 g _b a.5 _b.5 g _b a.5 _b.5 g _b a.5 _b.5 g d' c'.5 d'.5 _b d' c'.5 d'.5 _b d' c'.5 d'.5 _b d' c'.5 d'.5 _b"],
+    ["Dance of the Sugar Plum Fairy", 92, "g'.25 e'.25 g'.5 #f'.5 #d'.5 e'.5 d'.25 d'.25 d'.5 #c'.25 #c'.25 #c'.5 c'.25 c'.25 c'.5 b.25 e'.25 c'.25 e'.25 b1.5 g.25 e.25 g.5 #f.5 c'.5 b.5 g'.25 g'.25 g'.5 #f'.25 #f'.25 #f'.5 e'.25 e'.25 e'.5"],
+    ["What Child Is This?", 150, "a, c2 d e1.5 f.5 e d2 b, g,1.5 a,.5 b, c2 a, a,1.5 #g,.5 a, b,2 #g, e,2"],
+    ["Once in Royal David's City", 112, "g, b, c1.5 c.5 c.5 b,.5 c.5 d.5 d c c e g1.5 g.5 g2 g, b, c1.5 c.5 c.5 b,.5 c.5 d.5 d c"],
+    ["Hallelujah Chorus", 116, "c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5"]
   ];
-  const CAR = TU.map((t, i) => {
-    const b = i < 8 ? 0 : 8;
-    return [t[0], t[0], ...[3, 5, 6].map((k) => TU[b + (i - b + k) % 8][0])];
-  });
+  const nmT = (L, a) => L.map((t, i) => [t[0], t[0], ...a.map((k) => L[(i + k) % L.length][0])]), CAR = nmT(TU, [4, 9, 14]);
+  const FM = [
+    [
+      ["Happy Birthday", 120, "g,.75 g,.25 a, g, c b,2 g,.75 g,.25 a, g, d c2 g,.75 g,.25 g e c b, a, f.75 f.25 e c d c2"],
+      ["Twinkle, Twinkle, Little Star", 132, "c c g g a a g2 f f e e d d c2 g g f f e e d2"],
+      ["Row, Row, Row Your Boat", 270, "c3 c3 c2 d e3 e2 d e2 f g6 c' c' c' g g g e e e c c c g2 f e2 d c6"],
+      ["London Bridge Is Falling Down", 150, "g1.5 a.5 g f e f g2 d e f2 e f g2 g1.5 a.5 g f e f g2 d2 g2 e c3"],
+      ["Old MacDonald Had a Farm", 160, "c c c g, a, a, g,2 e e d d c3 g, c c c g, a, a, g,2 e e d d c3"],
+      ["Frère Jacques", 140, "c d e c c d e c e f g2 e f g2 g.5 a.5 g.5 f.5 e c g.5 a.5 g.5 f.5 e c c g, c2 c g, c2"],
+      ["Pop Goes the Weasel", 290, "c2 c d2 d e g e c2 g, c2 c d2 d e3 c2 g, c2 c d2 d e g e c3 a3 d2 f e3 c3"],
+      ["Three Blind Mice", 150, "e2 d2 c4 e2 d2 c4 g2 f f e4 g2 f f e4"],
+      ["The Wheels on the Bus", 150, "g, c c.5 c.5 c e g e c2 d b,2 g, g e2 c2 g, c c.5 c.5 c e g e c2"],
+      ["She'll Be Coming Round the Mountain", 168, "g,.5 a,.5 c c c c a, g, e, g, c4 c.5 d.5 e e e e g e d c d4"],
+      ["When the Saints Go Marching In", 184, "c e f g4 c e f g4 c e f g2 e2 c2 e2 d4 e e d c3 c e2 g2 g f3 e f g2 e2 c2 d2 c4"],
+      ["Yankee Doodle", 168, "c c d e c e d g, c c d e c2 b, g, c c d e f e d c b, g, a, b, c2 c2"],
+      ["Oh! Susanna", 112, "c.25 d.25 e.5 g.5 g.75 a.25 g.5 e.5 c.5 d.5 e.5 e.5 d.5 c.5 d1.5 c.25 d.25 e.5 g.5 g.75 a.25 g.5 e.5 c.5 d.5 e.5 e.5 d.5 d.5 c2"],
+      ["My Bonnie Lies over the Ocean", 160, "g, e1.5 d.5 c d c a, g, e,4 g, e1.5 d.5 c c b, c d5"],
+      ["Daisy Bell (Bicycle Made for Two)", 190, "g3 e3 c3 g,3 a, b, c a,2 c g,6 d3 g3 e3 c3 a, b, c d2 e d5"]
+    ],
+    [
+      ["Beethoven: Ode to Joy", 132, "e e f g g f e d c c d e e1.5 d.5 d2 e e f g g f e d c c d e d1.5 c.5 c2"],
+      ["Beethoven: Für Elise", 84, "e'.25 #d'.25 e'.25 #d'.25 e'.25 b.25 d'.25 c'.25 a.75 c.25 e.25 a.25 b.75 e.25 #g.25 b.25 c'.75 e.25 e'.25 #d'.25 e'.25 #d'.25 e'.25 b.25 d'.25 c'.25 a.75 c.25 e.25 a.25 b.75 e.25 c'.25 b.25 a"],
+      ["Beethoven's Fifth Symphony", 208, "g g g _e4 f f f d5 g g g _e _a _a _a g _e' _e' _e' c'4 g g g d _a _a _a g f' f' f' d'4"],
+      ["Mozart: Eine kleine Nachtmusik", 138, "c'1.5 g.5 c'1.5 g.5 c'.5 g.5 c'.5 e'.5 g'2 f'1.5 d'.5 f'1.5 d'.5 f'.5 d'.5 b.5 d'.5 g2"],
+      ["Mozart: Turkish March", 120, "#f.25 e.25 #d.25 e.25 g a.25 g.25 #f.25 g.25 b c'.25 b.25 #a.25 b.25 #f'.25 e'.25 #d'.25 e'.25 #f'.25 e'.25 #d'.25 e'.25 g'2"],
+      ["Offenbach: The Can-Can", 152, "c2 d.5 f.5 e.5 d.5 g g g.5 a.5 e.5 f.5 d d d.5 f.5 e.5 d.5 c.5 c'.5 b.5 a.5 g.5 f.5 e.5 d.5 c2 d.5 f.5 e.5 d.5 g g g.5 a.5 e.5 f.5 d d d.5 f.5 e.5 d.5 c.5 g.5 d.5 e.5 c"],
+      ["Rossini: William Tell Overture", 152, "g.25 g.25 g.5 g.25 g.25 g.5 g.25 g.25 c'.5 d'.5 e'.5 g.25 g.25 g.5 g.25 g.25 c'.5 e'.25 e'.25 d'.5 b.5 g.5 g.25 g.25 g.5 g.25 g.25 g.5 g.25 g.25 c'.5 d'.5 e'.5"],
+      ["Strauss: The Blue Danube", 176, "c c e g g2 g' g'2 e' e'2 c c e g g2 g' g'2 f' f'2 b, b, d a a2 a' a'2 f' f'2"],
+      ["Tchaikovsky: Swan Lake", 112, "e'2 a.5 b.5 c'.5 d'.5 e'1.5 c'.5 e'1.5 c'.5 e'1.5 a.5 c'.5 a.5 f.5 c'.5 a2"],
+      ["Grieg: In the Hall of the Mountain King", 132, "a,.5 b,.5 c.5 d.5 e.5 c.5 e #d.5 b,.5 #d d.5 _b,.5 d a,.5 b,.5 c.5 d.5 e.5 c.5 e.5 a.5 g.5 e.5 c.5 e.5 g2"],
+      ["Grieg: Morning", 230, "g e d c d e g e d c d.5 e.5 d.5 e.5 g e g a e a g e d c"],
+      ["Vivaldi: Spring", 104, "c.5 e.5 e.5 e.5 d.25 c.25 g1.5 g.25 f.25 e.5 e.5 e.5 d.25 c.25 g1.5 g.25 f.25 e.5 f.25 g.25 f.5 e.5 d"],
+      ["Pachelbel's Canon", 140, "e'2 d'2 c'2 b2 a2 g2 a2 b2 c'2 b2 a2 g2 f2 e2 f2 d2"],
+      ["Wagner: Ride of the Valkyries", 290, "a,1.5 e,.5 a, c3 a,3 c1.5 a,.5 c e3 c3 e1.5 c.5 e g3 g,3 c1.5 g,.5 c e5"],
+      ["Brahms' Lullaby", 120, "e.5 e.5 g1.5 e.5 e e.5 e.5 g2 e.5 g.5 c' b1.5 a.5 a g d.5 e.5 f d d.5 e.5 f2 d.5 f.5 b.5 a.5 g b c'2"],
+      ["Bizet: Toreador Song", 112, "g a.75 g.25 e e e.75 d.25 e.75 f.25 e2 f d.75 g.25 e2 c a,.75 d.25 g,2"],
+      ["Verdi: La donna è mobile", 150, "e e e g1.5 f.5 d d d d f1.5 e.5 c e e e g1.5 f.5 d d d d f1.5 e.5 c"]
+    ],
+    [
+      ["God Save the King", 108, "c c d b,1.5 c.5 d e e f e1.5 d.5 c d c b, c3"],
+      ["La Marseillaise", 124, "g,.25 g,.75 g,.25 c c d d g1.5 e.5 c.75 c.25 e.75 c.25 a, f2 d.75 b,.25 c2"],
+      ["The Star-Spangled Banner", 104, "g.75 e.25 c e g c'2 e'.75 d'.25 c' e #f g2"],
+      ["Land of Hope and Glory", 104, "c'2 b.5 c'.5 d' a2 g2 f2 e.5 f.5 g d4"],
+      ["Scotland the Brave", 152, "c2 c1.5 d.5 e c e g c'2 c'1.5 b.5 c' g e c f2 a1.5 f.5 e g e c d2"],
+      ["Amazing Grace", 104, "g, c2 e.5 c.5 e2 d c2 a, g,2 g, c2 e.5 c.5 e2 d g4"],
+      ["Danny Boy", 100, "b,.5 c.5 d.5 e1.5 d.5 e.5 a.5 g.5 e.5 d.5 c.5 a,1.5 c.5 e.5 f.5 g1.5 a.5 g.5 e.5 c.5 e.5 d2"],
+      ["Swing Low, Sweet Chariot", 112, "e c2 e.5 c.5 c.5 a,.5 g,2 c.5 c.5 c.5 c.5 e g g3"],
+      ["What Shall We Do with the Drunken Sailor?", 168, "a a.5 a.5 a a.5 a.5 a d f a g g.5 g.5 g g.5 g.5 g c e g a a.5 a.5 a a.5 a.5 a b c' d' c' a g e d2 d2"],
+      ["The Sailor's Hornpipe", 176, "c'.5 b.5 c' c c g.5 f.5 e.5 g.5 c' c'.5 e'.5 d'.5 c'.5 d' d d d.5 c.5 b,.5 d.5 g"],
+      ["The Tetris Theme", 150, "e' b.5 c'.5 d' c'.5 b.5 a a.5 c'.5 e' d'.5 c'.5 b1.5 c'.5 d' e' c' a a2"],
+      ["The Entertainer", 92, "d.25 #d.25 e.25 c'.5 e.25 c'.5 e.25 c'1.25 c'.25 d'.25 #d'.25 e'.25 c'.25 d'.25 e'.5 b.25 d'.5 c'"],
+      ["La Cucaracha", 176, "c.5 c.5 c.5 f1.5 a c.5 c.5 c.5 f1.5 a2 f f.5 e.5 e.5 d.5 d.5 c1.5 c.5 c.5 c.5 e1.5 g c.5 c.5 c.5 e1.5 g2"],
+      ["Here Comes the Bride", 150, "c2 f1.5 f.5 f3 c2 g1.5 e.5 f3 c2 f1.5 _b.5 _b2 a1.5 g.5 f2 e1.5 f.5 g3"],
+      ["Camptown Races", 184, "g g e g a g e2 e d3 e d3 g g e g a g e2 d e d c3"],
+      ["Auld Lang Syne", 116, "g, c1.5 c.5 c e d1.5 c.5 d e c1.5 c.5 e g a3 a g1.5 e.5 e c d1.5 c.5 d e c1.5 a,.5 a, g, c3"]
+    ]
+  ], FT = FM.flat().map((t) => {
+    const d = t[2].split(" ").reduce((v, x) => v + +(x.match(/[\d.]+$/) || [1])[0], 0) * 60 / t[1];
+    return d < 7.5 ? [t[0], t[1], t[2] + " " + t[2]] : t;
+  }), FQ = FM.flatMap((l) => nmT(l, [4, 7, 11]));
+  const POP = [
+    ["💃👸", "Dancing Queen", "Girls Just Want to Have Fun", "Bad Romance", "Material Girl"],
+    ["🚀👨", "Rocket Man", "Starman", "Piano Man", "Space Oddity"],
+    ["💛🚢🌊", "Yellow Submarine", "Sailing", "My Heart Will Go On", "Under the Sea"],
+    ["☂️☂️☂️", "Umbrella", "Purple Rain", "It's Raining Men", "Set Fire to the Rain"],
+    ["🔥🌧️", "Set Fire to the Rain", "Firework", "Umbrella", "Purple Rain"],
+    ["💜🌧️", "Purple Rain", "Yellow", "Set Fire to the Rain", "It's Raining Men"],
+    ["👁️🐅", "Eye of the Tiger", "Hungry Like the Wolf", "Bad Guy", "Roar"],
+    ["🐺🍽️", "Hungry Like the Wolf", "Who Let the Dogs Out", "Thriller", "Eye of the Tiger"],
+    ["🚪🐕❓", "Who Let the Dogs Out", "Hound Dog", "Hungry Like the Wolf", "Black Dog"],
+    ["👉☀️", "Here Comes the Sun", "Walking on Sunshine", "Island in the Sun", "Blinding Lights"],
+    ["🚶☀️", "Walking on Sunshine", "Here Comes the Sun", "Walk This Way", "Mr. Blue Sky"],
+    ["💡💡🙈", "Blinding Lights", "Dancing in the Dark", "Mr. Brightside", "Diamonds"],
+    ["🎹👨", "Piano Man", "Rocket Man", "Your Song", "Man in the Mirror"],
+    ["🌉🌊😟", "Bridge over Troubled Water", "Waterloo", "Sailing", "Under the Bridge"],
+    ["🪜☁️", "Stairway to Heaven", "Highway to Hell", "Mr. Blue Sky", "Tears in Heaven"],
+    ["🛣️😈", "Highway to Hell", "Stairway to Heaven", "Bad Guy", "Road to Nowhere"],
+    ["👶☝️➕🕐", "Baby One More Time", "Ice Ice Baby", "Baby Shark", "Rock Around the Clock"],
+    ["🧊🧊👶", "Ice Ice Baby", "Baby One More Time", "Cold as Ice", "Let It Go"],
+    ["👧☁️💎", "Lucy in the Sky with Diamonds", "Material Girl", "Uptown Girl", "Diamonds"],
+    ["🧟🌕🕺", "Thriller", "Billie Jean", "Dancing in the Dark", "Hungry Like the Wolf"],
+    ["🪞👨", "Man in the Mirror", "Piano Man", "Billie Jean", "Rocket Man"],
+    ["⬆️🏙️👧", "Uptown Girl", "Downtown", "American Girl", "Material Girl"],
+    ["⬆️🏙️🎸🕺", "Uptown Funk", "Downtown", "Shake It Off", "Dancing in the Street"],
+    ["↗️🌈", "Over the Rainbow", "Firework", "Mr. Blue Sky", "What a Wonderful World"],
+    ["🎄🎁➡️🫵", "All I Want for Christmas Is You", "Driving Home for Christmas", "Santa Baby", "Merry Xmas Everybody"],
+    ["⏪🎄❤️🎁", "Last Christmas", "Santa Baby", "Driving Home for Christmas", "Stay Another Day"],
+    ["🚗🏠🎄", "Driving Home for Christmas", "Last Christmas", "Step into Christmas", "Merry Xmas Everybody"],
+    ["👶🦈", "Baby Shark", "Under the Sea", "Ice Ice Baby", "Yellow Submarine"],
+    ["🔺⭕🟦🫵", "Shape of You", "Perfect", "Circles", "Someone You Loved"],
+    ["🏰⛰️", "Castle on the Hill", "Viva la Vida", "Shape of You", "Running Up That Hill"],
+    ["🏃‍♀️⬆️⛰️", "Running Up That Hill", "Castle on the Hill", "Run the World", "Walk This Way"],
+    ["💐🙋‍♀️", "Flowers", "Watermelon Sugar", "Kiss from a Rose", "Diamonds"],
+    ["🍉🍬", "Watermelon Sugar", "Strawberry Fields Forever", "Cake by the Ocean", "Sugar, Sugar"],
+    ["🍰🌊", "Cake by the Ocean", "Watermelon Sugar", "Under the Sea", "Sugar, Sugar"],
+    ["🍓🌾♾️", "Strawberry Fields Forever", "Fields of Gold", "Watermelon Sugar", "Flowers"],
+    ["3️⃣🐦🐦🐦", "Three Little Birds", "Blackbird", "Rockin' Robin", "Free Bird"],
+    ["📞🫵🤷‍♀️", "Call Me Maybe", "Hello", "Telephone", "Ring My Bell"],
+    ["5️⃣0️⃣0️⃣🚶‍♂️", "I'm Gonna Be (500 Miles)", "Walk This Way", "Road to Nowhere", "Walking on Sunshine"],
+    ["❄️👸🤷‍♀️", "Let It Go", "How Far I'll Go", "Cold as Ice", "Dancing Queen"],
+    ["⬇️🌊🦀", "Under the Sea", "How Far I'll Go", "Baby Shark", "Cake by the Ocean"],
+    ["👋🆕🌍", "A Whole New World", "What a Wonderful World", "Let It Go", "We Are the World"],
+    ["🦁😴🌙", "The Lion Sleeps Tonight", "Roar", "Eye of the Tiger", "Circle of Life"],
+    ["👨🔵☁️", "Mr. Blue Sky", "Mr. Brightside", "Over the Rainbow", "Rocket Man"],
+    ["🎆🎆👩", "Firework", "Set Fire to the Rain", "Diamonds", "Flowers"],
+    ["Who sang Rolling in the Deep?", "Adele", "Amy Winehouse", "Duffy", "Dua Lipa"],
+    ["Which band made Bohemian Rhapsody?", "Queen", "The Beatles", "Led Zeppelin", "Pink Floyd"],
+    ["Which band made Wonderwall?", "Oasis", "Blur", "Pulp", "Coldplay"],
+    ["Which group made Mamma Mia?", "ABBA", "Boney M.", "Bee Gees", "Blondie"],
+    ["Who sang I Will Always Love You in The Bodyguard?", "Whitney Houston", "Celine Dion", "Mariah Carey", "Aretha Franklin"],
+    ["Who wrote I Will Always Love You?", "Dolly Parton", "Whitney Houston", "Carole King", "Stevie Nicks"],
+    ["Who sang Shake It Off?", "Taylor Swift", "Katy Perry", "Ariana Grande", "Kelly Clarkson"],
+    ["Which girl group sang Wannabe?", "Spice Girls", "Girls Aloud", "Sugababes", "Destiny's Child"],
+    ["Which band made Livin' on a Prayer?", "Bon Jovi", "Guns N' Roses", "Aerosmith", "Journey"],
+    ["Which band made Don't Stop Believin'?", "Journey", "Foreigner", "Toto", "Bon Jovi"],
+    ["Which band had a hit with Africa in 1982?", "Toto", "Journey", "Genesis", "Duran Duran"],
+    ["Who sang Sweet Caroline?", "Neil Diamond", "Barry Manilow", "Tom Jones", "Billy Joel"],
+    ["Who sang Angels in 1997?", "Robbie Williams", "Gary Barlow", "Ronan Keating", "George Michael"],
+    ["Who sang Someone You Loved?", "Lewis Capaldi", "Sam Smith", "Ed Sheeran", "George Ezra"],
+    ["Who sang As It Was?", "Harry Styles", "Niall Horan", "Shawn Mendes", "Olly Murs"],
+    ["Who sang Don't Start Now?", "Dua Lipa", "Rita Ora", "Jess Glynne", "Ellie Goulding"],
+    ["Who sang Can't Get You Out of My Head?", "Kylie Minogue", "Sophie Ellis-Bextor", "Madonna", "Geri Halliwell"],
+    ["Who sang Billie Jean?", "Michael Jackson", "Prince", "Stevie Wonder", "Lionel Richie"],
+    ["Who sang All Night Long (All Night)?", "Lionel Richie", "Michael Jackson", "Marvin Gaye", "Barry White"],
+    ["Who sang Superstition?", "Stevie Wonder", "James Brown", "Marvin Gaye", "Prince"],
+    ["Who had a 1967 hit with Respect?", "Aretha Franklin", "Diana Ross", "Tina Turner", "Etta James"],
+    ["Who sang It's Not Unusual?", "Tom Jones", "Engelbert Humperdinck", "Cliff Richard", "Elvis Presley"],
+    ["Who sang Crazy in Love with Jay-Z?", "Beyoncé", "Rihanna", "Alicia Keys", "Mariah Carey"],
+    ["Which band made Viva la Vida?", "Coldplay", "Keane", "Snow Patrol", "U2"],
+    ["Which band made Mr. Brightside?", "The Killers", "Arctic Monkeys", "Kings of Leon", "Franz Ferdinand"],
+    ["Which boy band sang I Want It That Way?", "Backstreet Boys", "Westlife", "NSYNC", "Boyzone"],
+    ["Which boy band sang Back for Good?", "Take That", "Boyzone", "East 17", "Westlife"],
+    ["Which boy band sang What Makes You Beautiful?", "One Direction", "JLS", "The Wanted", "Union J"],
+    ["Who sang Espresso?", "Sabrina Carpenter", "Chappell Roan", "Billie Eilish", "Olivia Rodrigo"],
+    ["Who sang Bad Guy in 2019?", "Billie Eilish", "Lorde", "Halsey", "Ariana Grande"],
+    ["Who sang Drivers License?", "Olivia Rodrigo", "Sabrina Carpenter", "Tate McRae", "Billie Eilish"],
+    ["Which K-pop group sang Dynamite?", "BTS", "BLACKPINK", "EXO", "Stray Kids"],
+    ["Which film is the song Golden by HUNTR/X from?", "KPop Demon Hunters", "Wicked", "Moana 2", "Barbie"],
+    ["Which band made Merry Xmas Everybody?", "Slade", "Wizzard", "Mud", "T. Rex"],
+    ["Who sang Fairytale of New York with The Pogues?", "Kirsty MacColl", "Sinéad O'Connor", "Annie Lennox", "Kate Bush"],
+    ["Which song from Slumdog Millionaire won an Oscar?", "Jai Ho", "Naatu Naatu", "Chaiyya Chaiyya", "Tum Hi Ho"],
+    ["Which film is the song Naatu Naatu from?", "RRR", "Baahubali", "Pathaan", "Dangal"],
+    ["Who sang Freed from Desire?", "Gala", "Corona", "Whigfield", "Robin S"],
+    ["Who sang What Is Love in 1993?", "Haddaway", "Snap!", "Dr. Alban", "Ace of Base"],
+    ["Who sang Dancing in the Dark?", "Bruce Springsteen", "Bryan Adams", "Tom Petty", "Billy Idol"],
+    ["Who sang Girls Just Want to Have Fun in 1983?", "Cyndi Lauper", "Madonna", "Kim Wilde", "Bananarama"],
+    ["Who sang Hips Don't Lie?", "Shakira", "Jennifer Lopez", "Beyoncé", "Gloria Estefan"],
+    ["Who sings Let It Go as Elsa in Frozen?", "Idina Menzel", "Kristen Bell", "Demi Lovato", "Auli'i Cravalho"]
+  ];
   const $ = (s) => document.querySelector(s), app = $("#app"), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const blank = () => ({ role: "home", name: "", av: 0, nudge: 0, cur: null, prev: null, solo: 0, done: {}, used: [0, 0, 0, 0, 0, 0, 0, 0], tvr: [], hp: true, board: [], n: 15, last: 0 });
+  const blank = () => ({ role: "home", name: "", av: 0, nudge: 0, cur: null, prev: null, solo: 0, done: {}, used: T.map(() => 0), tvr: [], hp: true, board: [], n: 15, last: 0 });
   let S = blank();
   try {
     S = { ...S, ...JSON.parse(localStorage.getItem("sofa1") || "{}") };
@@ -1339,7 +1497,7 @@
   }
   if (!S.gid) S.gid = 0;
   if (!S.uid) S.uid = Math.random().toString(36).slice(2, 10);
-  while (S.used.length < 8) S.used.push(0);
+  while (S.used.length < T.length) S.used.push(0);
   if (Date.now() - S.last > 216e5) {
     S.cur = null;
     S.prev = null;
@@ -1368,7 +1526,7 @@
   const now = () => Date.now() + (S.role == "phone" ? S.nudge : 0);
   const HR = 36e5, mk = (type, sub2, lead) => {
     const start2 = Math.ceil((Date.now() + lead * 1e3) / 1e4) * 1e4, slot = start2 % HR / 1e4;
-    return { code: 1e4 + slot * 250 + (type == 6 ? 205 : type == 7 ? 240 : type * 41) + sub2, start: start2, type, sub: sub2 };
+    return { code: 1e4 + slot * 250 + (type == 6 ? 205 : type == 7 ? 240 : type == 8 ? 242 : type == 9 ? 244 : type * 41) + sub2, start: start2, type, sub: sub2 };
   };
   const rd = (c, any) => {
     const v = c - 1e4;
@@ -1377,7 +1535,7 @@
     let type = Math.floor(r / 41);
     if (type > 5 || type < 5 && sub2 >= T[type].packs) return null;
     if (type == 5 && sub2 < 3) type = 6;
-    else if (type == 5 && sub2 > 34) return sub2 - 35 < T[7].packs ? mkrd(c, slot, 7, sub2 - 35, any) : null;
+    else if (type == 5 && sub2 > 34) return sub2 < 41 ? mkrd(c, slot, 7 + (sub2 - 35 >> 1), (sub2 - 35) % 2, any) : null;
     return mkrd(c, slot, type, sub2, any);
   };
   const mkrd = (c, slot, type, sub2, any) => {
@@ -1420,9 +1578,10 @@
     }
     return a;
   };
+  const BANK = (t) => [QUIZ, EMO, NUM, SPLIT, , , , CAR, FQ, POP][t];
   const SP = ["hoops", "golf", "pins", "darts", "pens"], POOL = (t) => {
     var _a;
-    return t == 4 ? FG.length : ((_a = [QUIZ, EMO, NUM, SPLIT][t]) == null ? void 0 : _a.length) || (t == 7 ? CAR.length : 0);
+    return t == 4 ? FG.length : ((_a = BANK(t)) == null ? void 0 : _a.length) || 0;
   };
   const pickQ = (t, seen, r) => {
     const N = POOL(t), k = T[t].k, all = mixUp(Array.from({ length: N }, (_, i) => i), r), l = [...all.filter((i) => !seen.includes(i)), ...all.filter((i) => seen.includes(i))];
@@ -1446,7 +1605,7 @@
     S.seen[c.type] = [...u.filter((i) => !c.q.includes(i)), ...c.q];
   };
   const item = (c, i) => {
-    const b = c.type == 7 ? CAR : [QUIZ, EMO, NUM, SPLIT][c.type], ix = qs(c)[i] % b.length, q = b[ix];
+    const b = BANK(c.type), ix = qs(c)[i] % b.length, q = b[ix];
     if (!qz(c)) return { q };
     const o = [1, 2, 3, 4], r = rng(ix * 97 + c.type * 13 + Math.floor(c.start / 1e4) % 360 * 1009 + 5);
     for (let j = 3; j > 0; j--) {
@@ -1460,7 +1619,7 @@
     r();
     return { who: 1 + Math.floor(r() * c.sub), word: WORDS[Math.floor(r() * WORDS.length)] };
   };
-  const qz = (c) => c.type < 2 || c.type == 7;
+  const qz = (c) => c.type < 2 || c.type > 6, tuney = (c) => c.type == 7 || c.type == 8, emoQ = (q) => !/[A-Za-z]/.test(q);
   const key = (c) => c.start + "_" + c.type, rec = (c) => S.done[key(c)] || (S.done[key(c)] = { a: {}, p: {} });
   const last2 = (c, i) => c.type != 5 && i == T[c.type].k - 1 && (c.x || 1) < 2;
   const put = (c, i, a, p) => {
@@ -2509,7 +2668,7 @@
   const btn = (a, t, c = "", v = "") => `<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
   const bk = `<button class="back" data-a="back" data-v="" ><svg viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12l8 8"/></svg>Back</button>`;
   const live = (c) => c && (c.type == 5 ? Date.now() - c.start < HR / 2 : at(c).s != "end");
-  const NOTE = '<span class="nt"><i>♪</i><i>♫</i><i>♪</i></span>Name that carol';
+  const NOTE = '<span class="nt"><i>♪</i><i>♫</i><i>♪</i></span>';
   const timer = () => `<div class="bar"><i id="tb"></i></div>`;
   const optsH = (it, c, a, tv3) => {
     const mine = ans(c, a.i), rev = a.f == 1;
@@ -2521,7 +2680,7 @@
     const [k, t] = HOW[e] || ["tap", "Tap the right answer"];
     return `<div class="dm ${k}">${k == "slide" || k == "split" ? `<div class="rail">${k == "slide" ? "<b></b><i></i>" : ""}</div>` : ""}<em>${k == "look" ? "👀" : k == "none" ? "🙅" : "👆"}</em></div><h3>${t}</h3>`;
   };
-  const RULE = ["A question comes up. Tap the right answer. The faster you are, the more you score.", "Work out the film from the emoji. Tap your answer fast.", "Slide to your best guess, then lock it in. Closest scores most.", "Pick the side you agree with. If most people agree with you, you score.", "15 quick games. Each one shows you what to do first, then a countdown.", "", "Pull back and let go to roll one bowl. Closest to the white jack wins.", "Listen to the tune on the TV, then tap which carol it is."];
+  const RULE = ["A question comes up. Tap the right answer. The faster you are, the more you score.", "Work out the film from the emoji. Tap your answer fast.", "Slide to your best guess, then lock it in. Closest scores most.", "Pick the side you agree with. If most people agree with you, you score.", "15 quick games. Each one shows you what to do first, then a countdown.", "", "Pull back and let go to roll one bowl. Closest to the white jack wins.", "Listen to the tune on the TV, then tap which carol it is.", "Listen to the tune on the TV, then tap what it is.", "Work out the song from the emoji, or say who made it. Tap your answer fast."];
   const padH = (c, a, tv3) => {
     const g = fg(c, a.i), v = ans(c, a.i);
     if (a.f == 0) return `<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p>${S.role == "tv" && !(S.hp && S.name) ? "" : S.rdy == aqid(c, a.i) ? `<p class="rdy">${S.solo ? "Here we go" : "Ready! Waiting for the others."}</p>` : btn("rdy", "I'm ready", "main")}</div>`;
@@ -2656,7 +2815,7 @@
     if (was != boss) K = "";
   };
   const isBoss = () => WEB && S.role == "phone" && !S.solo && boss && boss == S.uid, rb = (f, l, cls = "", v = "") => btn("rc", l, cls, f + ":" + v);
-  const ctrl = () => `<h2>You're in charge</h2><p>No rush. When everyone's in, choose a game.</p>${rb("go", "Start Frenzy", "main", 4)}${rb("mix", "Start Party mix", "main")}${rb("race", "Racing: Sofa Grand Prix", "main")}<p>Or another round</p><div class="rcg">${T.map((t, i) => i == 4 ? "" : rb("go", t.n, "c" + [0, 1, 2, 3, 2, 3, 0, 1][i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "End game: who won?")}${rb("lobby", "Show the lobby", "quiet")}</div>`;
+  const ctrl = () => `<h2>You're in charge</h2><p>No rush. When everyone's in, choose a game.</p>${rb("go", "Start Frenzy", "main", 4)}${rb("mix", "Start Party mix", "main")}${rb("race", "Racing: Sofa Grand Prix", "main")}<p>Or another round</p><div class="rcg">${T.map((t, i) => i == 4 ? "" : rb("go", t.n, "c" + [0, 1, 2, 3, 2, 3, 0, 1, 2, 3][i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "End game: who won?")}${rb("lobby", "Show the lobby", "quiet")}</div>`;
   const naming = () => WEB ? Math.max(0, PARTY.count - onl.size) : 0;
   const chip = (p, me) => {
     var _a;
@@ -2869,7 +3028,7 @@
     }
     return { win, up: o.some((b) => b.w) ? up : null };
   };
-  const MIX = [3, 0, 7, 4, 1, 2, 6];
+  const MIX = [3, 0, 7, 4, 9, 1, 2, 6];
   let mixAt = 0;
   addEventListener("pointerdown", (e) => {
     if (e.target.closest("#peek")) {

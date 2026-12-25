@@ -54,7 +54,7 @@ input[type=range]{padding:0;height:52px;accent-color:var(--y);background:none}
 .tv>header{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(14px,2.6vh,24px)}
 .tv>header button{min-height:44px;padding:4px 14px;font-size:15px}
 .tv h2{font-size:clamp(24px,7.4vmin,72px)}
-.jn{display:flex;flex-direction:column;justify-content:center;text-align:center;background:#fff;color:var(--ink);border-radius:18px;padding:clamp(6px,1.4vh,18px);line-height:1.15;font-size:clamp(14px,min(1.7vw,4.2vh),30px)}.jn svg{display:block;width:min(100%,44vh);margin:0 auto 4px}.jn span{font-size:.8em}.tv .mw{grid-template-columns:1fr clamp(130px,19vw,400px)}.rounds{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vh,18px)}
+.jn{display:flex;flex-direction:column;justify-content:center;text-align:center;background:#fff;color:var(--ink);border-radius:18px;padding:clamp(6px,1.4vh,18px);line-height:1.15;font-size:clamp(14px,min(1.7vw,4.2vh),30px)}.jn svg{display:block;width:min(100%,44vh);margin:0 auto 4px}.jn span{font-size:.8em}.tv .mw{grid-template-columns:1fr clamp(130px,19vw,400px)}.rounds{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,2vh,18px)}
 .rounds button{text-align:left;padding:clamp(8px,2vh,20px) clamp(10px,1.8vw,24px);display:flex;flex-direction:column;justify-content:center;line-height:1.2;font-size:clamp(14px,2.7vh,22px);font-weight:500;min-height:80px}
 .rounds b{font:400 clamp(19px,5vmin,40px)/1.05 "Titan One",sans-serif;margin-bottom:4px}
 .lob{flex:1;display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,60px);align-items:center}
@@ -94,6 +94,8 @@ input[type=range]{padding:0;height:52px;accent-color:var(--y);background:none}
 @keyframes pop{from{transform:scale(.8)}60%{transform:scale(1.06)}}.pop{animation:pop .35s ease-out}
 /* a phone held sideways, often straight after racing: everything has to fit in very little height */
 @media(orientation:landscape) and (max-height:460px){.ph{max-width:760px;padding:6px 14px 8px;gap:6px;position:relative}.ph>header svg{width:34px;height:34px}.ph>header button{min-height:38px}.ph .mid{gap:6px}.ph .mid h2{font-size:clamp(20px,7.6vh,30px)}.ph .opts{gap:8px;min-height:112px}.ph .opt{min-height:50px;font-size:clamp(17px,5.6vh,22px);padding:4px 10px}.ph .dbl{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:15px}.ph .how{gap:3px}.ph .dm{height:13vh}.ph .dm em{font-size:11vh}.ph .how button{min-height:44px;padding:6px 20px}.ph .big.num{font-size:44px}.ph .emo{font-size:min(9vw,18vh)!important}}
+/* ten rounds, five across */.tv .rounds button{padding-left:clamp(7px,1vw,18px);padding-right:clamp(4px,.6vw,12px)}@media(orientation:landscape){.tv .rounds b{font-size:clamp(14px,min(2.15vw,6vh),42px)}.tv .rounds button{font-size:clamp(11px,min(1.45vw,3.7vh),26px)}}
+@media(orientation:landscape) and (max-height:460px){.tv:has(.mw) .row button{font-size:14px;padding:3px 11px;min-height:36px}}
 .tv .how button{align-self:center;font-size:clamp(16px,2.6vh,26px);min-height:0;padding:.4em 1.6em}
 </style></head><body>
 <main id="app"><div class="home"><div class="top"><h1>Sofa Showdown</h1><p>Setting out the cushions…</p></div></div></main>
@@ -126,7 +128,9 @@ const T=[
 {n:"Frenzy",d:"15 lightning mini-games. A new random mix every time.",k:15,ph:[9,10,4],max:1500,packs:10},
 {n:"Imposter",d:"One of you doesn't know the secret word.",k:1,ph:[1],max:400,packs:1},
 {n:"Bowls",d:"One bowl each, one green. Get closest to the jack.",k:4,ph:[9,42,8],max:640,packs:3},
-{n:"Name that carol",d:"The TV plays a Christmas tune. Name it fast.",k:8,ph:[15,8],max:800,packs:2}];
+{n:"Name that carol",d:"The TV plays a Christmas tune. Name it fast.",k:8,ph:[15,8],max:800,packs:2},
+{n:"Name that tune",d:"The TV plays a world-famous tune. Name it fast.",k:8,ph:[15,8],max:800,packs:2},
+{n:"Pop songs",d:"Chart hits: crack the emoji, name the singer.",k:8,ph:[12,8],max:800,packs:2}];
 /* traditional carols, all long out of copyright: lower case = middle octave, ' up, , down, _ flat, # sharp, number = beats */
 const JB="e e e2 e e e2 e g c1.5 d.5 e4 f f f1.5 f.5 f e e e.5 e.5",TU=[
 ["Jingle Bells",196,JB+" e d d e d2 g2 "+JB+" g g f d c4"],
@@ -144,20 +148,168 @@ const JB="e e e2 e e e2 e g c1.5 d.5 e4 f f f1.5 f.5 f e e e.5 e.5",TU=[
 ["Auld Lang Syne",116,"g, c1.5 c.5 c e d1.5 c.5 d e c1.5 c.5 e g a3 a g1.5 e.5 e c d1.5 c.5 d e c1.5 a,.5 a, g, c3"],
 ["In the Bleak Midwinter",96,"e1.5 f.5 g e d2 c2 d1.5 e.5 d a, d4 e1.5 f.5 g e d2 c2 d e d1.5 c.5 c4"],
 ["Ding Dong Merrily on High",176,"c c d.5 c.5 b,.5 a,.5 g,3 g, a, c c b, c2 c2 c c d.5 c.5 b,.5 a,.5 g,3 g, a, c c b, c2 c2"],
-["While Shepherds Watched",116,"c e1.5 d.5 c f f e d2 e g g #f g3"]];
-const CAR=TU.map((t,i)=>{const b=i<8?0:8;return[t[0],t[0],...[3,5,6].map(k=>TU[b+(i-b+k)%8][0])]});
+["While Shepherds Watched",116,"c e1.5 d.5 c f f e d2 e g g #f g3"],
+["We Three Kings",176,"b2 a g2 e #f g #f e3 b2 a g2 e #f g #f e3 g2 g a2 a b2 b d' c' b a b a g2 #f e3"],
+["Good Christian Men, Rejoice",190,"f f2 f a2 _b c'2 d' c'2 c' f2 f a2 _b c'2 d' c'3 c'2 d' c'2 _b a2 g f3 f3"],
+["Sussex Carol",190,"d' d'2 b c'2 d' b a g a2 #f g2 g a b c' b2 a g2 d' d'2 b c'2 d' b a g a2 #f g2 g a b c' b2 a g3"],
+["O Come, O Come, Emmanuel",126,"e g b b b a c' b a g2 a b g e g a #f e d e3"],
+["Angels from the Realms of Glory",150,"a a a c' c'1.5 _b.5 a2 a g a c' a1.5 g.5 f2 c'2 d'.5 c'.5 _b.5 a.5 _b2 c'.5 _b.5 a.5 g.5 a2 _b.5 a.5 g.5 f.5 g1.5 c.5 c2"],
+["O Holy Night",150,"e2 e e g3 g a a f a c'4 g g e d c2 e f g2 f d c4"],
+["Carol of the Bells",176,"_b a.5 _b.5 g _b a.5 _b.5 g _b a.5 _b.5 g _b a.5 _b.5 g d' c'.5 d'.5 _b d' c'.5 d'.5 _b d' c'.5 d'.5 _b d' c'.5 d'.5 _b"],
+["Dance of the Sugar Plum Fairy",92,"g'.25 e'.25 g'.5 #f'.5 #d'.5 e'.5 d'.25 d'.25 d'.5 #c'.25 #c'.25 #c'.5 c'.25 c'.25 c'.5 b.25 e'.25 c'.25 e'.25 b1.5 g.25 e.25 g.5 #f.5 c'.5 b.5 g'.25 g'.25 g'.5 #f'.25 #f'.25 #f'.5 e'.25 e'.25 e'.5"],
+["What Child Is This?",150,"a, c2 d e1.5 f.5 e d2 b, g,1.5 a,.5 b, c2 a, a,1.5 #g,.5 a, b,2 #g, e,2"],
+["Once in Royal David's City",112,"g, b, c1.5 c.5 c.5 b,.5 c.5 d.5 d c c e g1.5 g.5 g2 g, b, c1.5 c.5 c.5 b,.5 c.5 d.5 d c"],
+["Hallelujah Chorus",116,"c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5 c'1.5 g.5 a.5 g1.5"]];
+/* wrong answers come from the same family of tunes */const nmT=(L,a)=>L.map((t,i)=>[t[0],t[0],...a.map(k=>L[(i+k)%L.length][0])]),CAR=nmT(TU,[4,9,14]);
+/* world-famous tunes, all written before 1929 */
+const FM=[[["Happy Birthday",120,"g,.75 g,.25 a, g, c b,2 g,.75 g,.25 a, g, d c2 g,.75 g,.25 g e c b, a, f.75 f.25 e c d c2"],
+["Twinkle, Twinkle, Little Star",132,"c c g g a a g2 f f e e d d c2 g g f f e e d2"],
+["Row, Row, Row Your Boat",270,"c3 c3 c2 d e3 e2 d e2 f g6 c' c' c' g g g e e e c c c g2 f e2 d c6"],
+["London Bridge Is Falling Down",150,"g1.5 a.5 g f e f g2 d e f2 e f g2 g1.5 a.5 g f e f g2 d2 g2 e c3"],
+["Old MacDonald Had a Farm",160,"c c c g, a, a, g,2 e e d d c3 g, c c c g, a, a, g,2 e e d d c3"],
+["Frère Jacques",140,"c d e c c d e c e f g2 e f g2 g.5 a.5 g.5 f.5 e c g.5 a.5 g.5 f.5 e c c g, c2 c g, c2"],
+["Pop Goes the Weasel",290,"c2 c d2 d e g e c2 g, c2 c d2 d e3 c2 g, c2 c d2 d e g e c3 a3 d2 f e3 c3"],
+["Three Blind Mice",150,"e2 d2 c4 e2 d2 c4 g2 f f e4 g2 f f e4"],
+["The Wheels on the Bus",150,"g, c c.5 c.5 c e g e c2 d b,2 g, g e2 c2 g, c c.5 c.5 c e g e c2"],
+["She'll Be Coming Round the Mountain",168,"g,.5 a,.5 c c c c a, g, e, g, c4 c.5 d.5 e e e e g e d c d4"],
+["When the Saints Go Marching In",184,"c e f g4 c e f g4 c e f g2 e2 c2 e2 d4 e e d c3 c e2 g2 g f3 e f g2 e2 c2 d2 c4"],
+["Yankee Doodle",168,"c c d e c e d g, c c d e c2 b, g, c c d e f e d c b, g, a, b, c2 c2"],
+["Oh! Susanna",112,"c.25 d.25 e.5 g.5 g.75 a.25 g.5 e.5 c.5 d.5 e.5 e.5 d.5 c.5 d1.5 c.25 d.25 e.5 g.5 g.75 a.25 g.5 e.5 c.5 d.5 e.5 e.5 d.5 d.5 c2"],
+["My Bonnie Lies over the Ocean",160,"g, e1.5 d.5 c d c a, g, e,4 g, e1.5 d.5 c c b, c d5"],
+["Daisy Bell (Bicycle Made for Two)",190,"g3 e3 c3 g,3 a, b, c a,2 c g,6 d3 g3 e3 c3 a, b, c d2 e d5"]],
+[["Beethoven: Ode to Joy",132,"e e f g g f e d c c d e e1.5 d.5 d2 e e f g g f e d c c d e d1.5 c.5 c2"],
+["Beethoven: Für Elise",84,"e'.25 #d'.25 e'.25 #d'.25 e'.25 b.25 d'.25 c'.25 a.75 c.25 e.25 a.25 b.75 e.25 #g.25 b.25 c'.75 e.25 e'.25 #d'.25 e'.25 #d'.25 e'.25 b.25 d'.25 c'.25 a.75 c.25 e.25 a.25 b.75 e.25 c'.25 b.25 a"],
+["Beethoven's Fifth Symphony",208,"g g g _e4 f f f d5 g g g _e _a _a _a g _e' _e' _e' c'4 g g g d _a _a _a g f' f' f' d'4"],
+["Mozart: Eine kleine Nachtmusik",138,"c'1.5 g.5 c'1.5 g.5 c'.5 g.5 c'.5 e'.5 g'2 f'1.5 d'.5 f'1.5 d'.5 f'.5 d'.5 b.5 d'.5 g2"],
+["Mozart: Turkish March",120,"#f.25 e.25 #d.25 e.25 g a.25 g.25 #f.25 g.25 b c'.25 b.25 #a.25 b.25 #f'.25 e'.25 #d'.25 e'.25 #f'.25 e'.25 #d'.25 e'.25 g'2"],
+["Offenbach: The Can-Can",152,"c2 d.5 f.5 e.5 d.5 g g g.5 a.5 e.5 f.5 d d d.5 f.5 e.5 d.5 c.5 c'.5 b.5 a.5 g.5 f.5 e.5 d.5 c2 d.5 f.5 e.5 d.5 g g g.5 a.5 e.5 f.5 d d d.5 f.5 e.5 d.5 c.5 g.5 d.5 e.5 c"],
+["Rossini: William Tell Overture",152,"g.25 g.25 g.5 g.25 g.25 g.5 g.25 g.25 c'.5 d'.5 e'.5 g.25 g.25 g.5 g.25 g.25 c'.5 e'.25 e'.25 d'.5 b.5 g.5 g.25 g.25 g.5 g.25 g.25 g.5 g.25 g.25 c'.5 d'.5 e'.5"],
+["Strauss: The Blue Danube",176,"c c e g g2 g' g'2 e' e'2 c c e g g2 g' g'2 f' f'2 b, b, d a a2 a' a'2 f' f'2"],
+["Tchaikovsky: Swan Lake",112,"e'2 a.5 b.5 c'.5 d'.5 e'1.5 c'.5 e'1.5 c'.5 e'1.5 a.5 c'.5 a.5 f.5 c'.5 a2"],
+["Grieg: In the Hall of the Mountain King",132,"a,.5 b,.5 c.5 d.5 e.5 c.5 e #d.5 b,.5 #d d.5 _b,.5 d a,.5 b,.5 c.5 d.5 e.5 c.5 e.5 a.5 g.5 e.5 c.5 e.5 g2"],
+["Grieg: Morning",230,"g e d c d e g e d c d.5 e.5 d.5 e.5 g e g a e a g e d c"],
+["Vivaldi: Spring",104,"c.5 e.5 e.5 e.5 d.25 c.25 g1.5 g.25 f.25 e.5 e.5 e.5 d.25 c.25 g1.5 g.25 f.25 e.5 f.25 g.25 f.5 e.5 d"],
+["Pachelbel's Canon",140,"e'2 d'2 c'2 b2 a2 g2 a2 b2 c'2 b2 a2 g2 f2 e2 f2 d2"],
+["Wagner: Ride of the Valkyries",290,"a,1.5 e,.5 a, c3 a,3 c1.5 a,.5 c e3 c3 e1.5 c.5 e g3 g,3 c1.5 g,.5 c e5"],
+["Brahms' Lullaby",120,"e.5 e.5 g1.5 e.5 e e.5 e.5 g2 e.5 g.5 c' b1.5 a.5 a g d.5 e.5 f d d.5 e.5 f2 d.5 f.5 b.5 a.5 g b c'2"],
+["Bizet: Toreador Song",112,"g a.75 g.25 e e e.75 d.25 e.75 f.25 e2 f d.75 g.25 e2 c a,.75 d.25 g,2"],
+["Verdi: La donna è mobile",150,"e e e g1.5 f.5 d d d d f1.5 e.5 c e e e g1.5 f.5 d d d d f1.5 e.5 c"]],
+[["God Save the King",108,"c c d b,1.5 c.5 d e e f e1.5 d.5 c d c b, c3"],
+["La Marseillaise",124,"g,.25 g,.75 g,.25 c c d d g1.5 e.5 c.75 c.25 e.75 c.25 a, f2 d.75 b,.25 c2"],
+["The Star-Spangled Banner",104,"g.75 e.25 c e g c'2 e'.75 d'.25 c' e #f g2"],
+["Land of Hope and Glory",104,"c'2 b.5 c'.5 d' a2 g2 f2 e.5 f.5 g d4"],
+["Scotland the Brave",152,"c2 c1.5 d.5 e c e g c'2 c'1.5 b.5 c' g e c f2 a1.5 f.5 e g e c d2"],
+["Amazing Grace",104,"g, c2 e.5 c.5 e2 d c2 a, g,2 g, c2 e.5 c.5 e2 d g4"],
+["Danny Boy",100,"b,.5 c.5 d.5 e1.5 d.5 e.5 a.5 g.5 e.5 d.5 c.5 a,1.5 c.5 e.5 f.5 g1.5 a.5 g.5 e.5 c.5 e.5 d2"],
+["Swing Low, Sweet Chariot",112,"e c2 e.5 c.5 c.5 a,.5 g,2 c.5 c.5 c.5 c.5 e g g3"],
+["What Shall We Do with the Drunken Sailor?",168,"a a.5 a.5 a a.5 a.5 a d f a g g.5 g.5 g g.5 g.5 g c e g a a.5 a.5 a a.5 a.5 a b c' d' c' a g e d2 d2"],
+["The Sailor's Hornpipe",176,"c'.5 b.5 c' c c g.5 f.5 e.5 g.5 c' c'.5 e'.5 d'.5 c'.5 d' d d d.5 c.5 b,.5 d.5 g"],
+["The Tetris Theme",150,"e' b.5 c'.5 d' c'.5 b.5 a a.5 c'.5 e' d'.5 c'.5 b1.5 c'.5 d' e' c' a a2"],
+["The Entertainer",92,"d.25 #d.25 e.25 c'.5 e.25 c'.5 e.25 c'1.25 c'.25 d'.25 #d'.25 e'.25 c'.25 d'.25 e'.5 b.25 d'.5 c'"],
+["La Cucaracha",176,"c.5 c.5 c.5 f1.5 a c.5 c.5 c.5 f1.5 a2 f f.5 e.5 e.5 d.5 d.5 c1.5 c.5 c.5 c.5 e1.5 g c.5 c.5 c.5 e1.5 g2"],
+["Here Comes the Bride",150,"c2 f1.5 f.5 f3 c2 g1.5 e.5 f3 c2 f1.5 _b.5 _b2 a1.5 g.5 f2 e1.5 f.5 g3"],
+["Camptown Races",184,"g g e g a g e2 e d3 e d3 g g e g a g e2 d e d c3"],
+["Auld Lang Syne",116,"g, c1.5 c.5 c e d1.5 c.5 d e c1.5 c.5 e g a3 a g1.5 e.5 e c d1.5 c.5 d e c1.5 a,.5 a, g, c3"]]],FT=FM.flat().map(t=>{const d=t[2].split(' ').reduce((v,x)=>v+(+(x.match(/[\d.]+$/)||[1])[0]),0)*60/t[1];return d<7.5?[t[0],t[1],t[2]+' '+t[2]]:t}),FQ=FM.flatMap(l=>nmT(l,[4,7,11]));
+/* chart hits: titles and singers only, no lyrics or tunes */
+const POP=[["💃👸","Dancing Queen","Girls Just Want to Have Fun","Bad Romance","Material Girl"],
+["🚀👨","Rocket Man","Starman","Piano Man","Space Oddity"],
+["💛🚢🌊","Yellow Submarine","Sailing","My Heart Will Go On","Under the Sea"],
+["☂️☂️☂️","Umbrella","Purple Rain","It's Raining Men","Set Fire to the Rain"],
+["🔥🌧️","Set Fire to the Rain","Firework","Umbrella","Purple Rain"],
+["💜🌧️","Purple Rain","Yellow","Set Fire to the Rain","It's Raining Men"],
+["👁️🐅","Eye of the Tiger","Hungry Like the Wolf","Bad Guy","Roar"],
+["🐺🍽️","Hungry Like the Wolf","Who Let the Dogs Out","Thriller","Eye of the Tiger"],
+["🚪🐕❓","Who Let the Dogs Out","Hound Dog","Hungry Like the Wolf","Black Dog"],
+["👉☀️","Here Comes the Sun","Walking on Sunshine","Island in the Sun","Blinding Lights"],
+["🚶☀️","Walking on Sunshine","Here Comes the Sun","Walk This Way","Mr. Blue Sky"],
+["💡💡🙈","Blinding Lights","Dancing in the Dark","Mr. Brightside","Diamonds"],
+["🎹👨","Piano Man","Rocket Man","Your Song","Man in the Mirror"],
+["🌉🌊😟","Bridge over Troubled Water","Waterloo","Sailing","Under the Bridge"],
+["🪜☁️","Stairway to Heaven","Highway to Hell","Mr. Blue Sky","Tears in Heaven"],
+["🛣️😈","Highway to Hell","Stairway to Heaven","Bad Guy","Road to Nowhere"],
+["👶☝️➕🕐","Baby One More Time","Ice Ice Baby","Baby Shark","Rock Around the Clock"],
+["🧊🧊👶","Ice Ice Baby","Baby One More Time","Cold as Ice","Let It Go"],
+["👧☁️💎","Lucy in the Sky with Diamonds","Material Girl","Uptown Girl","Diamonds"],
+["🧟🌕🕺","Thriller","Billie Jean","Dancing in the Dark","Hungry Like the Wolf"],
+["🪞👨","Man in the Mirror","Piano Man","Billie Jean","Rocket Man"],
+["⬆️🏙️👧","Uptown Girl","Downtown","American Girl","Material Girl"],
+["⬆️🏙️🎸🕺","Uptown Funk","Downtown","Shake It Off","Dancing in the Street"],
+["↗️🌈","Over the Rainbow","Firework","Mr. Blue Sky","What a Wonderful World"],
+["🎄🎁➡️🫵","All I Want for Christmas Is You","Driving Home for Christmas","Santa Baby","Merry Xmas Everybody"],
+["⏪🎄❤️🎁","Last Christmas","Santa Baby","Driving Home for Christmas","Stay Another Day"],
+["🚗🏠🎄","Driving Home for Christmas","Last Christmas","Step into Christmas","Merry Xmas Everybody"],
+["👶🦈","Baby Shark","Under the Sea","Ice Ice Baby","Yellow Submarine"],
+["🔺⭕🟦🫵","Shape of You","Perfect","Circles","Someone You Loved"],
+["🏰⛰️","Castle on the Hill","Viva la Vida","Shape of You","Running Up That Hill"],
+["🏃‍♀️⬆️⛰️","Running Up That Hill","Castle on the Hill","Run the World","Walk This Way"],
+["💐🙋‍♀️","Flowers","Watermelon Sugar","Kiss from a Rose","Diamonds"],
+["🍉🍬","Watermelon Sugar","Strawberry Fields Forever","Cake by the Ocean","Sugar, Sugar"],
+["🍰🌊","Cake by the Ocean","Watermelon Sugar","Under the Sea","Sugar, Sugar"],
+["🍓🌾♾️","Strawberry Fields Forever","Fields of Gold","Watermelon Sugar","Flowers"],
+["3️⃣🐦🐦🐦","Three Little Birds","Blackbird","Rockin' Robin","Free Bird"],
+["📞🫵🤷‍♀️","Call Me Maybe","Hello","Telephone","Ring My Bell"],
+["5️⃣0️⃣0️⃣🚶‍♂️","I'm Gonna Be (500 Miles)","Walk This Way","Road to Nowhere","Walking on Sunshine"],
+["❄️👸🤷‍♀️","Let It Go","How Far I'll Go","Cold as Ice","Dancing Queen"],
+["⬇️🌊🦀","Under the Sea","How Far I'll Go","Baby Shark","Cake by the Ocean"],
+["👋🆕🌍","A Whole New World","What a Wonderful World","Let It Go","We Are the World"],
+["🦁😴🌙","The Lion Sleeps Tonight","Roar","Eye of the Tiger","Circle of Life"],
+["👨🔵☁️","Mr. Blue Sky","Mr. Brightside","Over the Rainbow","Rocket Man"],
+["🎆🎆👩","Firework","Set Fire to the Rain","Diamonds","Flowers"],
+["Who sang Rolling in the Deep?","Adele","Amy Winehouse","Duffy","Dua Lipa"],
+["Which band made Bohemian Rhapsody?","Queen","The Beatles","Led Zeppelin","Pink Floyd"],
+["Which band made Wonderwall?","Oasis","Blur","Pulp","Coldplay"],
+["Which group made Mamma Mia?","ABBA","Boney M.","Bee Gees","Blondie"],
+["Who sang I Will Always Love You in The Bodyguard?","Whitney Houston","Celine Dion","Mariah Carey","Aretha Franklin"],
+["Who wrote I Will Always Love You?","Dolly Parton","Whitney Houston","Carole King","Stevie Nicks"],
+["Who sang Shake It Off?","Taylor Swift","Katy Perry","Ariana Grande","Kelly Clarkson"],
+["Which girl group sang Wannabe?","Spice Girls","Girls Aloud","Sugababes","Destiny's Child"],
+["Which band made Livin' on a Prayer?","Bon Jovi","Guns N' Roses","Aerosmith","Journey"],
+["Which band made Don't Stop Believin'?","Journey","Foreigner","Toto","Bon Jovi"],
+["Which band had a hit with Africa in 1982?","Toto","Journey","Genesis","Duran Duran"],
+["Who sang Sweet Caroline?","Neil Diamond","Barry Manilow","Tom Jones","Billy Joel"],
+["Who sang Angels in 1997?","Robbie Williams","Gary Barlow","Ronan Keating","George Michael"],
+["Who sang Someone You Loved?","Lewis Capaldi","Sam Smith","Ed Sheeran","George Ezra"],
+["Who sang As It Was?","Harry Styles","Niall Horan","Shawn Mendes","Olly Murs"],
+["Who sang Don't Start Now?","Dua Lipa","Rita Ora","Jess Glynne","Ellie Goulding"],
+["Who sang Can't Get You Out of My Head?","Kylie Minogue","Sophie Ellis-Bextor","Madonna","Geri Halliwell"],
+["Who sang Billie Jean?","Michael Jackson","Prince","Stevie Wonder","Lionel Richie"],
+["Who sang All Night Long (All Night)?","Lionel Richie","Michael Jackson","Marvin Gaye","Barry White"],
+["Who sang Superstition?","Stevie Wonder","James Brown","Marvin Gaye","Prince"],
+["Who had a 1967 hit with Respect?","Aretha Franklin","Diana Ross","Tina Turner","Etta James"],
+["Who sang It's Not Unusual?","Tom Jones","Engelbert Humperdinck","Cliff Richard","Elvis Presley"],
+["Who sang Crazy in Love with Jay-Z?","Beyoncé","Rihanna","Alicia Keys","Mariah Carey"],
+["Which band made Viva la Vida?","Coldplay","Keane","Snow Patrol","U2"],
+["Which band made Mr. Brightside?","The Killers","Arctic Monkeys","Kings of Leon","Franz Ferdinand"],
+["Which boy band sang I Want It That Way?","Backstreet Boys","Westlife","NSYNC","Boyzone"],
+["Which boy band sang Back for Good?","Take That","Boyzone","East 17","Westlife"],
+["Which boy band sang What Makes You Beautiful?","One Direction","JLS","The Wanted","Union J"],
+["Who sang Espresso?","Sabrina Carpenter","Chappell Roan","Billie Eilish","Olivia Rodrigo"],
+["Who sang Bad Guy in 2019?","Billie Eilish","Lorde","Halsey","Ariana Grande"],
+["Who sang Drivers License?","Olivia Rodrigo","Sabrina Carpenter","Tate McRae","Billie Eilish"],
+["Which K-pop group sang Dynamite?","BTS","BLACKPINK","EXO","Stray Kids"],
+["Which film is the song Golden by HUNTR/X from?","KPop Demon Hunters","Wicked","Moana 2","Barbie"],
+["Which band made Merry Xmas Everybody?","Slade","Wizzard","Mud","T. Rex"],
+["Who sang Fairytale of New York with The Pogues?","Kirsty MacColl","Sinéad O'Connor","Annie Lennox","Kate Bush"],
+["Which song from Slumdog Millionaire won an Oscar?","Jai Ho","Naatu Naatu","Chaiyya Chaiyya","Tum Hi Ho"],
+["Which film is the song Naatu Naatu from?","RRR","Baahubali","Pathaan","Dangal"],
+["Who sang Freed from Desire?","Gala","Corona","Whigfield","Robin S"],
+["Who sang What Is Love in 1993?","Haddaway","Snap!","Dr. Alban","Ace of Base"],
+["Who sang Dancing in the Dark?","Bruce Springsteen","Bryan Adams","Tom Petty","Billy Idol"],
+["Who sang Girls Just Want to Have Fun in 1983?","Cyndi Lauper","Madonna","Kim Wilde","Bananarama"],
+["Who sang Hips Don't Lie?","Shakira","Jennifer Lopez","Beyoncé","Gloria Estefan"],
+["Who sings Let It Go as Elsa in Frozen?","Idina Menzel","Kristen Bell","Demi Lovato","Auli'i Cravalho"]];
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const blank=()=>({role:'home',name:'',av:0,nudge:0,cur:null,prev:null,solo:0,done:{},used:[0,0,0,0,0,0,0,0],tvr:[],hp:true,board:[],n:15,last:0});
+const blank=()=>({role:'home',name:'',av:0,nudge:0,cur:null,prev:null,solo:0,done:{},used:T.map(()=>0),tvr:[],hp:true,board:[],n:15,last:0});
 let S=blank();try{S={...S,...JSON.parse(localStorage.getItem('sofa1')||'{}')}}catch(e){}
 if(!S.gid)S.gid=0;if(!S.uid)S.uid=Math.random().toString(36).slice(2,10);
-while(S.used.length<8)S.used.push(0);
+while(S.used.length<T.length)S.used.push(0);
 if(Date.now()-S.last>216e5){S.cur=null;S.prev=null;S.role='home';if(window.PARTY){S.board=[];S.done={};S.gid=0;S.mix=null;S.pm=null}}
 const save=()=>{S.last=Date.now();try{localStorage.setItem('sofa1',JSON.stringify(S))}catch(e){}};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const now=()=>Date.now()+(S.role=='phone'?S.nudge:0);
 /* round code = start time (10-second slot within the hour) + round type + pack */
-const HR=36e5,mk=(type,sub,lead)=>{const start=Math.ceil((Date.now()+lead*1e3)/1e4)*1e4,slot=start%HR/1e4;return{code:10000+slot*250+(type==6?205:type==7?240:type*41)+sub,start,type,sub}};
-const rd=(c,any)=>{const v=c-10000;if(!(v>=0&&v<90000))return null;const slot=Math.floor(v/250),r=v%250,sub=r%41;let type=Math.floor(r/41);if(type>5||(type<5&&sub>=T[type].packs))return null;if(type==5&&sub<3)type=6;else if(type==5&&sub>34)return sub-35<T[7].packs?mkrd(c,slot,7,sub-35,any):null;return mkrd(c,slot,type,sub,any)};
+const HR=36e5,mk=(type,sub,lead)=>{const start=Math.ceil((Date.now()+lead*1e3)/1e4)*1e4,slot=start%HR/1e4;return{code:10000+slot*250+(type==6?205:type==7?240:type==8?242:type==9?244:type*41)+sub,start,type,sub}};
+const rd=(c,any)=>{const v=c-10000;if(!(v>=0&&v<90000))return null;const slot=Math.floor(v/250),r=v%250,sub=r%41;let type=Math.floor(r/41);if(type>5||(type<5&&sub>=T[type].packs))return null;if(type==5&&sub<3)type=6;else if(type==5&&sub>34)return sub<41?mkrd(c,slot,7+(sub-35>>1),(sub-35)%2,any):null;return mkrd(c,slot,type,sub,any)};
 const mkrd=(c,slot,type,sub,any)=>{let start=Math.floor(now()/HR)*HR+slot*1e4;if(start-now()>HR/2)start-=HR;if(now()-start>HR/2)start+=HR;const e=now()-start;if(!any&&(e<-18e4||type!=5&&e>len(type)*1e3+15e4))return null;return{code:c,start,type,sub}};
 const per=t=>T[t].ph.reduce((a,b)=>a+b),len=t=>per(t)*T[t].k;
 const el0=c=>c.hold!=null?c.hold:now()-c.start+(c.sh||0);
@@ -168,16 +320,17 @@ if(c.type==4){let r=e,i=0;for(;i<15;i++){const p=[9,go4(c,i),4];for(let f=0;f<3;
 if(e>=len(c.type))return{s:'end'};const p=per(c.type),i=Math.floor(e/p);let r=e-i*p,f=0;while(r>=T[c.type].ph[f])r-=T[c.type].ph[f++];return{s:'q',i,f,el:r,left:T[c.type].ph[f]-r,dur:T[c.type].ph[f]}};
 /* every round draws a fresh random line-up. On the website the TV picks (skipping what has been played) and sends it to the phones; otherwise everyone works out the same draw from the round's start time */
 const mixUp=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const SP=['hoops','golf','pins','darts','pens'],POOL=t=>t==4?FG.length:[QUIZ,EMO,NUM,SPLIT][t]?.length||(t==7?CAR.length:0);
+const BANK=t=>[QUIZ,EMO,NUM,SPLIT,,,,CAR,FQ,POP][t];
+const SP=['hoops','golf','pins','darts','pens'],POOL=t=>t==4?FG.length:BANK(t)?.length||0;
 const pickQ=(t,seen,r)=>{const N=POOL(t),k=T[t].k,all=mixUp(Array.from({length:N},(_,i)=>i),r),l=[...all.filter(i=>!seen.includes(i)),...all.filter(i=>seen.includes(i))];if(t!=4)return l.slice(0,k);
 /* Frenzy: about four sports, and no kind of game twice */const o=[],by={};for(const i of l)(by[FG[i][0]]=by[FG[i][0]]||[]).push(i);
 const kinds=f=>Object.keys(by).filter(f).map(e=>[Math.pow(r(),1/Math.sqrt(Math.max(.02,by[e].filter(i=>!seen.includes(i)).length))),e]).sort((a,b)=>b[0]-a[0]);for(const[,e]of kinds(e=>SP.includes(e)).slice(0,4))o.push(by[e][0]);for(const[,e]of kinds(e=>!SP.includes(e)).slice(0,k-4))o.push(by[e][0]);
 /* never two sports in a row */const sp=mixUp(o.slice(0,4),r),q=mixUp(o.slice(4),r),at4=[1,4,8,12].map(b=>b+Math.floor(r()*2));sp.forEach((v,j)=>q.splice(at4[j],0,v));return q};
 const qs=c=>c.q||(c.q=pickQ(c.type,[],rng(Math.floor(c.start/1e4)*7+c.type*131)));
 const draw4=c=>{if(!POOL(c.type)||!window.PARTY||!onl.size)return;S.seen=S.seen||{};let u=S.seen[c.type]||[];if(POOL(c.type)-u.length<T[c.type].k)u=u.slice(-Math.floor(POOL(c.type)/3));c.q=pickQ(c.type,u,Math.random);S.seen[c.type]=[...u.filter(i=>!c.q.includes(i)),...c.q]};
-const item=(c,i)=>{const b=c.type==7?CAR:[QUIZ,EMO,NUM,SPLIT][c.type],ix=qs(c)[i]%b.length,q=b[ix];if(!qz(c))return{q};const o=[1,2,3,4],r=rng(ix*97+c.type*13+Math.floor(c.start/1e4)%360*1009+5);for(let j=3;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return{q,o:o.map(x=>q[x]),ok:o.indexOf(1)}};
+const item=(c,i)=>{const b=BANK(c.type),ix=qs(c)[i]%b.length,q=b[ix];if(!qz(c))return{q};const o=[1,2,3,4],r=rng(ix*97+c.type*13+Math.floor(c.start/1e4)%360*1009+5);for(let j=3;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return{q,o:o.map(x=>q[x]),ok:o.indexOf(1)}};
 const imp=c=>{const r=rng(c.start/1e4%360*13+c.sub);r();return{who:1+Math.floor(r()*c.sub),word:WORDS[Math.floor(r()*WORDS.length)]}};
-const qz=c=>c.type<2||c.type==7;
+const qz=c=>c.type<2||c.type>6,tuney=c=>c.type==7||c.type==8,emoQ=q=>!/[A-Za-z]/.test(q);
 const key=c=>c.start+'_'+c.type,rec=c=>S.done[key(c)]||(S.done[key(c)]={a:{},p:{}});
 /* the last one of every round counts double, so nobody is out of it early; a final round is double all the way through */const last2=(c,i)=>c.type!=5&&i==T[c.type].k-1&&(c.x||1)<2;
 const put=(c,i,a,p)=>{const r=rec(c);r.a[i]=a;r.p[i]=Math.round(p*(last2(c,i)?2:c.x||1));save()};
@@ -373,25 +526,25 @@ const tada=()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.4,i*.08,'sine'));
 const SEMI={c:0,d:2,e:4,f:5,g:7,a:9,b:11},notes=s=>s.split(' ').map(x=>{const m=x.match(/^([#_]?)([a-g])([',]?)([\d.]*)$/);return[60+SEMI[m[2]]+(m[1]=='#'?1:m[1]=='_'?-1:0)+(m[3]=="'"?12:m[3]==','?-12:0),m[4]?+m[4]:1]});
 const stopTune=()=>{if(mus){const m=mus;mus=null;clearTimeout(m.t);try{m.g.gain.cancelScheduledValues(0);m.g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>m.g.disconnect(),700)}catch(e){}}};
 /* a little music box: bell melody, soft low octave, sleigh bells on the beat */
-function tune(i,vol,id,then){stopTune();if(!ac||ac.state!='running'||!loud())return false;const[,bpm,str]=TU[i],q=60/bpm,g=ac.createGain();g.gain.value=vol;g.connect(ac.destination);let t=ac.currentTime+.12,b=0;const v=(f,at2,d,type,a)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,at2);e.gain.linearRampToValueAtTime(a,at2+.012);e.gain.exponentialRampToValueAtTime(.001,at2+d);o.connect(e).connect(g);o.start(at2);o.stop(at2+d+.05)};
+function tune(i,vol,id,then){stopTune();if(!ac||ac.state!='running'||!loud())return false;const[,bpm,str]=i,q=60/bpm,g=ac.createGain();g.gain.value=vol;g.connect(ac.destination);let t=ac.currentTime+.12,b=0;const v=(f,at2,d,type,a)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,at2);e.gain.linearRampToValueAtTime(a,at2+.012);e.gain.exponentialRampToValueAtTime(.001,at2+d);o.connect(e).connect(g);o.start(at2);o.stop(at2+d+.05)};
 for(const[n,l]of notes(str)){const f=440*Math.pow(2,(n+12-69)/12),d=Math.max(.5,l*q*1.5);v(f,t,d,'sine',.55);v(f*3.01,t,d*.35,'sine',.13);v(f*2,t,d*.6,'triangle',.12);if(l>=1)v(f/4,t,l*q*.95,'triangle',.3);t+=l*q;b+=l}
 for(let k=0;k<b;k++)shake(.12+k*q,k%2?.2:.34,g);mus={g,id,t:setTimeout(()=>{if(mus&&mus.g==g){mus=null;then&&then()}},(t-ac.currentTime+.5)*1e3)};return true}
 /* carols play quietly between rounds; during a carol round the TV plays the question */
-function music(c,a){if(!ac)return;let w='';if(c&&c.type==7&&a.s=='q'&&(a.f==0||mus))w='q'+c.start+a.i;else if(S.role=='tv'&&S.music!==false&&(!c||a.s!='q'))w='bg';const h=mus?mus.id:'';if(w==h)return;if(!w)return stopTune();if(w=='bg')tune(trk++%8,.075,'bg');else if(a.f==0&&music.k!=w&&tune(qs(c)[a.i]%16,.34,w))music.k=w}
+function music(c,a){if(!ac)return;let w='';if(c&&tuney(c)&&a.s=='q'&&(a.f==0||mus))w='q'+c.start+a.i;else if(S.role=='tv'&&S.music!==false&&(!c||a.s!='q'))w='bg';const h=mus?mus.id:'';if(w==h)return;if(!w)return stopTune();if(w=='bg')tune(TU[trk++%8],.075,'bg');else if(a.f==0&&music.k!=w&&tune((L=>L[qs(c)[a.i]%L.length])(c.type==8?FT:TU),.34,w))music.k=w}
 addEventListener('pointerdown',()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}});
 /* views */
 let sub='menu',bar=0,show=false,peek=0,msg='',pick=null;
 const btn=(a,t,c='',v='')=>`<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
 const bk=`<button class="back" data-a="back" data-v="" ><svg viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12l8 8"/></svg>Back</button>`;
 const live=c=>c&&(c.type==5?Date.now()-c.start<HR/2:at(c).s!='end');
-const NOTE='<span class="nt"><i>♪</i><i>♫</i><i>♪</i></span>Name that carol';
+const NOTE='<span class="nt"><i>♪</i><i>♫</i><i>♪</i></span>';
 const timer=()=>`<div class="bar"><i id="tb"></i></div>`;
 const optsH=(it,c,a,tv)=>{const mine=ans(c,a.i),rev=a.f==1;return`<div class="opts ${Math.max(...it.o.map(o=>o.length))>17?'lng':''}">${it.o.map((o,j)=>`<button data-a="opt" data-v="${j}" class="opt c${j} ${rev?(j==it.ok?'yes pop':'no'):(!tv&&mine!=null?(mine==j?'sel':'no'):'')}">${esc(o)}</button>`).join('')}</div>`};
 const slider=(q)=>`<div class="big num" id="nv">${pick??Math.round((q[2]+q[3])/2)}</div><input type="range" id="sl" aria-label="Your guess" min="${q[2]}" max="${q[3]}" step="${q[4]}" value="${pick??Math.round((q[2]+q[3])/2)}"><div class="row" style="justify-content:center">${btn('step','−','','-1')}${btn('lockn','Lock it in','main')}${btn('step','+','','1')}</div>`;
 /* a moving picture of what your finger does, shown before each game */
 const HOW={stop:['tap','Tap once'],react:['tap','Tap once, not too early'],mash:['fast','Keep tapping'],exact:['fast','Tap and count'],lr:['lr','Left, right, left, right'],odd:['look','Find it, then tap it'],find:['look','Find it, then tap it'],count:['look','Count, then pick a number'],flash:['look','Look, remember, then pick'],order:['tap','Tap them one by one'],fill:['hold','Hold down, then let go'],press:['hold','Hold down, then let go'],slide:['slide','Tap when it crosses the middle'],split:['split','Tap the right spot on the line'],simon:['look','Watch it, then copy it'],whack:['tap','Tap them as they pop up'],still:['none','Hands off'],beat:['beat','One tap every second'],hoops:['up','Flick up at the hoop'],pens:['up','Flick up at the goal'],golf:['down','Pull back, aim, let go'],pins:['down','Pull back, aim, let go'],darts:['tap','Tap to throw']};
 const howH=e=>{const[k,t]=HOW[e]||['tap','Tap the right answer'];return`<div class="dm ${k}">${k=='slide'||k=='split'?`<div class="rail">${k=='slide'?'<b></b><i></i>':''}</div>`:''}<em>${k=='look'?'👀':k=='none'?'🙅':'👆'}</em></div><h3>${t}</h3>`};
-const RULE=['A question comes up. Tap the right answer. The faster you are, the more you score.','Work out the film from the emoji. Tap your answer fast.','Slide to your best guess, then lock it in. Closest scores most.','Pick the side you agree with. If most people agree with you, you score.','15 quick games. Each one shows you what to do first, then a countdown.','','Pull back and let go to roll one bowl. Closest to the white jack wins.','Listen to the tune on the TV, then tap which carol it is.'];
+const RULE=['A question comes up. Tap the right answer. The faster you are, the more you score.','Work out the film from the emoji. Tap your answer fast.','Slide to your best guess, then lock it in. Closest scores most.','Pick the side you agree with. If most people agree with you, you score.','15 quick games. Each one shows you what to do first, then a countdown.','','Pull back and let go to roll one bowl. Closest to the white jack wins.','Listen to the tune on the TV, then tap which carol it is.','Listen to the tune on the TV, then tap what it is.','Work out the song from the emoji, or say who made it. Tap your answer fast.'];
 const padH=(c,a,tv)=>{const g=fg(c,a.i),v=ans(c,a.i);if(a.f==0)return`<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p>${S.role=='tv'&&!(S.hp&&S.name)?'':S.rdy==aqid(c,a.i)?`<p class="rdy">${S.solo?'Here we go':'Ready! Waiting for the others.'}</p>`:btn('rdy',"I'm ready",'main')}</div>`;
 if(a.f==2)return`<div class="mid"><div class="big num pop">+${pts(c,a.i)}</div><h2>${v==null?'Missed that one':v}</h2>${tv?lbH(5):''}</div>`;
 return v!=null?`<div class="mid"><h2 class="pop">Done!</h2><p>Points coming up.</p></div>`:`<p class="gt">${g[1]}</p><div class="gz" id="gz"></div>`};
@@ -421,7 +574,7 @@ if(!c)return`<div class="ph">${hd}<div class="mid">${live(S.prev)?btn('resume','
 if(a.s=='lobby')m=`<div class="mid"><p>${T[c.type].n}${c.x==2?': double points!':''}</p><div class="big num" id="cd"></div><h2>You're in!</h2><p>${RULE[c.type]}${c.x==2?'':' The last one counts double.'}</p>${S.solo?'':window.PARTY?'':`<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn('nudge','Slower','quiet','500')}${btn('nudge','Faster','quiet','-500')}</div>`}</div>`;
 else if(a.s=='end'){let p=0;for(const i in rec(c).p)p+=rec(c).p[i];m=`<div class="mid"><p>You scored</p><div class="big num pop">${p}</div>${S.solo?btn('solo','Play it again','main',c.type)+btn('back','Pick another round'):`<h2>${total()} points in total</h2>${lbH(5)}<p>Look up at the TV.</p>${isBoss()?`<div class="row" style="justify-content:center">${tvS=='bar'?rb('raise','Raise the bar','main'):tvM?rb('mixnow','Start the next one now','main')+rb('mixoff','Stop the mix'):rb('menu','Next round','main')}${rb('finish',tvS=='bar'?'Final result':'End game')}</div>`:onl.size||window.PARTY?'<p>The next round starts by itself.</p>':btn('next','Enter the next code','main')}`}</div>`}
 else if(a.s=='imp'){const I=imp(c),r=rec(c);const my=c.im?c.im.indexOf(S.uid)+1:0;if(my&&!r.me)r.me=my;m=!peek&&c.im&&!my?`<div class="mid"><h2>You're in the next one</h2><p>The words for this one are already dealt. For now, listen to the clues and help spot who's bluffing.</p></div>`:!peek&&my?`<div class="mid"><h2>${tvW?'Did you catch them?':'Your secret word'}</h2>${tvW?(r.a[0]!=null?`<div class="big num pop">+${r.p[0]}</div>`:`<div class="row" style="justify-content:center">${btn('caught','Imposter caught','main','1')}${btn('caught','Imposter got away','main','0')}</div>`):`<p>One of you is the imposter and has no word.</p>${btn('num','Peek at my word','main',my)}${c.sub>c.im.length?`<p>No phone? Peek here, one number each:</p><div class="nums">${Array.from({length:c.sub-c.im.length},(_,i)=>btn('num',c.im.length+i+1,'',c.im.length+i+1)).join('')}</div>`:''}<p>Take turns to say one word about it. Then all point at who you suspect.</p>`}${isBoss()?`<div class="row" style="justify-content:center">${tvW?rb('go','Play again','',5)+rb('menu','Choose another game','main'):rb('reveal','We have voted. Reveal!','main')}</div>`:''}</div>`:!peek?`<div class="mid"><h2>${r.me?'Whose turn to peek?':'Tap your number'}</h2><p>${r.me?`You are number ${r.me}. Someone without a phone can tap theirs.`:'Count round the room out loud: one, two, three…'}</p><div class="nums">${Array.from({length:c.sub},(_,i)=>btn('num',i+1,r.me==i+1?'main':'',i+1)).join('')}</div>${r.me?`<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0]!=null?`<p>+${r.p[0]} points</p>`:`<div class="row" style="justify-content:center">${btn('caught','Imposter caught','','1')}${btn('caught','Imposter got away','','0')}</div>`}${WEB?'':btn('next','Enter the next code','quiet')}`:''}</div>`:`<div class="mid"><h2>${c.im&&c.im[peek-1]==S.uid?'Hold to peek':`Number ${peek}, hold to peek`}</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn('hide','Done','main')}</div>`}
-else{const i=a.i;if(qz(c)){const it=item(c,i);m=`${timer()}<div class="mid" style="flex:none">${a.f?res(c,a):`<h2 ${c.type==1?'class="emo"':''}>${c.type==7?'Name that carol':esc(it.q[0])}</h2>`}</div>${optsH(it,c,a)}`}
+else{const i=a.i;if(qz(c)){const it=item(c,i);m=`${timer()}<div class="mid" style="flex:none">${a.f?res(c,a):`<h2 ${emoQ(it.q[0])?'class="emo"':''}>${tuney(c)?T[c.type].n:esc(it.q[0])}</h2>`}</div>${optsH(it,c,a)}`}
 else if(c.type==2){const q=item(c,i).q,v=ans(c,i);m=`${timer()}<div class="mid">${a.f==2?`<p>The answer is</p><div class="big num">${q[1]}</div><p>${v==null?'':'You said '+v}</p>${res(c,a)}`:`<h2>${q[0]}</h2>${a.f==1||v!=null?`<p>${v==null?'Out of time':'You said'}</p><div class="big num">${v??'–'}</div>`:slider(q)}`}</div>`}
 else if(c.type==3){const q=item(c,i).q,v=ans(c,i)?.s;m=a.f==2&&linked()&&v!=null&&ans(c,i).w!=null?`${timer()}<div class="mid"><h2>${sides(c,i)[v]>sides(c,i)[1-v]?'You were on the bigger side':sides(c,i)[0]==sides(c,i)[1]?'A dead heat':'You were outnumbered'}</h2>${res(c,a)}</div>`:a.f==1?(v==null?`<div class="mid"><h2>No pick. Hold up your hands instead!</h2></div>`:`<div class="hold big c${v}">${q[v]}</div>`):a.f==2?`${timer()}<div class="mid"><h2>Were you on the bigger side?</h2>${v==null?'<p>You need to pick a side to score.</p>':ans(c,i).w!=null?res(c,a):linked()?'<p>Counting the sides…</p>':`<div class="opts" style="max-height:140px">${btn('crowd','Yes','opt c0','1')}${btn('crowd','No','opt c1','0')}</div><p>Honesty counts. Everyone saw your phone.</p>`}</div>`:`${timer()}<div class="mid"><h2>Pick a side</h2></div><div class="opts" style="grid-template-columns:1fr">${q.map((o,j)=>`<button data-a="side" data-v="${j}" class="opt c${j} ${v==null?'':v==j?'sel':'no'}">${o}</button>`).join('')}</div>`}
 else if(c.type==6)m=timer()+bwH(c,a);
@@ -439,18 +592,18 @@ if(sub=='lobby'&&WEB){const L=[...(S.hp&&S.name?[{n:S.name,av:S.av}]:[]),...onl.
 if(sub=='win'){const L=finl(),W1=L.filter(b=>b.k==1&&b.p),pod=[L[1],L[0],L[2]].filter(b=>b&&b.p);return W(hd('Final result')+(W1.length?`<div class="fin"><h2 class="pop">${W1.length>1?'It is a tie: ':''}${W1.map(b=>esc(b.n)).join(' and ')} ${W1.length>1?'win':'wins'}!</h2><div class="pod">${pod.map(b=>`<div class="p${b.k}">${av(b.av??0)}<b>${esc(b.n)}</b><div><em>${ORD(b.k)}</em>${b.p}</div></div>`).join('')}</div><div class="lb">${L.slice(3,20).map(b=>`<span>${b.k}. ${esc(b.n)} <b>${b.p}</b></span>`).join('')}</div></div>${[...Array(26)].map((_,i)=>`<i class="cf" style="left:${(i*37)%100}%;background:${COL[i%16]};animation-delay:${-(i*.43)%5}s"></i>`).join('')}`:'<div class="q"><h2>No scores yet</h2><p>Play a round first.</p></div>')+`<div class="row" style="justify-content:center">${btn('menu','Keep playing','main')}${btn('board','Full leaderboard')}${btn('newgame',show?'Tap again: scores to zero':'New game','quiet')}</div>`)}
 if(sub=='board'){const L=stand();return W(hd()+`<h2>${L[0]&&L[0].p?esc(L[0].n)+' is wearing the crown':'Leaderboard'}</h2><p>${onl.size?`${onl.size} ${onl.size==1?'phone reports its':'phones report their'} score automatically. Type in the rest.`:'Add each player once, then type in their total from their phone. It stays saved on this phone.'}</p><div class="board">${L.map((b,k)=>`<div class="r"><span class="rk">${k+1}</span>${av(b.av??(k%16))}<span class="nm"><b>${esc(b.n)}</b>${b.f?`<small>Frenzy ${b.f}</small>`:''}</span>${b.i<0||b.live?`<b class="sc">${b.p}</b>`:`<input data-b="${b.i}" inputmode="numeric" aria-label="Score for ${esc(b.n)}" value="${b.p}">`}${b.i<0||b.live?'<span></span>':`<button data-a="delb" data-v="${b.i}" class="quiet" aria-label="Remove ${esc(b.n)}">×</button>`}</div>`).join('')}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn('addb','Add','main')}${btn('menu','Back to rounds')}</div>`)}
 if(sub=='impn')return W(hd()+`<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn('n','−','','-1')}<span class="big num" style="min-width:2ch">${S.n}</span>${btn('n','+','','1')}</div><p>${S.hp?"Count yourself in. You'll peek on someone else's phone, because this one is on the TV.":'Count everyone. Anyone without a phone can peek on a friend\'s.'}</p>${btn('go','Start Imposter','main','5')}</div>`);
-return W(hd()+`<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t,i)=>`<button data-a="${i==5?'impn':'go'}" data-v="${i}" class="c${[0,1,2,3,2,3,0,1][i]}"><b>${t.n}</b><span>${t.d}</span></button>`).join('')}</div><div class="jn" data-a="${WEB?'lobby':'none'}"><div class="qw">${window.QR||QR}</div><b>${WEB?PARTY.code:'Scan to join'}</b><span>${onl.size?`${onl.size} ${onl.size==1?'phone':'phones'} in`:'Any time, even mid-round'}</span></div></div><div class="row">${WEB?btn('race','Racing: Sofa Grand Prix','main'):btn('bar','Last one standing')}${btn('mix','Party mix','main')}${btn('board','Leaderboard')}${btn('finish','End game')}${btn('music',S.music===false?'Carols off':'Carols on')}<span class="sp"></span>${btn('newgame',show?'Tap again: scores to zero':'New game','quiet')}</div>`)}
+return W(hd()+`<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t,i)=>`<button data-a="${i==5?'impn':'go'}" data-v="${i}" class="c${[0,1,2,3,2,3,0,1,2,3][i]}"><b>${t.n}</b><span>${t.d}</span></button>`).join('')}</div><div class="jn" data-a="${WEB?'lobby':'none'}"><div class="qw">${window.QR||QR}</div><b>${WEB?PARTY.code:'Scan to join'}</b><span>${onl.size?`${onl.size} ${onl.size==1?'phone':'phones'} in`:'Any time, even mid-round'}</span></div></div><div class="row">${WEB?btn('race','Racing: Sofa Grand Prix','main'):btn('bar','Last one standing')}${btn('mix','Party mix','main')}${btn('board','Leaderboard')}${btn('finish','End game')}${btn('music',S.music===false?'Carols off':'Carols on')}<span class="sp"></span>${btn('newgame',show?'Tap again: scores to zero':'New game','quiet')}</div>`)}
 const qr=`<div class="qr">${window.QR||QR}Scan to join</div>`;
 if(a.s=='lobby')return W(hd(T[c.type].n)+`<div class="lob">${qr}<div><p>${WEB?'Still time to join. Scan, or type':'Type this code on your phone'}</p><div class="big code">${WEB?PARTY.code:c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x==2?'<b style="color:var(--y)">Final round: double points!</b>':''}${c.x==2?' ':''}${RULE[c.type]}${c.x==2?'':' The last one counts double.'}</p><div class="row" style="margin-top:10px">${WEB?btn('more','Need more time?'):btn('more','Need more time? New code')}</div></div></div>`);
 if(a.s=='end'){return W(hd(T[c.type].n)+`<div class="q">${(st=>st?`<p>${T[c.type].n} winner</p><h2 class="pop" style="color:var(--y)">${esc(st.win.n)}, +${st.win.g}</h2>${st.up?`<p>Biggest climb: ${esc(st.up.n)}, up ${st.up.d} places</p>`:''}`:'<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix?`<b class="nx">${S.mix.i+1<S.mix.q.length?'Next: '+T[S.mix.q[S.mix.i+1]].n+(S.mix.i+2==S.mix.q.length?', double points,':''):'Next: the final showdown'} in <span id="mx"></span></b>${btn('mixnow','Start now','main')}${btn('mixoff','Stop the mix','quiet')}${btn('finish','End game','quiet')}`:btn('menu','Next round','main')+btn('board','Leaderboard')+btn('finish','End game: who won?')}</div>`)}
 if(a.s=='imp'){const I=imp(c);return W(hd('Imposter')+(show?`<div class="q"><p style="font-size:1.3em">The secret word was</p><h2>${I.word}</h2><p style="font-size:1.3em">and the imposter was</p><div class="big num pop" style="color:var(--y)">${(p=>p?esc(p.n):'Number '+I.who)(c.im&&[...onl.values()].find(p=>p.u==c.im[I.who-1]))}</div><p>Tap the result on your phone. Caught: 200 each. Got away: 400 to the imposter.</p>${hs&&ans(c,0)==null?`<div class="row">${esc(S.name)} scored ${btn('imph','0','','0')}${btn('imph','200','','200')}${btn('imph','400','','400')}</div>`:''}</div><div class="row" style="justify-content:center">${btn('impn','Play again','main')}${btn('menu','Back to rounds')}</div>`:`<div class="lob">${qr}<div><p>${WEB?'Everyone, peek at the word on your phone. Not in yet? Scan, or type':'Type this code, then tap your number'}</p><div class="big code">${WEB?PARTY.code:c.code}</div><p>Everyone gives a one-word clue about the secret word. The imposter has to bluff. Then count to three and all point at who you suspect.</p><div class="row" style="margin-top:10px">${btn('reveal','We have voted. Reveal!','main')}</div></div></div>`))}
 const i=a.i,st=`${i+1} of ${T[c.type].k}`,lk=hs&&ans(c,i)!=null?` · ${esc(S.name)} is locked in`:'';let b='';
-if(qz(c)){const it=item(c,i);b=`<div class="q"><h2 class="${c.type==1?'emo':''}">${c.type==7?(a.f?esc(it.q[0]):NOTE):esc(it.q[0])}</h2></div>${optsH(it,c,a,1)}`}
+if(qz(c)){const it=item(c,i);b=`<div class="q"><h2 class="${emoQ(it.q[0])?'emo':''}">${tuney(c)?(a.f?esc(it.q[0]):NOTE+T[c.type].n):esc(it.q[0])}</h2></div>${optsH(it,c,a,1)}`}
 else if(c.type==2){const q=item(c,i).q,v=ans(c,i);b=`<div class="q"><h2>${q[0]}</h2>${a.f==0?`<p style="font-size:1.3em">Between ${q[2]} and ${q[3]}. Lock in your guess.</p>`:a.f==1?(hs?(v==null?`<p>Phones are locked. ${esc(S.name)}, quick, your guess!</p>${slider(q)}`:`<p>${esc(S.name)} says</p><div class="big num">${v}</div>`):'<p style="font-size:1.3em">Phones are locked. Drum roll…</p>'):`<div class="big num pop" style="font-size:clamp(70px,28vmin,260px);color:var(--y)">${q[1]}</div>${hs?`<p>${esc(S.name)} +${pts(c,i)}</p>`:''}`}</div>`}
 else if(c.type==3){const q=item(c,i).q,v=ans(c,i);b=(a.f==1?`<div class="q"><h2 class="pop huge">Phones up!</h2>${hs?`<h2>${esc(S.name)}: ${v?q[v.s]:'no pick'}</h2>`:''}</div>`:a.f==2?`<div class="q"><h2>${linked()?(n=>n[0]==n[1]?`Dead heat, ${n[0]} each`:`${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0]>n[1]?0:1]}`)(sides(c,i)):'Count them. Which side won?'}</h2><p style="font-size:1.3em">Bigger side gets ${last2(c,i)||c.x==2?200:100} points. A tie means everyone does.</p>${hs&&v&&!linked()?(v.w==null?`<div class="row">${esc(S.name)} on the bigger side? ${btn('crowd','Yes','main','1')}${btn('crowd','No','','0')}</div>`:`<p>${esc(S.name)} +${pts(c,i)}</p>`):''}</div>`:`<div class="q"><h2>Which side are you on?</h2></div>`)+`<div class="opts" style="max-height:38vh">${q.map((o,j)=>`<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join('')}</div>`}
 else if(c.type==6)b=bwH(c,a,1);
 else b=hs?padH(c,a,1):a.f==2?`<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>`:padH(c,a).replace(/<p class="gt">.*$/s,`<div class="mid"><h2>${fg(c,i)[1]}</h2><p>Eyes on your phones!</p></div>`);
-const sd=onl.size>1&&c.type!=4&&c.type!=6;return W(hd(st+((c.type<4||c.type==7)&&a.f==0?lk:''))+timer()+(a.f==0&&last2(c,i)?DBL:'')+(sd?`<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>`:b))}
+const sd=onl.size>1&&c.type!=4&&c.type!=6;return W(hd(st+((c.type<4||c.type>6)&&a.f==0?lk:''))+timer()+(a.f==0&&last2(c,i)?DBL:'')+(sd?`<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>`:b))}
 
 let K='',ls=-1;
 /* live link: only people invited to this page and signed in can connect; the game works fully without it */
@@ -466,7 +619,7 @@ const rule=()=>{const L=[...onl.values()];if(S.role!='tv'||sub=='setup')return;c
 for(const p of L){const c=p.cm;if(!c||c[0]==heardC[p.u])continue;const first=!(p.u in heardC);heardC[p.u]=c[0];if(first&&Date.now()-c[0]>6e3)continue;if(S.hp)continue;if(c[1]=='boss')boss=p.u;else if(p.u==boss&&CMDS[c[1]]){CMDS[c[1]](c[2]);K='';save()}}if(was!=boss)K=''};
 /* phone side */
 const isBoss=()=>WEB&&S.role=='phone'&&!S.solo&&boss&&boss==S.uid,rb=(f,l,cls='',v='')=>btn('rc',l,cls,f+':'+v);
-const ctrl=()=>`<h2>You're in charge</h2><p>No rush. When everyone's in, choose a game.</p>${rb('go','Start Frenzy','main',4)}${rb('mix','Start Party mix','main')}${rb('race','Racing: Sofa Grand Prix','main')}<p>Or another round</p><div class="rcg">${T.map((t,i)=>i==4?'':rb('go',t.n,'c'+[0,1,2,3,2,3,0,1][i],i)).join('')}</div><div class="row" style="justify-content:center">${tvS=='win'?rb('newgame','New game: scores to zero'):rb('finish','End game: who won?')}${rb('lobby','Show the lobby','quiet')}</div>`;
+const ctrl=()=>`<h2>You're in charge</h2><p>No rush. When everyone's in, choose a game.</p>${rb('go','Start Frenzy','main',4)}${rb('mix','Start Party mix','main')}${rb('race','Racing: Sofa Grand Prix','main')}<p>Or another round</p><div class="rcg">${T.map((t,i)=>i==4?'':rb('go',t.n,'c'+[0,1,2,3,2,3,0,1,2,3][i],i)).join('')}</div><div class="row" style="justify-content:center">${tvS=='win'?rb('newgame','New game: scores to zero'):rb('finish','End game: who won?')}${rb('lobby','Show the lobby','quiet')}</div>`;
 /* phones that have scanned but not given a name yet */const naming=()=>WEB?Math.max(0,PARTY.count-onl.size):0;
 const chip=(p,me)=>`<div class="pl${me?' me':''}">${av(p.av??0)}<b>${esc(p.n)}</b></div>`;
 const ORD=k=>k+(k%100>10&&k%100<14?'th':['th','st','nd','rd'][k%10]||'th');
@@ -483,7 +636,7 @@ setInterval(()=>{if(!room)return;const k=S.role=='phone'&&!S.solo&&S.name&&sub!=
 const mixGo=()=>{const m=S.mix;m.i++;if(m.i<m.q.length){act.go(m.q[m.i],1);if(m.i==m.q.length-1)S.cur.x=2}else{S.mix=null;S.cur=null;sub='bar';bar=.1}save();K=''};
 const vk=()=>{const pv=S.prev&&live(S.prev),a=S.cur&&at(S.cur);return[S.role,S.solo,pv,sub,WEB&&(sub=='lobby'||S.role=='phone'&&!S.cur&&sub!='me')?[PARTY.linked(),lost(),tvN,S.role=='tv'?naming():0,[...onl.values()].map(v=>v.n+v.av)].join():'',boss,tvS,tvM,tvP,tvW,tvC==S.left,S.cur?.im?.join(),JSON.stringify(fin),S.cur?.hold!=null,S.pz,!!S.mix,S.cur?.x,a?.s=='end'?stand().map(b=>b.p).join():'',S.music,S.up,innerHeight>innerWidth&&S.role=='tv',show,peek,msg,bar,S.n,S.name,S.av,S.cur?.code,a?.s,a?.i,a?.f,S.cur?.sg,S.cur?.br?.q,S.rdy,a?.s=='q'||a?.s=='imp'?JSON.stringify(S.done[key(S.cur)]?.shot??'')+JSON.stringify(S.done[key(S.cur)]?.a??'')+(S.done[key(S.cur)]?.me??''):Object.keys(S.done).length,S.board.length,sub=='board'||sub=='win'||!a||a.s=='end'?S.board.map(b=>b.p)+'/'+[...onl.values()].map(b=>b.p):''].join('|')};
 function draw(){const keep=[...app.querySelectorAll('input[id]:not([type=range])')].map(e=>[e.id,e.value,e==document.activeElement]);paintAll();for(const[i,v,f]of keep){const e=document.getElementById(i);if(e&&v&&(i!='bn'||!S.board.some(b=>b.n==v.trim())))e.value=v;if(e&&f)e.focus()}}
-function paintAll(){app.innerHTML=S.role=='home'?`<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, eight daft rounds.</p><div class="cta">${btn('phone',WEB&&!PARTY.joined?'Join the party<small>Scan the TV or type its 4 letters</small>':'Join on this phone<small>Everyone taps this one</small>','main')}${WEB?btn('tvh','This is the TV<small>TV hosts, everyone joins on their phones</small>')+btn('tv','Mirror my phone to the TV<small>One person hosts and still plays</small>'):btn('tv','Run the TV<small>Only one person taps this, and still plays</small>')}${btn('practice','Practice on my own<small>Try the rounds, no TV needed</small>','quiet')}</div>${window.PARTY?'<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>':''}</div>${scene()}</div>`:S.role=='tv'?tv():phone()}
+function paintAll(){app.innerHTML=S.role=='home'?`<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, ten daft rounds.</p><div class="cta">${btn('phone',WEB&&!PARTY.joined?'Join the party<small>Scan the TV or type its 4 letters</small>':'Join on this phone<small>Everyone taps this one</small>','main')}${WEB?btn('tvh','This is the TV<small>TV hosts, everyone joins on their phones</small>')+btn('tv','Mirror my phone to the TV<small>One person hosts and still plays</small>'):btn('tv','Run the TV<small>Only one person taps this, and still plays</small>')}${btn('practice','Practice on my own<small>Try the rounds, no TV needed</small>','quiet')}</div>${window.PARTY?'<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>':''}</div>${scene()}</div>`:S.role=='tv'?tv():phone()}
 let pq='';
 /* the TV keeps things moving: no waiting once everyone is done */
 const inr=c=>[...onl.values()].filter(p=>p.cr==c.code);
@@ -503,7 +656,7 @@ function gossip(c,a){const q=aqid(c,a.i),L=[...onl.values()].filter(p=>p.aq==q).
 if(qz(c))return n?`${n==L.length?'Everyone':n+' of '+L.length} got it. Fastest: ${t}`:'Nobody got that one!';if(c.type==2)return`Closest: ${t} with ${L[0][2]}`;if(c.type==4||c.type==6)return L[0][1]?`Best: ${t}, +${L[0][1]}`:'Nobody scored!';return''}
 const snap=c=>{const m={};for(const b of stand())m[b.pid||(b.i<0?'me':'n'+b.n)]=b.p;S.base={code:c.code,m}};
 const story=c=>{if(!S.base||S.base.code!=c.code)return null;const L=stand().map((b,i)=>({n:b.n,p:b.p,i,w:S.base.m[b.pid||(b.i<0?'me':'n'+b.n)]||0})).map(b=>({...b,g:b.p-b.w}));if(L.length<2)return null;const o=[...L].sort((x,y)=>y.w-x.w),win=[...L].sort((x,y)=>y.g-x.g)[0];if(!win.g)return null;let up=null;for(const b of L){const d=o.indexOf(b)-b.i;if(b.g>0&&d>1&&(!up||d>up.d))up={n:b.n,d}}return{win,up:o.some(b=>b.w)?up:null}};
-const MIX=[3,0,7,4,1,2,6];let mixAt=0;
+const MIX=[3,0,7,4,9,1,2,6];let mixAt=0;
 function loop(){const c=S.cur;if(c)pace(c,at(c));const a=c&&at(c);const q=a?a.i+'_'+a.f+c.code:'';
 if(q!=pq){pq=q;pick=null;if(S.role=='tv'&&a){if(a.s=='lobby'||a.s=='q'&&a.i==0&&a.f==0&&S.base?.code!=c.code)snap(c);if(a.s=='end')mixAt=Date.now()+14e3}if(a&&a.s=='end'){tada();if(S.role=='tv'&&!c.cnt){c.cnt=1;S.tvr.push(c.type);bar=.1;save()}}else if(a&&a.s=='q'){a.f==0?beep(440,.2):a.f==T[c.type].ph.length-1?tada():beep(880,.3)}}
 const k=vk();if(k!=K){K=k;draw()}
