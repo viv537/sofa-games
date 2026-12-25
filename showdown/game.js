@@ -423,7 +423,7 @@
           const v = t();
           if (v > 0.3) {
             const d = v - x;
-            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(d) * 65);
+            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(d) * 80);
           }
         });
         ti = (v) => P(v < 1.4 ? (y ? x - v : v).toFixed(1) : "Tap to stop");
@@ -470,7 +470,7 @@
           n++;
           l = t();
         });
-        const f = () => done(`${n} taps, target ${x}`, n ? 100 - Math.abs(n - x) * 15 : 0);
+        const f = () => done(`${n} taps, target ${x}`, n == x ? 100 - clamp((l - x * 0.16) * 5, 0, 20) : n ? 85 - Math.abs(n - x) * 15 : 0);
         ti = (v) => {
           if (n && v - l > 1.6) f();
         };
@@ -667,8 +667,9 @@
       },
       whack() {
         let n = 0, bad = 0, last = -1;
-        const w = Array.from({ length: 12 }, () => [Math.floor(r() * 9), r() < 0.28]);
-        for (let q = 1; q < 12; q++) if (w[q][0] == w[q - 1][0]) w[q][0] = (w[q][0] + 4) % 9;
+        const w = Array.from({ length: 14 }, () => [Math.floor(r() * 9), r() < 0.3]), A = [0.4];
+        for (let q = 0; q < 14; q++) A.push(A[q] + 0.78 - 0.02 * q);
+        for (let q = 1; q < 14; q++) if (w[q][0] == w[q - 1][0]) w[q][0] = (w[q][0] + 4) % 9;
         const tot = w.filter((q) => !q[1]).length;
         grid(Array(9).fill("&nbsp;"), (j, b) => {
           if (b.textContent == x) {
@@ -681,11 +682,12 @@
         });
         const B = [...el.querySelectorAll("button")], f = () => done(`${n} of ${tot}${bad ? `, ${bad} oops` : ""}`, n / tot * 100 - bad * 20);
         ti = (v) => {
-          const k = Math.floor((v - 0.4) / 0.76);
+          let k = -1;
+          while (k < 14 && v >= A[k + 1]) k++;
           if (k != last && k >= 0) {
             last = k;
             B.forEach((b) => b.innerHTML = "&nbsp;");
-            if (k < 12) B[w[k][0]].textContent = w[k][1] ? y : x;
+            if (k < 14) B[w[k][0]].textContent = w[k][1] ? y : x;
             else f();
           }
         };
@@ -697,7 +699,7 @@
         on((e) => {
           if (!e.target.closest(".rail")) return;
           const b = R.getBoundingClientRect(), p = (e.clientX - b.left) / b.width, d = Math.abs(p - x) * 100;
-          done(`${(p * 100).toFixed(1)}% along, target ${(x * 100).toFixed(1)}%`, 100 - Math.max(0, d - 0.5) * 6);
+          done(`${(p * 100).toFixed(1)}% along, target ${(x * 100).toFixed(1)}%`, 100 - Math.max(0, d - 0.4) * 8);
         });
       },
       jumble() {
@@ -725,7 +727,8 @@
         pad("Don’t touch", "wait");
         on(() => done("You touched it!", 0));
         ti = (v) => {
-          P(v < 3 ? "Don’t touch" : v < 5 ? "Free chocolate, tap here" : v < 7 ? "No really, tap" : "Nearly there");
+          P(v < 2.6 ? "Don’t touch" : v < 4.4 ? "Free chocolate, tap here" : v < 6.2 ? "TAP NOW!" : "Nearly there");
+          el.querySelector("#pd").className = v >= 4.4 && v < 6.2 ? "pad go" : "pad wait";
           if (v > 8) done("Nerves of steel", 100);
         };
         en = () => done("Nerves of steel", 100);
@@ -738,7 +741,7 @@
           let e = 0;
           for (let q = 1; q < b.length; q++) e += Math.abs(b[q] - b[q - 1] - 1);
           e /= b.length - 1;
-          done(`${e.toFixed(2)}s off the beat`, (100 - Math.max(0, e - 0.03) * 220) * (b.length / 6));
+          done(`${e.toFixed(2)}s off the beat`, (100 - Math.max(0, e - 0.025) * 320) * (b.length / 6));
         };
         on(() => {
           b.push(t());
@@ -759,7 +762,7 @@
         Z.up = () => {
           if (h) {
             const v = (performance.now() - h) / 1e3;
-            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(v - x) * 50);
+            done(`${v.toFixed(2)}s, target ${x}`, 100 - Math.abs(v - x) * 75);
           }
         };
         en = () => done(h ? "Held too long" : "Never pressed", 0);
@@ -835,7 +838,7 @@
       return `<div class="ph">${hd}<div class="mid wait1">${tvC && tvC == S.left && on ? btn("resume", "Rejoin the round", "main") : ""}${on && tvN != null ? `<div class="me1">${av(S.av)}</div><h2>You're in, ${esc(S.name)}!</h2>${tvS == "round" ? "<p>A round is on right now.</p>" : isBoss() ? "" : `<p>${tvN ? `Waiting for ${esc(tvN)} to start.` : ((b) => `Waiting for ${b ? esc(b.n) : "someone"} to start.`)([...onl.values()].find((p) => p.u == boss))} Keep this screen open.</p>`}<p><b>Who's in: ${L.length + 1}</b></p><div class="pls">${chip({ n: S.name, av: S.av }, 1)}${L.map((p) => chip(p)).join("")}</div>${tvS == "round" ? "" : isBoss() ? ctrl() : boss ? btn("rc", "Let me run it", "quiet", "boss:") : ""}` : on ? `<h2>Connected to ${PARTY.code}</h2><p>Waiting for the TV screen to open.</p>` : lost() ? `<h2>Can't find party ${PARTY.code}</h2><p>1. Check the TV shows the letters <b>${PARTY.code}</b>.</p><p>2. Join the same Wi-Fi as the TV, not mobile data.</p>${btn("retry", "Try again", "main")}${btn("askp", "Type different letters")}` : `<h2>${linkAt ? "Reconnecting…" : "Joining party " + PARTY.code}</h2><p>One moment.</p>`}</div><div class="row">${btn("me", "Change name or character", "quiet")}</div></div>`;
     }
     if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Rejoin the round", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
-    if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}${c.x == 2 ? ": double points!" : ""}</p><div class="big num" id="cd"></div><h2>You're in!</h2><p>${RULE[c.type]}</p>${S.solo ? "" : window.PARTY ? "" : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
+    if (a.s == "lobby") m = `<div class="mid"><p>${T[c.type].n}${c.x == 2 ? ": double points!" : ""}</p><div class="big num" id="cd"></div><h2>You're in!</h2><p>${RULE[c.type]}${c.x == 2 ? "" : " The last one counts double."}</p>${S.solo ? "" : window.PARTY ? "" : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div>`;
     else if (a.s == "end") {
       let p = 0;
       for (const i in rec(c).p) p += rec(c).p[i];
@@ -844,7 +847,7 @@
       const I = imp(c), r = rec(c);
       const my = c.im ? c.im.indexOf(S.uid) + 1 : 0;
       if (my && !r.me) r.me = my;
-      m = !peek && my ? `<div class="mid"><h2>${tvW ? "Did you catch them?" : "Your secret word"}</h2>${tvW ? r.a[0] != null ? `<div class="big num pop">+${r.p[0]}</div>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "main", "1")}${btn("caught", "Imposter got away", "main", "0")}</div>` : `<p>One of you is the imposter and has no word.</p>${btn("num", "Peek at my word", "main", my)}${c.sub > c.im.length ? `<p>No phone? Peek here, one number each:</p><div class="nums">${Array.from({ length: c.sub - c.im.length }, (_, i) => btn("num", c.im.length + i + 1, "", c.im.length + i + 1)).join("")}</div>` : ""}<p>Take turns to say one word about it. Then all point at who you suspect.</p>`}${isBoss() ? `<div class="row" style="justify-content:center">${tvW ? rb("go", "Play again", "", 5) + rb("menu", "Choose another game", "main") : rb("reveal", "We have voted. Reveal!", "main")}</div>` : ""}</div>` : !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${WEB ? "" : btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>${c.im && c.im[peek - 1] == S.uid ? "Hold to peek" : `Number ${peek}, hold to peek`}</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
+      m = !peek && c.im && !my ? `<div class="mid"><h2>You're in the next one</h2><p>The words for this one are already dealt. For now, listen to the clues and help spot who's bluffing.</p></div>` : !peek && my ? `<div class="mid"><h2>${tvW ? "Did you catch them?" : "Your secret word"}</h2>${tvW ? r.a[0] != null ? `<div class="big num pop">+${r.p[0]}</div>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "main", "1")}${btn("caught", "Imposter got away", "main", "0")}</div>` : `<p>One of you is the imposter and has no word.</p>${btn("num", "Peek at my word", "main", my)}${c.sub > c.im.length ? `<p>No phone? Peek here, one number each:</p><div class="nums">${Array.from({ length: c.sub - c.im.length }, (_, i) => btn("num", c.im.length + i + 1, "", c.im.length + i + 1)).join("")}</div>` : ""}<p>Take turns to say one word about it. Then all point at who you suspect.</p>`}${isBoss() ? `<div class="row" style="justify-content:center">${tvW ? rb("go", "Play again", "", 5) + rb("menu", "Choose another game", "main") : rb("reveal", "We have voted. Reveal!", "main")}</div>` : ""}</div>` : !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${WEB ? "" : btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>${c.im && c.im[peek - 1] == S.uid ? "Hold to peek" : `Number ${peek}, hold to peek`}</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
     } else {
       const i = a.i;
       if (qz(c)) {
@@ -859,7 +862,7 @@
       } else if (c.type == 6) m = timer() + bwH(c, a);
       else m = timer() + (a.f == 2 ? padH(c, a).replace("</div>", `</div><p>Game ${a.i + 1} of 15</p>`) : padH(c, a));
     }
-    return `<div class="ph">${hd}${m}</div>`;
+    return `<div class="ph">${hd}${c && a.s == "q" && a.f == 0 && last2(c, a.i) ? DBL : ""}${m}</div>`;
   }, tv2 = function() {
     const c = S.cur, a = c && at(c), hs = S.hp && S.name;
     const hd = (x = "") => `<header>${bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${window.PARTY && c ? btn("party", "Join", "quiet") : ""}${c && c.type != 5 && a.s != "end" ? btn("pause", S.pz ? "Resume" : "Pause", "quiet") : ""}${!c && live(S.prev) ? btn("resume", "Carry on with " + T[S.prev.type].n, "main") : ""}</header>`;
@@ -896,7 +899,7 @@
       return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="rounds">${T.map((t, i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="c${[0, 1, 2, 3, 2, 3, 0, 1][i2]}"><b>${t.n}</b><span>${t.d}</span></button>`).join("")}</div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${WEB ? btn("race", "Racing: Sofa Grand Prix", "main") : btn("bar", "Last one standing")}${btn("mix", "Party mix", "main")}${btn("board", "Leaderboard")}${btn("finish", "End game")}${btn("music", S.music === false ? "Carols off" : "Carols on")}<span class="sp"></span>${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
-    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>${WEB ? "Still time to join. Scan, or type" : "Type this code on your phone"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}</p><div class="row" style="margin-top:10px">${WEB ? btn("more", "Need more time?") : btn("more", "Need more time? New code")}</div></div></div>`);
+    if (a.s == "lobby") return W(hd(T[c.type].n) + `<div class="lob">${qr}<div><p>${WEB ? "Still time to join. Scan, or type" : "Type this code on your phone"}</p><div class="big code">${WEB ? PARTY.code : c.code}</div><h2>Starting in <span id="cd"></span></h2><p>${c.x == 2 ? '<b style="color:var(--y)">Final round: double points!</b>' : ""}${c.x == 2 ? " " : ""}${RULE[c.type]}${c.x == 2 ? "" : " The last one counts double."}</p><div class="row" style="margin-top:10px">${WEB ? btn("more", "Need more time?") : btn("more", "Need more time? New code")}</div></div></div>`);
     if (a.s == "end") {
       return W(hd(T[c.type].n) + `<div class="q">${((st2) => st2 ? `<p>${T[c.type].n} winner</p><h2 class="pop" style="color:var(--y)">${esc(st2.win.n)}, +${st2.win.g}</h2>${st2.up ? `<p>Biggest climb: ${esc(st2.up.n)}, up ${st2.up.d} places</p>` : ""}` : '<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix ? `<b class="nx">${S.mix.i + 1 < S.mix.q.length ? "Next: " + T[S.mix.q[S.mix.i + 1]].n + (S.mix.i + 2 == S.mix.q.length ? ", double points," : "") : "Next: the final showdown"} in <span id="mx"></span></b>${btn("mixnow", "Start now", "main")}${btn("mixoff", "Stop the mix", "quiet")}${btn("finish", "End game", "quiet")}` : btn("menu", "Next round", "main") + btn("board", "Leaderboard") + btn("finish", "End game: who won?")}</div>`);
     }
@@ -914,11 +917,11 @@
       b = `<div class="q"><h2>${q[0]}</h2>${a.f == 0 ? `<p style="font-size:1.3em">Between ${q[2]} and ${q[3]}. Lock in your guess.</p>` : a.f == 1 ? hs ? v == null ? `<p>Phones are locked. ${esc(S.name)}, quick, your guess!</p>${slider(q)}` : `<p>${esc(S.name)} says</p><div class="big num">${v}</div>` : '<p style="font-size:1.3em">Phones are locked. Drum roll…</p>' : `<div class="big num pop" style="font-size:clamp(70px,28vmin,260px);color:var(--y)">${q[1]}</div>${hs ? `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}`}</div>`;
     } else if (c.type == 3) {
       const q = item(c, i).q, v = ans(c, i);
-      b = (a.f == 1 ? `<div class="q"><h2 class="pop huge">Phones up!</h2>${hs ? `<h2>${esc(S.name)}: ${v ? q[v.s] : "no pick"}</h2>` : ""}</div>` : a.f == 2 ? `<div class="q"><h2>${linked() ? ((n) => n[0] == n[1] ? `Dead heat, ${n[0]} each` : `${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0] > n[1] ? 0 : 1]}`)(sides(c, i)) : "Count them. Which side won?"}</h2><p style="font-size:1.3em">Bigger side gets 100 points. A tie means everyone does.</p>${hs && v && !linked() ? v.w == null ? `<div class="row">${esc(S.name)} on the bigger side? ${btn("crowd", "Yes", "main", "1")}${btn("crowd", "No", "", "0")}</div>` : `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}</div>` : `<div class="q"><h2>Which side are you on?</h2></div>`) + `<div class="opts" style="max-height:38vh">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join("")}</div>`;
+      b = (a.f == 1 ? `<div class="q"><h2 class="pop huge">Phones up!</h2>${hs ? `<h2>${esc(S.name)}: ${v ? q[v.s] : "no pick"}</h2>` : ""}</div>` : a.f == 2 ? `<div class="q"><h2>${linked() ? ((n) => n[0] == n[1] ? `Dead heat, ${n[0]} each` : `${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0] > n[1] ? 0 : 1]}`)(sides(c, i)) : "Count them. Which side won?"}</h2><p style="font-size:1.3em">Bigger side gets ${last2(c, i) || c.x == 2 ? 200 : 100} points. A tie means everyone does.</p>${hs && v && !linked() ? v.w == null ? `<div class="row">${esc(S.name)} on the bigger side? ${btn("crowd", "Yes", "main", "1")}${btn("crowd", "No", "", "0")}</div>` : `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}</div>` : `<div class="q"><h2>Which side are you on?</h2></div>`) + `<div class="opts" style="max-height:38vh">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join("")}</div>`;
     } else if (c.type == 6) b = bwH(c, a, 1);
     else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p></div>`);
     const sd = onl.size > 1 && c.type != 4 && c.type != 6;
-    return W(hd(st + ((c.type < 4 || c.type == 7) && a.f == 0 ? lk : "")) + timer() + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
+    return W(hd(st + ((c.type < 4 || c.type == 7) && a.f == 0 ? lk : "")) + timer() + (a.f == 0 && last2(c, i) ? DBL : "") + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
   }, draw2 = function() {
     const keep = [...app.querySelectorAll("input[id]:not([type=range])")].map((e) => [e.id, e.value, e == document.activeElement]);
     paintAll2();
@@ -957,6 +960,10 @@
     }
     if (!P.length) return;
     const h = S.hp && S.name, go = c.type == 4 || c.type == 6 ? 1 : 0;
+    if (c.type == 4 && a.f == 0 && a.el > 1.5) {
+      const q = aqid(c, a.i);
+      if (P.every((p) => p.rd == q) && (!h || S.rdy == q)) jump(1.5);
+    }
     if (a.f == go && a.el > 1) {
       const q = aqid(c, a.i);
       if ((P.every((p) => p.aq == q) || c.sg && ((_a = c.br) == null ? void 0 : _a.q) == q && P.filter((p) => p.aq == q).length >= P.length - 1) && (!h || ans(c, a.i) != null || c.type == 2)) jump(0.8);
@@ -1037,6 +1044,10 @@
           let k2 = S.hp && ans(c, a.i) != null ? 1 : 0;
           for (const p of onl.values()) if (p.aq == q2) k2++;
           x = `${k2} of ${onl.size + (S.hp ? 1 : 0)} ${c.type == 4 ? "done" : "answered"}`;
+        }
+        if (onl.size && a.s == "q" && c.type == 4 && a.f == 0 && c.hold == null) {
+          const q2 = aqid(c, a.i), P = inr(c), h = S.hp && S.name ? 1 : 0;
+          x = `${P.filter((p) => p.rd == q2).length + (h && S.rdy == q2 ? 1 : 0)} of ${P.length + h} ready`;
         }
         if (ct.textContent != x) ct.textContent = x;
         const bg = $("#big");
@@ -1120,7 +1131,43 @@
     ["How many cards are in a pack without jokers?", "52", "50", "54", "48"],
     ["Diwali is known as the festival of what?", "Lights", "Snow", "Kites", "Drums"],
     ["What is the smallest prime number?", "2", "1", "3", "0"],
-    ["What is a baby hare called?", "A leveret", "A kit", "A fawn", "A cub"]
+    ["What is a baby hare called?", "A leveret", "A kit", "A fawn", "A cub"],
+    ["Which is the smallest country in the world?", "Vatican City", "Monaco", "Malta", "San Marino"],
+    ["Which blood type can be given to almost anyone?", "O negative", "AB positive", "A positive", "B negative"],
+    ["Which country invented paper?", "China", "Egypt", "Greece", "India"],
+    ["What colour is a polar bear's skin?", "Black", "White", "Pink", "Grey"],
+    ["Which pasta is named after little ears?", "Orecchiette", "Farfalle", "Penne", "Rigatoni"],
+    ["Which river runs through Paris?", "Seine", "Rhône", "Loire", "Danube"],
+    ["Which country gave the Statue of Liberty to the USA?", "France", "Britain", "Spain", "Italy"],
+    ["Who wrote A Christmas Carol?", "Charles Dickens", "Roald Dahl", "Jane Austen", "Beatrix Potter"],
+    ["In A Christmas Carol, how many ghosts visit Scrooge, counting Marley?", "4", "3", "5", "2"],
+    ["How many zeros are in one billion?", "9", "6", "12", "8"],
+    ["Which country's flag is not a rectangle or a square?", "Nepal", "Bhutan", "Switzerland", "Qatar"],
+    ["What is a group of flamingos called?", "A flamboyance", "A blush", "A tutu", "A parade"],
+    ["Which nut is used to make marzipan?", "Almond", "Hazelnut", "Walnut", "Cashew"],
+    ["Which Shakespeare play has the line 'To be, or not to be'?", "Hamlet", "Macbeth", "Othello", "Romeo and Juliet"],
+    ["What is the longest river in the UK?", "Severn", "Thames", "Trent", "Mersey"],
+    ["What is the highest mountain in the UK?", "Ben Nevis", "Snowdon", "Scafell Pike", "Slieve Donard"],
+    ["Which planet is closest to the Sun?", "Mercury", "Venus", "Mars", "Earth"],
+    ["How many wives did Henry VIII have?", "6", "5", "7", "8"],
+    ["Which chess piece can only move diagonally?", "Bishop", "Rook", "Knight", "Queen"],
+    ["In which sport does 'love' mean zero?", "Tennis", "Golf", "Cricket", "Hockey"],
+    ["What was Disney's first full-length animated film?", "Snow White", "Pinocchio", "Bambi", "Cinderella"],
+    ["Which bird lays the biggest eggs?", "Ostrich", "Emu", "Albatross", "Golden eagle"],
+    ["What does a cartographer make?", "Maps", "Cartoons", "Boxes", "Carriages"],
+    ["In which country is KFC a popular Christmas dinner?", "Japan", "Brazil", "Germany", "Canada"],
+    ["Which reindeer is named first in The Night Before Christmas?", "Dasher", "Dancer", "Rudolph", "Blitzen"],
+    ["In Home Alone, where is Kevin's family flying to?", "Paris", "London", "Rome", "Florida"],
+    ["What is a baby swan called?", "A cygnet", "A gosling", "A pullet", "A squab"],
+    ["Which of these is NOT a fruit to a botanist?", "Rhubarb", "Cucumber", "Pumpkin", "Tomato"],
+    ["About how much of an adult's body is water?", "60%", "30%", "80%", "95%"],
+    ["What is sushi rice seasoned with?", "Vinegar", "Soy sauce", "Lemon juice", "Fish sauce"],
+    ["Which Indian city is the home of Bollywood?", "Mumbai", "Delhi", "Kolkata", "Chennai"],
+    ["In which city is the Taj Mahal?", "Agra", "Delhi", "Jaipur", "Mumbai"],
+    ["How many balls make up a cricket over?", "6", "5", "8", "10"],
+    ["Which animal can reach the highest speed?", "Peregrine falcon", "Cheetah", "Sailfish", "Golden eagle"],
+    ["Which temperature is the same in Celsius and Fahrenheit?", "Minus 40", "Zero", "Minus 18", "100"],
+    ["Which letter is in no US state name?", "Q", "Z", "X", "J"]
   ];
   const EMO = [
     ["🦁👑", "The Lion King", "Madagascar", "The Jungle Book", "Narnia"],
@@ -1146,7 +1193,28 @@
     ["🧞🪔", "Aladdin", "Mulan", "Hercules", "Encanto"],
     ["🦍🏙️", "King Kong", "Tarzan", "Godzilla", "Sing"],
     ["🐘🪶", "Dumbo", "The Jungle Book", "Bambi", "Horton Hears a Who!"],
-    ["🏴‍☠️🌊", "Pirates of the Caribbean", "Peter Pan", "The Goonies", "Moana"]
+    ["🏴‍☠️🌊", "Pirates of the Caribbean", "Peter Pan", "The Goonies", "Moana"],
+    ["👽🚲🌕", "E.T.", "WALL-E", "The Iron Giant", "Men in Black"],
+    ["🐷🕸️", "Charlotte's Web", "Babe", "Chicken Run", "Sing"],
+    ["🦇🌃🦸", "Batman", "Spider-Man", "Superman", "Ant-Man"],
+    ["💍🌋", "The Lord of the Rings", "How to Train Your Dragon", "Shrek", "Aladdin"],
+    ["🚗⚡🏁", "Cars", "Planes", "Transformers", "Bee Movie"],
+    ["🐝⚖️", "Bee Movie", "Ratatouille", "Zootopia", "Madagascar"],
+    ["👨‍👩‍👧‍👦💥🦸", "The Incredibles", "Megamind", "Big Hero 6", "Despicable Me"],
+    ["🍌💛👓", "Minions", "Madagascar", "Trolls", "Sing"],
+    ["👹🧅🐴", "Shrek", "The Gruffalo", "Trolls", "Beauty and the Beast"],
+    ["🌹👹👸", "Beauty and the Beast", "Shrek", "Cinderella", "Tangled"],
+    ["👶💼🍼", "The Boss Baby", "Storks", "Monsters, Inc.", "Elf"],
+    ["🐧💃", "Happy Feet", "Surf's Up", "Madagascar", "Ice Age"],
+    ["🎩🐇⏰", "Alice in Wonderland", "Peter Rabbit", "Mary Poppins", "The Wizard of Oz"],
+    ["🚀🥔👨", "The Martian", "Interstellar", "Gravity", "Apollo 13"],
+    ["🕶️💊", "The Matrix", "Men in Black", "Inception", "Tron"],
+    ["🏢💥🎄", "Die Hard", "Home Alone", "Gremlins", "Elf"],
+    ["🧝🗽", "Elf", "The Grinch", "Arthur Christmas", "Home Alone"],
+    ["💚🎁😠", "The Grinch", "Shrek", "Elf", "Scrooge"],
+    ["🌊🛶🐔", "Moana", "Chicken Run", "Pocahontas", "Life of Pi"],
+    ["💀🎸", "Coco", "School of Rock", "Corpse Bride", "Casper"],
+    ["☂️👜🎶", "Mary Poppins", "Nanny McPhee", "Matilda", "Annie"]
   ];
   const NUM = [
     ["How many bones are in an adult human body?", 206, 100, 400, 1],
@@ -1172,10 +1240,64 @@
     ["How many floors does the Burj Khalifa have?", 163, 80, 250, 1],
     ["Water boils at how many degrees Fahrenheit?", 212, 100, 400, 1],
     ["How many seconds are in an hour?", 3600, 1e3, 6e3, 50],
-    ["How many states are in the USA?", 50, 30, 80, 1]
+    ["How many states are in the USA?", 50, 30, 80, 1],
+    ["What year did the Berlin Wall come down?", 1989, 1960, 2010, 1],
+    ["How many days does the Moon take to go round Earth?", 27, 5, 60, 1],
+    ["How many chromosomes are in a normal human cell?", 46, 10, 100, 1],
+    ["What year did the first Harry Potter book come out?", 1997, 1980, 2010, 1],
+    ["How tall is the tower Big Ben hangs in, in metres?", 96, 40, 200, 1],
+    ["How many hours are in a week?", 168, 80, 250, 1],
+    ["What year did The Beatles release Love Me Do?", 1962, 1950, 1975, 1],
+    ["How many tiles are in a standard set of dominoes?", 28, 10, 60, 1],
+    ["How many feet are in a mile?", 5280, 2e3, 8e3, 20],
+    ["How many balls start on a snooker table, counting the white?", 22, 10, 40, 1],
+    ["How many MPs sit in the House of Commons?", 650, 300, 1e3, 5],
+    ["The first text message said Merry Christmas. What year was it sent?", 1992, 1975, 2005, 1],
+    ["How many years did the Hundred Years' War last?", 116, 50, 200, 1]
   ];
-  const SPLIT = [["Beach", "Mountains"], ["Tea", "Coffee"], ["Early bird", "Night owl"], ["Always too hot", "Always too cold"], ["Fight one horse-sized duck", "Fight 100 duck-sized horses"], ["Roast potatoes", "Chips"], ["Talk to animals", "Speak every language"], ["Phone call", "Text"], ["Lose your phone", "Lose your keys"], ["Be invisible", "Be able to fly"], ["Crunchy peanut butter", "Smooth peanut butter"], ["Sing in public", "Dance in public"], ["Go to the past", "Go to the future"], ["Cook", "Wash up"], ["Sweet popcorn", "Salty popcorn"], ["Never eat cheese again", "Never eat chocolate again"], ["Window seat", "Aisle seat"], ["Cats", "Dogs"], ["Always arrive an hour early", "Always arrive 20 minutes late"], ["Have a pause button", "Have a rewind button"], ["Camping", "Hotel"], ["Save the best bite for last", "Eat the best bite first"], ["Live in a treehouse", "Live on a boat"], ["Win every argument", "Win every board game"]];
-  const WORDS = ["Airport", "Wedding", "Snowman", "Supermarket", "Dentist", "Pizza", "Swimming pool", "Football match", "Birthday cake", "Elephant", "School", "Umbrella", "Cinema", "Campfire", "Barbecue", "Hairdresser", "Spaghetti", "Zoo", "Train", "Library", "Ice cream", "Pirate", "Karaoke", "Castle", "Pyjamas", "Traffic jam", "Haunted house", "Lawnmower", "Penguin", "Beach", "Moon", "Fireworks", "Museum", "Bath", "Sandwich", "Gym", "Farm", "Robot", "Hospital", "Theme park"];
+  const SPLIT = [
+    ["Beach", "Mountains"],
+    ["Tea", "Coffee"],
+    ["Early bird", "Night owl"],
+    ["Always too hot", "Always too cold"],
+    ["Fight one horse-sized duck", "Fight 100 duck-sized horses"],
+    ["Roast potatoes", "Chips"],
+    ["Talk to animals", "Speak every language"],
+    ["Phone call", "Text"],
+    ["Lose your phone", "Lose your keys"],
+    ["Be invisible", "Be able to fly"],
+    ["Crunchy peanut butter", "Smooth peanut butter"],
+    ["Sing in public", "Dance in public"],
+    ["Go to the past", "Go to the future"],
+    ["Cook", "Wash up"],
+    ["Sweet popcorn", "Salty popcorn"],
+    ["Never eat cheese again", "Never eat chocolate again"],
+    ["Window seat", "Aisle seat"],
+    ["Cats", "Dogs"],
+    ["Always arrive an hour early", "Always arrive 20 minutes late"],
+    ["Have a pause button", "Have a rewind button"],
+    ["Camping", "Hotel"],
+    ["Save the best bite for last", "Eat the best bite first"],
+    ["Live in a treehouse", "Live on a boat"],
+    ["Win every argument", "Win every board game"],
+    ["Christmas Eve", "Christmas Day"],
+    ["Turkey", "Any other roast"],
+    ["Real tree", "Fake tree"],
+    ["Open presents slowly", "Rip them open"],
+    ["No phone for a year", "No TV for a year"],
+    ["Bath", "Shower"],
+    ["Read the book", "Watch the film"],
+    ["Give up sweet food", "Give up salty food"],
+    ["Be the funniest person here", "Be the cleverest person here"],
+    ["Always sing instead of talk", "Always dance instead of walk"],
+    ["Curry", "Pizza"],
+    ["Sprouts: yes please", "Sprouts: no thanks"],
+    ["Drive", "Be the passenger"],
+    ["Free flights for life", "Free food for life"],
+    ["Be famous", "Be rich"],
+    ["Stay up all night", "Get up at 4am"]
+  ];
+  const WORDS = ["Airport", "Wedding", "Snowman", "Supermarket", "Dentist", "Pizza", "Swimming pool", "Football match", "Birthday cake", "Elephant", "School", "Umbrella", "Cinema", "Campfire", "Barbecue", "Hairdresser", "Spaghetti", "Zoo", "Train", "Library", "Ice cream", "Pirate", "Karaoke", "Castle", "Pyjamas", "Traffic jam", "Haunted house", "Lawnmower", "Penguin", "Beach", "Moon", "Fireworks", "Museum", "Bath", "Sandwich", "Gym", "Farm", "Robot", "Hospital", "Theme park", "Submarine", "Volcano", "Bakery", "Chess", "Camel", "Passport", "Picnic", "Skiing", "Toothbrush", "Dinosaur", "Ghost", "Jungle", "Circus", "Taxi", "Rainbow", "Honey", "Sunglasses", "Lighthouse", "Popcorn", "Roller coaster"];
   const T = [
     { n: "Quick quiz", d: "Eight questions. Faster is worth more.", k: 8, ph: [12, 8], max: 800, packs: 5 },
     { n: "Emoji flicks", d: "Name the film from the emoji.", k: 8, ph: [12, 8], max: 800, packs: 3 },
@@ -1340,10 +1462,11 @@
   };
   const qz = (c) => c.type < 2 || c.type == 7;
   const key = (c) => c.start + "_" + c.type, rec = (c) => S.done[key(c)] || (S.done[key(c)] = { a: {}, p: {} });
+  const last2 = (c, i) => c.type != 5 && i == T[c.type].k - 1 && (c.x || 1) < 2;
   const put = (c, i, a, p) => {
     const r = rec(c);
     r.a[i] = a;
-    r.p[i] = Math.round(p * (c.x || 1));
+    r.p[i] = Math.round(p * (last2(c, i) ? 2 : c.x || 1));
     save();
   };
   const ans = (c, i) => {
@@ -1371,7 +1494,7 @@
     ["react", "Tap when the word NOW appears", "Other words will try to trick you.", ["NO", "NEW", "NOT", "KNOW", "SNOW"], "NOW"],
     ...[["🦁", ["🐯", "🐻", "🐶", "🐱"]], ["🍕", ["🍔", "🌮", "🍩", "🥪"]], ["🎅", ["⛄", "🎄", "🤶", "🎁"]], ["👻", ["💀", "🎃", "🤖", "👽"]], ["🐸", ["🐢", "🦎", "🐍", "🥝"]], ["⚽", ["🏀", "🏐", "🎱", "⚾"]], ["🦄", ["🐴", "🦓", "🐮", "🐷"]], ["🚀", ["✈️", "🚁", "🛸", "🚂"]]].map(([a, b]) => ["react", `Tap when you see ${a}`, "Ignore everything else.", b, a]),
     ["mash", "Tap as fast as you can", "Eight seconds. Go wild."],
-    ...[13, 17, 23, 31].map((n) => ["exact", `Tap exactly ${n} times, then stop`, "No counter to help you.", n]),
+    ...[13, 17, 23, 31].map((n) => ["exact", `Tap exactly ${n} times, then stop`, "No counter to help you. Faster scores more.", n]),
     ["lr", "Left, right, left, right", "Swap sides on every tap. As many as you can."],
     ...[["🔒", "🔓"], ["🔍", "🔎"], ["🌖", "🌔"], ["😀", "😃"], ["😄", "😁"], ["🕐", "🕑"], ["🙂", "🙃"], ["🐪", "🐫"], ["🐁", "🐀"], ["😮", "😯"], ["🕗", "🕘"], ["🍏", "🍐"], ["🚌", "🚎"], ["🐥", "🐤"], ["😗", "😙"], ["🎾", "🥎"], ["👈", "👉"]].map(([a, b]) => ["odd", "Find the odd one out", "They look the same, but one is different.", a, b]),
     ...[["🦁", ["🐯", "🐱", "🐻", "🦊", "🐹"]], ["🎅", ["🤶", "👴", "🧔", "👵", "👲"]], ["🍌", ["🌽", "🍋", "🧀", "🌙", "⭐"]], ["👑", ["🏆", "🔔", "🏅", "🌟", "🎩"]], ["🐙", ["🦑", "🦀", "🦐", "🐡", "🦞"]], ["🚲", ["🛵", "🏍", "🛴", "🚜", "🛒"]], ["🎸", ["🎻", "🎷", "🎺", "🏏", "🪓"]], ["🧦", ["🧤", "🧣", "👢", "👖", "🎿"]], ["🦖", ["🐊", "🐉", "🦎", "🐢", "🐸"]], ["🍦", ["🍨", "🍧", "🧁", "🍰", "🍡"]]].map(([a, l]) => ["find", `Find the ${a}`, "One is hiding among lots of lookalikes.", a, l]),
@@ -1393,7 +1516,7 @@
     ...[["slow", 0.7], ["quick", 1.15], ["crazy fast", 1.8]].map(([s, v]) => ["slide", `Stop the ${s} marker in the middle`, "One tap. Make it count.", v]),
     ...[["animals", [["Bats are completely blind", 0], ["A cow's stomach has four chambers", 1], ["Sharks are mammals", 0], ["Snails have teeth", 1], ["Koalas are bears", 0]]], ["food", [["A tomato is a fruit", 1], ["Peanuts grow underground", 1], ["Popcorn is made from rice", 0], ["Carrots can be purple", 1], ["Tofu is made from milk", 0]]], ["space", [["The Sun is a star", 1], ["The Moon is bigger than Earth", 0], ["Mars is called the Red Planet", 1], ["Only Saturn has rings", 0], ["A day on Venus lasts longer than its year", 1]]], ["your body", [["Your heart is a muscle", 1], ["Adults have more bones than babies", 0], ["Your skin is an organ", 1], ["You have five lungs", 0], ["Fingernails are made of keratin", 1]]], ["the world", [["Africa is a country", 0], ["Big Ben is a bell", 1], ["Iceland is in Europe", 1], ["The Amazon is in Africa", 0], ["Japan is made of islands", 1]]], ["Christmas", [["Boxing Day is on 27 December", 0], ["Christmas crackers were invented in Britain", 1], ["Turkeys first came from Turkey", 0], ["Rudolph has a red nose", 1], ["Mistletoe is a type of fish", 0]]]].map(([n, q]) => ["tf", `True or false: ${n}`, "Five in a row, fast.", q]),
     ...[3, 4, 5].map((n) => ["simon", `Copy the pattern: ${n} steps`, "Watch, then repeat.", n]),
-    ...[["🐹", "💣"], ["👻", "🐱"], ["🎅", "💣"], ["🧟", "👵"], ["🦆", "🐱"], ["🦟", "🦋"]].map(([a, b]) => ["whack", `Bop every ${a}, but not the ${b}`, "Quick hands.", a, b]),
+    ...[["🐹", "💣"], ["👻", "🐱"], ["🎅", "💣"], ["🧟", "👵"], ["🦆", "🐱"], ["🦟", "🦋"]].map(([a, b]) => ["whack", `Bop every ${a}, but not the ${b}`, "They get faster and faster.", a, b]),
     ...[[1 / 2, "half way"], [1 / 3, "one third"], [1 / 4, "one quarter"], [2 / 3, "two thirds"]].map(([x, s]) => ["split", `Tap ${s} along the line`, "From the left. One tap only.", x]),
     ...[["PLANET", "PLENTY", "PARROT", "PICNIC"], ["MONKEY", "DONKEY", "MARKET", "MITTEN"], ["CHEESE", "CHERRY", "CHANCE", "CIRCLE"], ["ROCKET", "RACKET", "RABBIT", "RIBBON"], ["WINTER", "WINDOW", "WINNER", "WONDER"], ["PIRATE", "PARENT", "PALACE", "PENCIL"], ["DRAGON", "DOCTOR", "DINNER", "DANCER"], ["CASTLE", "CANDLE", "CAMERA", "CARROT"], ["SPIDER", "SILVER", "SUMMER", "SPRING"], ["BUTTER", "BOTTLE", "BUBBLE", "BASKET"]].map((w) => ["jumble", "Unscramble the word", "Pick the right one, fast.", w]),
     ["rps", "Rock, paper, scissors: win!", "Beat the hand you see. Five in a row.", 0],
@@ -1731,7 +1854,7 @@
           g.fillText(row + " in a row!", w / 2, h * 0.6);
         }
       }, end() {
-        done(`${n} ${n == 1 ? "basket" : "baskets"} from ${sh}`, sc * 0.6);
+        done(`${n} ${n == 1 ? "basket" : "baskets"} from ${sh}`, sc * 0.5);
       } };
     },
     golf(el, g0, r, done, t, x) {
@@ -2064,7 +2187,7 @@
           g.fillText(F[0], w / 2, 36);
         }
       }, end() {
-        done(`${sc} with ${D.length} darts`, sc);
+        done(`${sc} with ${D.length} darts`, sc * 0.62);
       } };
     },
     pens(el, g0, r, done, t, x) {
@@ -2401,7 +2524,7 @@
   const RULE = ["A question comes up. Tap the right answer. The faster you are, the more you score.", "Work out the film from the emoji. Tap your answer fast.", "Slide to your best guess, then lock it in. Closest scores most.", "Pick the side you agree with. If most people agree with you, you score.", "15 quick games. Each one shows you what to do first, then a countdown.", "", "Pull back and let go to roll one bowl. Closest to the white jack wins.", "Listen to the tune on the TV, then tap which carol it is."];
   const padH = (c, a, tv3) => {
     const g = fg(c, a.i), v = ans(c, a.i);
-    if (a.f == 0) return `<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p></div>`;
+    if (a.f == 0) return `<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p>${S.role == "tv" && !(S.hp && S.name) ? "" : S.rdy == aqid(c, a.i) ? `<p class="rdy">${S.solo ? "Here we go" : "Ready! Waiting for the others."}</p>` : btn("rdy", "I'm ready", "main")}</div>`;
     if (a.f == 2) return `<div class="mid"><div class="big num pop">+${pts(c, a.i)}</div><h2>${v == null ? "Missed that one" : v}</h2>${tv3 ? lbH(5) : ""}</div>`;
     return v != null ? `<div class="mid"><h2 class="pop">Done!</h2><p>Points coming up.</p></div>` : `<p class="gt">${g[1]}</p><div class="gz" id="gz"></div>`;
   };
@@ -2422,6 +2545,10 @@
     if (m && (S.role != "tv" || S.hp)) n[m.s]++;
     return n;
   }, linked = () => onl.size > 1;
+  const myr = () => {
+    const c = S.cur;
+    return c && c.type == 4 && S.rdy ? { rd: S.rdy } : {};
+  };
   const myv = () => {
     const c = S.cur;
     if (!c || c.type != 3) return {};
@@ -2452,6 +2579,7 @@
     const v = ans(c, a.i), p = pts(c, a.i);
     return `<h2 class="pop">${v == null ? "No answer" : p ? "+" + p : "Not this time"}</h2>`;
   };
+  const DBL = '<p class="dbl">Last one: double points!</p>';
   let K = "", ls = -1;
   let room = null, sent = "", fin = null, tvN = null, hello = {}, boss = "", tvS = "", tvM = 0, tvP = 0, tvW = 0, tvC = 0, cmd = null, heardC = {};
   const WEB = !!window.PARTY, born = performance.now();
@@ -2561,7 +2689,7 @@
             }
           }
           if (p.sameTab || p.kind != "viewer" || !d || typeof d != "object" || !d.n) continue;
-          m.set(p.peer, { cm: Array.isArray(d.cm) && typeof d.cm[0] == "number" ? [d.cm[0], String(d.cm[1]), String((_b = d.cm[2]) != null ? _b : "")] : null, n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), sq: cln(d.sq, 1e11), so: Array.isArray(d.so) && d.so.length == 3 && d.so.every((v) => typeof v == "number" && isFinite(v)) ? [clamp(d.so[0], -1, 1), clamp(d.so[1], 0, 1), d.so[2] < 0 ? -1 : 1] : null, lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
+          m.set(p.peer, { cm: Array.isArray(d.cm) && typeof d.cm[0] == "number" ? [d.cm[0], String(d.cm[1]), String((_b = d.cm[2]) != null ? _b : "")] : null, n: String(d.n).slice(0, 14), u: String(d.u || p.peer).slice(0, 12), av: cln(d.a, 15), p: cln(d.t, 99999), f: cln(d.f, 1500), aq: cln(d.aq, 1e11), rd: cln(d.rd, 1e11), sq: cln(d.sq, 1e11), so: Array.isArray(d.so) && d.so.length == 3 && d.so.every((v) => typeof v == "number" && isFinite(v)) ? [clamp(d.so[0], -1, 1), clamp(d.so[1], 0, 1), d.so[2] < 0 ? -1 : 1] : null, lp: cln(d.lp, 400), lv: cln(d.lv, 99999), cr: cln(d.cr, 99999), vq: cln(d.vq, 1e10), v: d.v === 0 || d.v === 1 ? d.v : -1, hc: cln(d.hc, 1e9), hi: cln(d.hi, 3), h: Array.isArray(d.h) ? d.h.slice(0, 3).filter((q) => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).map((q) => [clamp(+q[0], -40, 40), clamp(+q[1], -40, 40)]) : null });
         }
         {
           const by = {};
@@ -2693,7 +2821,7 @@
   setInterval(() => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (!room) return;
-    const k = S.role == "phone" && !S.solo && S.name && sub != "me" ? { cm: cmd, n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" && sub == "setup" ? null : S.role == "tv" ? { tv: 1, g: S.gid, bs: boss, ts: S.cur ? "round" : sub, mx: S.mix ? 1 : 0, pz: S.pz ? 1 : 0, sw: show && ((_b = S.cur) == null ? void 0 : _b.type) == 5 ? 1 : 0, ...((_c = S.cur) == null ? void 0 : _c.im) ? { im: S.cur.im } : {}, ...sub == "win" && !S.cur && finl().some((b) => b.p) ? { fn: finl().slice(0, 20).map((b) => [b.u, b.n, b.p, b.k]) } : {}, ...S.hp && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...myv(), ...myq(), cr: ((_d = S.cur) == null ? void 0 : _d.code) || 0 } : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_e = S.cur) == null ? void 0 : _e.sh) || 0, x: ((_f = S.cur) == null ? void 0 : _f.x) || 1, sg: ((_g = S.cur) == null ? void 0 : _g.sg) || 0, ...((_h = S.cur) == null ? void 0 : _h.q) ? { q: S.cur.q } : {}, ...((_i = S.cur) == null ? void 0 : _i.br) ? { br: S.cur.br } : {}, ...((_j = S.cur) == null ? void 0 : _j.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
+    const k = S.role == "phone" && !S.solo && S.name && sub != "me" ? { cm: cmd, n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...hdl(), ...myr(), ...myv(), ...myq(), cr: ((_a = S.cur) == null ? void 0 : _a.code) || 0 } : S.role == "tv" && sub == "setup" ? null : S.role == "tv" ? { tv: 1, g: S.gid, bs: boss, ts: S.cur ? "round" : sub, mx: S.mix ? 1 : 0, pz: S.pz ? 1 : 0, sw: show && ((_b = S.cur) == null ? void 0 : _b.type) == 5 ? 1 : 0, ...((_c = S.cur) == null ? void 0 : _c.im) ? { im: S.cur.im } : {}, ...sub == "win" && !S.cur && finl().some((b) => b.p) ? { fn: finl().slice(0, 20).map((b) => [b.u, b.n, b.p, b.k]) } : {}, ...S.hp && S.name ? { n: S.name, u: S.uid, a: S.av, t: total(), f: fbest(), ...myr(), ...myv(), ...myq(), cr: ((_d = S.cur) == null ? void 0 : _d.code) || 0 } : {}, r: S.cur && (S.cur.type == 5 || at(S.cur).s != "end") ? S.cur.code : 0, sh: ((_e = S.cur) == null ? void 0 : _e.sh) || 0, x: ((_f = S.cur) == null ? void 0 : _f.x) || 1, sg: ((_g = S.cur) == null ? void 0 : _g.sg) || 0, ...((_h = S.cur) == null ? void 0 : _h.q) ? { q: S.cur.q } : {}, ...((_i = S.cur) == null ? void 0 : _i.br) ? { br: S.cur.br } : {}, ...((_j = S.cur) == null ? void 0 : _j.hold) != null ? { ho: S.cur.hold } : {} } : null, j = JSON.stringify(k);
     if (j != sent) {
       sent = j;
       room.presence({ k }).catch(() => {
@@ -2719,7 +2847,7 @@
   const vk = () => {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
     const pv = S.prev && live(S.prev), a = S.cur && at(S.cur);
-    return [S.role, S.solo, pv, sub, WEB && (sub == "lobby" || S.role == "phone" && !S.cur && sub != "me") ? [PARTY.linked(), lost(), tvN, S.role == "tv" ? naming() : 0, [...onl.values()].map((v) => v.n + v.av)].join() : "", boss, tvS, tvM, tvP, tvW, tvC == S.left, (_b = (_a = S.cur) == null ? void 0 : _a.im) == null ? void 0 : _b.join(), JSON.stringify(fin), ((_c = S.cur) == null ? void 0 : _c.hold) != null, S.pz, !!S.mix, (_d = S.cur) == null ? void 0 : _d.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_e = S.cur) == null ? void 0 : _e.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_f = S.cur) == null ? void 0 : _f.sg, (_h = (_g = S.cur) == null ? void 0 : _g.br) == null ? void 0 : _h.q, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.shot) != null ? _j : "") + JSON.stringify((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.a) != null ? _l : "") + ((_n = (_m = S.done[key(S.cur)]) == null ? void 0 : _m.me) != null ? _n : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
+    return [S.role, S.solo, pv, sub, WEB && (sub == "lobby" || S.role == "phone" && !S.cur && sub != "me") ? [PARTY.linked(), lost(), tvN, S.role == "tv" ? naming() : 0, [...onl.values()].map((v) => v.n + v.av)].join() : "", boss, tvS, tvM, tvP, tvW, tvC == S.left, (_b = (_a = S.cur) == null ? void 0 : _a.im) == null ? void 0 : _b.join(), JSON.stringify(fin), ((_c = S.cur) == null ? void 0 : _c.hold) != null, S.pz, !!S.mix, (_d = S.cur) == null ? void 0 : _d.x, (a == null ? void 0 : a.s) == "end" ? stand().map((b) => b.p).join() : "", S.music, S.up, innerHeight > innerWidth && S.role == "tv", show, peek, msg, bar, S.n, S.name, S.av, (_e = S.cur) == null ? void 0 : _e.code, a == null ? void 0 : a.s, a == null ? void 0 : a.i, a == null ? void 0 : a.f, (_f = S.cur) == null ? void 0 : _f.sg, (_h = (_g = S.cur) == null ? void 0 : _g.br) == null ? void 0 : _h.q, S.rdy, (a == null ? void 0 : a.s) == "q" || (a == null ? void 0 : a.s) == "imp" ? JSON.stringify((_j = (_i = S.done[key(S.cur)]) == null ? void 0 : _i.shot) != null ? _j : "") + JSON.stringify((_l = (_k = S.done[key(S.cur)]) == null ? void 0 : _k.a) != null ? _l : "") + ((_n = (_m = S.done[key(S.cur)]) == null ? void 0 : _m.me) != null ? _n : "") : Object.keys(S.done).length, S.board.length, sub == "board" || sub == "win" || !a || a.s == "end" ? S.board.map((b) => b.p) + "/" + [...onl.values()].map((b) => b.p) : ""].join("|");
   };
   let pq = "";
   const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
@@ -2878,6 +3006,12 @@
       });
     },
     none() {
+    },
+    rdy() {
+      const c = S.cur, a = c && at(c);
+      if (!c || c.type != 4 || a.s != "q" || a.f) return;
+      S.rdy = aqid(c, a.i);
+      if (S.solo && a.left > 1.3) c.sh = (c.sh || 0) + (a.left - 1.2) * 1e3;
     },
     race() {
       PARTY.move("race");

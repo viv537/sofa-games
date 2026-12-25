@@ -38,9 +38,17 @@ var _a;
     R.bots = Array.from({ length: n }, (_, b) => ({ id: "b" + b, n: BN[b], av: (b * 3 + 4) % 16, fin: o.attract ? 1e9 : botFin(t, o.lvl, b, n, q.laps), s: 0, x: 0, z: 0, sp: 0 }));
     if (!o.attract && (!S.cup || S.cup.id != (o.code || o.sid))) S.cup = { id: o.code || o.sid, tab: {}, done: [] };
     if (me) {
-      R.me = { x: 0, z: 0, y: 0, h: 0, m: 0, v: 0, i: 0, ls: 0, prog: 0, st: 0, yaw: 0, ni: 1, bt: 0, hc: 0, dr: 0, roll: 0, pit: 0, sp: 0, stuck: 0, wr: 0, lp: 1, lat: 0 };
+      R.me = { x: 0, z: 0, y: 0, h: 0, m: 0, v: 0, i: 0, ls: 0, prog: 0, st: 0, yaw: 0, ni: 1, bt: 0, hc: 0, dr: 0, roll: 0, pit: 0, sp: 0, stuck: 0, wr: 0, lp: 1, lat: 0, cu: 0, cb: 0, tw: 0, ts: 0, rk: -99, rx: 0 };
       grid2();
-      const m = R.me, bk2 = S.pos;
+      const m = R.me;
+      let bk2 = S.pos;
+      if (!(bk2 && bk2.c == o.code && bk2.ix == ix) && o.code && clock() > 14) {
+        const l = [...peers.values()].filter((p) => same(p) && !p.f).map((p) => p.s), mx = Math.max(ahead() * 0.3, 0), q2 = l.filter((s2) => s2 > mx), s = (q2.length ? Math.min(...q2) : ahead() * 0.7) - 10;
+        if (s > 20) {
+          bk2 = { c: o.code, ix, s };
+          setTimeout(() => say("You start with the back markers", 2200), 900);
+        }
+      }
       if (bk2 && o.code && bk2.c == o.code && bk2.ix == ix && clock() > 2) {
         const a = at(t, bk2.s);
         Object.assign(m, { x: a.x, z: a.z, px: a.x, pz: a.z, y: a.y, py: a.y, h: a.h, ph: a.h, m: a.h, i: a.i, ls: (bk2.s % t.L + t.L) % t.L, prog: bk2.s, lat: 0, lp: Math.max(1, Math.floor(bk2.s / t.L) + 1), fin: bk2.f || 0, v: bk2.f ? 20 : 12 });
@@ -57,7 +65,7 @@ var _a;
     size2();
     tx(1);
   }, grid2 = function() {
-    const m = R.me, t = R.t, ids = [S.uid, ...[...peers.values()].filter(same).map((p) => p.u)].sort(), k = R.code && !room ? hsh(S.uid.charCodeAt(0) * 31 + S.uid.charCodeAt(3), S.uid.charCodeAt(5)) * 13 | 0 : ids.indexOf(S.uid), n = R.bots.length, s = -8 - n * 4.6 - 4 - Math.floor(k / 3) * 7, l = (k % 3 - 1) * 4.6, a = at(t, s);
+    const m = R.me, t = R.t, ids = [S.uid, ...[...peers.values()].filter(same).map((p) => p.u)].sort(byGrid), k = R.code && !room ? hsh(S.uid.charCodeAt(0) * 31 + S.uid.charCodeAt(3), S.uid.charCodeAt(5)) * 13 | 0 : ids.indexOf(S.uid), n = R.bots.length, s = -8 - n * 4.6 - 4 - Math.floor(k / 3) * 7, l = (k % 3 - 1) * 4.6, a = at(t, s);
     Object.assign(m, { x: a.x - Math.cos(a.h) * l, z: a.z + Math.sin(a.h) * l, y: a.y, h: a.h, m: a.h, i: a.i, ls: (s % t.L + t.L) % t.L, prog: s, lat: l, v: 0 });
     m.px = m.x;
     m.pz = m.z;
@@ -77,8 +85,16 @@ var _a;
       st = au;
       thr = m.v < 24 ? 0.6 : 0;
       br = hb = 0;
+    } else if (m.rk > 0) {
+      st = au;
+      thr = 1;
+      br = hb = 0;
     } else {
-      const [A, Z, C, D] = HELP[S.hl], w = clamp((Math.abs(m.lat) - 1) / 4.5, A, Z) * (hb ? 0.6 : 1);
+      const [A, Z, C, D] = HELP[S.hl], w = Math.max(clamp((Math.abs(m.lat) - 1) / 4.5, A, Z) * (hb ? 0.6 : 1), clamp(m.rk + 1.5, 0, 1) * 0.9);
+      if (m.rk > -1.2 && m.v > vl) {
+        thr = 0;
+        br = Math.max(br, 0.8);
+      }
       st = clamp(st * (1 - w * C) + au * w * D, -1, 1);
       if (S.hl > 1) {
         vl *= 0.92;
@@ -102,13 +118,60 @@ var _a;
     m.bh = bo;
     m.bt = Math.max(0, m.bt - d);
     const ny = m.bt > 0;
-    m.ny = ny;
+    m.ny = ny || m.rk > 0;
     if (ny && !br) thr = 1;
-    let top = ny ? 74 : 57;
-    if (off2) top = ny ? 34 : 17;
-    const ax = thr * (ny ? 38 : 19) * clamp(1 - (m.v / (top * 1.03)) ** 2, m.v > top ? -1 : 0, 1) - (m.v > top ? (m.v - top) * (off2 ? 2.6 : 1.3) : 0) - br * (m.v > 0.5 ? 35 : 9) - (thr || br ? 0 : 3) - (hb && m.v > 3 ? 7 : 0);
-    m.v = clamp(m.v + ax * d, br && !thr ? -7 : m.v < 0 ? -7 : 0, 76);
-    const gp = t.G * 1.24 * (off2 ? 0.6 : 1) * (br ? 1.16 : thr ? 0.96 : 1.05), lim = Math.min(1.9, gp / Math.max(9, Math.abs(m.v)) * (hb ? 1.6 : 1)), wr = -m.st * lim * clamp(m.v / 7, -1, 1);
+    if (m.rk > 0 && m.rk <= d && m.rx < 3) {
+      let k = 0;
+      for (let j = 0; j < 16; j++) k = Math.max(k, Math.abs(t.k[(m.i + j) % t.N]));
+      if (k > 0.011) {
+        m.rk += d;
+        m.rx += d;
+      }
+    }
+    m.rk = Math.max(-99, m.rk - d);
+    if (e > 6 && !m.fin && !R.solo) {
+      const gap = ahead() - m.prog;
+      m.cu += (clamp((gap - 35) / (t.L * 0.2), 0, 1) - m.cu) * Math.min(1, d * 0.8);
+      if (m.rk > 0) {
+        if (gap < t.L * 0.14) m.rk = Math.min(m.rk, 0.9);
+      } else if (gap > t.L * 0.28 && m.rk < -15 && e > 16) {
+        m.rk = 5;
+        m.rx = 0;
+        m.bt = 0;
+        shake = 0.7;
+        beep(140, 0.9);
+        beep(280, 0.8, 0.05);
+        beep(560, 0.7, 0.12);
+        beep(1120, 0.6, 0.22);
+        say("ROCKET!", 2200);
+      }
+      if (m.cu > 0.45 && m.ni < 1 && m.bt <= 0) {
+        m.cb += d;
+        if (m.cb > 9) {
+          m.cb = 0;
+          m.ni = 1;
+          beep(880, 0.12);
+          beep(1320, 0.16, 0.07);
+          say("Free boost!", 1100);
+        }
+      } else m.cb = 0;
+    } else m.cu = 0;
+    const tw = go2 && !m.fin && !off2 && towed(m);
+    m.tw = clamp(m.tw + (tw ? d / 0.55 : -d / 0.4), 0, 1);
+    if (m.tw == 1 && !m.ts) {
+      m.ts = 1;
+      if (performance.now() - tws > 5e3) {
+        tws = performance.now();
+        say("Slipstream!", 700);
+      }
+    } else if (m.tw == 0) m.ts = 0;
+    const rk = m.rk > 0;
+    let top = rk ? 82 : ny ? 74 : 57 + m.cu * 8 + m.tw * 6;
+    if (off2 && !rk) top = ny ? 34 : 17;
+    const ax = thr * (rk ? 60 : ny ? 38 : 19 + m.cu * 7 + m.tw * 5) * clamp(1 - (m.v / (top * 1.03)) ** 2, m.v > top ? -1 : 0, 1) - (m.v > top ? (m.v - top) * (off2 ? 2.6 : 1.3) : 0) - br * (m.v > 0.5 ? 33.2 : 9) - (thr || br ? 0 : 3) - (hb && m.v > 3 ? 7 : 0);
+    m.v = clamp(m.v + ax * d, br && !thr ? -7 : m.v < 0 ? -7 : 0, rk ? 82 : 76);
+    if (rk && m.rk < 1) m.v = Math.max(Math.min(m.v, Math.max(30, Math.min(50, vl))), m.v - 55 * d);
+    const gp = t.G * 1.3 * (1 + m.cu * 0.1) * (off2 ? 0.6 : 1) * (br ? 1.16 : thr ? 0.96 : 1.05), lim = Math.min(1.9, gp / Math.max(9, Math.abs(m.v)) * (hb ? 1.6 : 1)), wr = -m.st * lim * clamp(m.v / 7, -1, 1);
     m.w = (m.w || 0) + (wr - (m.w || 0)) * Math.min(1, d * (hb ? 7 : 11));
     m.h += m.w * d;
     const grab = (hb ? 2.1 : off2 ? 5 : 11) * (t.grip * 0.6 + 0.4);
@@ -117,8 +180,17 @@ var _a;
     m.slide = Math.abs(sl) * clamp(m.v / 12, 0, 1);
     m.v -= m.v * Math.abs(sl) * 0.32 * d;
     m.yaw += (sl * 0.55 - m.yaw) * Math.min(1, d * 8);
-    m.x += Math.sin(m.m) * m.v * d;
-    m.z += Math.cos(m.m) * m.v * d;
+    if (rk) {
+      const a = at(t, m.ls + m.v * d), l = m.lat * Math.exp(-2.2 * d);
+      m.x = a.x - Math.cos(a.h) * l;
+      m.z = a.z + Math.sin(a.h) * l;
+      m.h += wrapA(a.h - m.h) * Math.min(1, d * 9);
+      m.m = m.h;
+      m.w = 0;
+    } else {
+      m.x += Math.sin(m.m) * m.v * d;
+      m.z += Math.cos(m.m) * m.v * d;
+    }
     let q = near(t, m.x, m.z, m.i);
     if (Math.abs(q.lat) > EDGE) {
       const x = Math.sign(q.lat) * EDGE - q.lat;
@@ -129,7 +201,7 @@ var _a;
       m.v *= 1 - 0.5 * d;
       if (inw > 0.05 && m.v > 10) {
         if (m.hc <= 0) {
-          m.v *= 1 - clamp(inw * 1.35, 0.05, 0.55);
+          m.v *= 1 - clamp(inw * 1.28, 0.05, 0.52) * (1 - m.cu * 0.5);
           m.hc = 0.35;
           bump(inw * m.v / 14 + 0.2);
         }
@@ -152,7 +224,7 @@ var _a;
     if (off2 && m.v > 8) shake = Math.max(shake, 0.22);
     const hit = (x, z, v) => {
       const dx = m.x - x, dz = m.z - z, l = Math.hypot(dx, dz);
-      if (l < 2.7 && l > 0.01) {
+      if (l < 2.7 && l > 0.01 && !(m.rk > 0)) {
         bump(Math.abs(m.v - v) / 16 + 0.2);
         m.x += dx / l * (2.7 - l) * 0.7;
         m.z += dz / l * (2.7 - l) * 0.7;
@@ -656,7 +728,7 @@ var _a;
     if (scr == "me") h = sheet("Driver and steering", `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div><div class="row nw">${wsvg("dial")}<p class="note">${tmsg || (S.ctl == "tilt" ? "Hold the phone sideways and twist it like a steering wheel." : "Drag the wheel with your left thumb, or tap Twist the phone and it sets everything up for you.")}</p></div><div class="seg">${btn("tilt", "Twist the phone (most fun)", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">The line turns yellow, then red, when you need to brake.</p><p class="lbl">Driving help</p>${seg("hl", ["A little", "Normal", "Steer and brake"], S.hl)}<p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${btn("back", "Done", "hot")}`);
     if (scr == "setup") h = sheet("Set up a race", `<button data-a="mode" data-v="3" class="cup" aria-pressed="${S.mode == 3}"><b>3-race cup</b><small>All three tracks, 5 laps each, points after each race</small></button><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${btn("all", "Start for everyone", "hot")}${btn("solo", "Practise on my own")}<div id="live"></div><div class="row">${btn("to", "Driver and steering", "", "me")}${btn("tog", `Sound ${S.mute ? "off" : "on"}`, "", "mute")}${navigator.vibrate ? btn("tog", `Vibration ${S.vib ? "on" : "off"}`, "", "vib") : ""}</div>`);
     if (scr == "code") h = sheet("Join a race", `<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Race code" autocomplete="off">${msg ? `<p class="err">${msg}</p>` : ""}${btn("join", "Drive", "hot")}${btn("watch", "Watch on this screen")}<div id="live"></div>`);
-    if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><p class="tvp">Scan to join, or type <b style="letter-spacing:.15em">${window.PARTY ? PARTY.code : ""}</b>. When everyone's in, start the race.</p><div id="live"></div><div class="row">${btn("tvstart", "Start the 3-race cup", "hot")}${window.PARTY ? btn("mv", "Back to the lobby") : btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
+    if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><p class="tvp">Scan to join, or type <b style="letter-spacing:.15em">${window.PARTY ? PARTY.code : ""}</b>. When everyone's in, start the race.</p><p class="note">Tuck in behind a car for a slipstream. Fall a long way back and a rocket comes to get you.</p><div id="live"></div><div class="row">${btn("tvstart", "Start the 3-race cup", "hot")}${window.PARTY ? btn("mv", "Back to the lobby") : btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
     if (scr == "results") {
       const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode == 3, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over2 = cup && !nx;
       h = sheet(over2 ? ((_a2 = T[0]) == null ? void 0 : _a2.me) ? "You win the cup!" : `${esc(((_b = T[0]) == null ? void 0 : _b.n) || "Nobody")} wins the cup!` : R.watch ? `${R.t.n}: ${esc(((_c = f[0]) == null ? void 0 : _c.n) || "nobody")} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${nx && !R.solo ? `<div class="row"><p id="next" class="nxt" style="flex:1"></p>${btn("skipnext", "Start next race now", "hot")}</div>` : ""}${R.solo && nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : ""}${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch && pi ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? "" : btn("solo", "Go again", "hot") : nx ? "" : btn("all", "Start another for everyone", "hot") + (window.PARTY ? btn("mv", "Everyone back to the lobby") : "")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
@@ -946,6 +1018,8 @@ var _a;
             o.at = performance.now();
           }
           Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, race: num(d.r, 0, 999999), cs: d.cs && Array.isArray(d.cs.t) ? { id: d.cs.id, n: num(d.cs.n, 0, 3), t: d.cs.t.slice(0, 30).filter(Array.isArray).map((x2) => [String(x2[0]), String(x2[1]).slice(0, 12), Math.floor(num(x2[2], 0, 15)), num(x2[3], 0, 999), num(x2[4], 0, 9)]) } : null });
+          if (d.rk && !o.rkt && R.watch && same(o)) say(o.n + " is on a rocket!", 1800);
+          o.rkt = !!d.rk;
           if (o.race && Array.isArray(d.q)) {
             const c2 = cut(o.race);
             for (let i = 0; i < 3; i++) {
@@ -981,6 +1055,7 @@ var _a;
       if (R.me) {
         const m = R.me;
         Object.assign(k, { x: +m.x.toFixed(2), z: +m.z.toFixed(2), h: +wrapA(m.h + m.yaw).toFixed(3), v: +m.v.toFixed(1), s: +m.prog.toFixed(1), f: m.fin || 0, t: +m.st.toFixed(2) });
+        if (m.rk > 0) k.rk = 1;
       } else {
         k.w = 1;
         if (scr == "results" && R.mode == 3 && S.cup) k.cs = { id: S.cup.id, n: S.cup.done.length, t: Object.entries(S.cup.tab).map(([a, x]) => [a, x.n, x.av, x.p, x.w]) };
@@ -1053,9 +1128,17 @@ var _a;
   const cl = { x: 0, y: 9, z: 0, lx: 0, ly: 0, lz: 0, h: 0 };
   let shot = { k: "chase", f: 0, t: 0 };
   const clock = () => (Date.now() - R.t0) / 1e3;
+  const byGrid = (a, b) => {
+    const p = (u) => R.ix && S.cup.tab[u] ? S.cup.tab[u].p : 0, h = (u) => {
+      let x = R.code * 7 + R.ix * 131;
+      for (let i = 0; i < u.length; i++) x = (x * 31 + u.charCodeAt(i)) % 1000003;
+      return x;
+    };
+    return p(a) - p(b) || h(a) - h(b) || (a < b ? -1 : 1);
+  };
   const attract = () => begin2({ attract: 1, mode: S.mode < 3 ? S.mode : S.track % 3, lvl: 1, bots: 2, start: Date.now() - 2e4, code: 0 }, false);
   let shake = 0;
-  let hapL = null, bumpAt = 0;
+  let hapL = null, bumpAt = 0, tws = 0;
   const tick = () => {
     try {
       if (!hapL) {
@@ -1086,7 +1169,7 @@ var _a;
     }
     beep(150, 0.12);
   };
-  const HELP = [[0.1, 0.8, 0.5, 1], [0.4, 1, 0.65, 1.28], [0.5, 1, 0.75, 1.4]];
+  const HELP = [[0.1, 0.84, 0.53, 1.05], [0.42, 1, 0.69, 1.34], [0.52, 1, 0.78, 1.46]];
   const bump = (k) => {
     const n = performance.now();
     if (n - bumpAt < 320) return;
@@ -1105,6 +1188,27 @@ var _a;
     if (!S.vib) return;
     if (navigator.vibrate) navigator.vibrate(k > 0.55 ? [80, 30, 70] : Math.round(35 + k * 50));
     else for (let i = 0; i < (k > 0.55 ? 3 : 1); i++) setTimeout(tick, i * 70);
+  };
+  const ahead = () => {
+    let s = 0, k = 0;
+    for (const p of peers.values()) if (same(p)) {
+      k = 1;
+      s = Math.max(s, p.f ? R.laps * R.t.L : p.s);
+    }
+    if (!k) for (const b of R.bots) s = Math.max(s, b.s);
+    return Math.min(s, R.laps * R.t.L);
+  };
+  const towed = (m) => {
+    if (m.v < 22) return 0;
+    const q = (x, z, v) => {
+      const dx = x - m.x, dz = z - m.z;
+      if (dx * dx + dz * dz > 700 || v < 15) return 0;
+      const f = dx * Math.sin(m.h) + dz * Math.cos(m.h), l = dx * Math.cos(m.h) - dz * Math.sin(m.h);
+      return f > 3.2 && f < 25 && Math.abs(l) < 2.1;
+    };
+    for (const b of R.bots) if (q(b.x, b.z, b.v || 0)) return 1;
+    for (const p of peers.values()) if (same(p) && !p.f && q(p.x, p.z, p.v)) return 1;
+    return 0;
   };
   let sayT = 0;
   const say = (s, ms) => {
