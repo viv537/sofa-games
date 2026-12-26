@@ -102,7 +102,7 @@ const TR = [
     peak: 16186111,
     p: [[0, 0, 0], [66, -20, 1], [134, -52, 4], [200, -22, 8], [196, 48, 10], [134, 66, 9], [128, 124, 7], [174, 176, 4], [116, 226, 2], [52, 190, 3], [50, 120, 6], [-8, 86, 8], [-54, 130, 8], [-52, 196, 5], [-116, 226, 2], [-168, 176, 1], [-122, 120, 3], [-170, 60, 5], [-150, -8, 3], [-78, -14, 1]]
   },
-  /* the two drifting tracks: long round bends that are quicker sideways */
+  /* the two drifting tracks: long round bends with room to slide */
   {
     n: "Neon Harbour",
     d: "City lights, big round bends to slide",

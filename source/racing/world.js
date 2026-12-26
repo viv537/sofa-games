@@ -14,7 +14,7 @@ const TR=[
  grass:[0x666a34,0x8f7f3e],rock:0x6f6158,peak:0x8a7468,p:[[0,0,0],[80,4,0],[146,-34,3],[212,-2,8],[204,72,12],[138,86,13],[112,142,10],[158,202,6],[104,250,3],[36,226,5],[22,158,9],[-44,128,12],[-96,176,10],[-160,146,6],[-148,74,3],[-86,48,1],[-72,-6,0]]},
 {n:'Glacier Pass',d:'Snowy mountains, slippery corners',c:'#bfe0ff',sun:[-.4,.5,-.6],sc:0xfff3e2,si:1.9,hemi:[0xa9ccf5,0xb8c8dd,.8],zen:'#1f62b8',hor:'#cfe3f5',cloud:.42,ccol:[255,255,255],rough:.55,grip:.74,
  grass:[0xdfe8f2,0xf4f8ff],rock:0x6a7078,peak:0xf6faff,p:[[0,0,0],[66,-20,1],[134,-52,4],[200,-22,8],[196,48,10],[134,66,9],[128,124,7],[174,176,4],[116,226,2],[52,190,3],[50,120,6],[-8,86,8],[-54,130,8],[-52,196,5],[-116,226,2],[-168,176,1],[-122,120,3],[-170,60,5],[-150,-8,3],[-78,-14,1]]},
-/* the two drifting tracks: long round bends that are quicker sideways */
+/* the two drifting tracks: long round bends with room to slide */
 {n:'Neon Harbour',d:'City lights, big round bends to slide',c:'#ff6fd8',sun:[-.5,.55,.45],sc:0xb4bcff,si:1.15,hemi:[0x8f9be8,0x5a4470,1.15],zen:'#0a0d2c',hor:'#4a2a6e',cloud:.3,ccol:[84,60,120],rough:.4,grip:.92,drift:1,sea:1,city:1,hl:5,rg:10,glow:.35,smoke:0xffa6ec,
  grass:[0x2d3146,0x3a3a56],rock:0x40445c,peak:0x4c5070,p:[[0,0,0],[70,0,0],[133,0,1],[159,8,1],[175,31,1],[173,59,1],[154,79,1],[127,83,1],[86,92,2],[52,122,2],[42,171,3],[50,201,3],[35,229,3],[7,240,3],[-22,230,3],[-37,203,3],[-31,173,3],[-50,134,2],[-82,104,2],[-125,98,1],[-156,95,1],[-175,70,1],[-168,39,1],[-141,24,1],[-84,4,0]]},
 {n:'Red Canyon',d:'Desert hairpins, dust and cactus',c:'#ff8a5c',sun:[.45,.62,.5],sc:0xfff0d6,si:2.3,hemi:[0xb4d2f0,0xb06a48,.8],zen:'#2272c4',hor:'#f2d6b8',cloud:.34,ccol:[255,248,238],rough:.9,grip:.86,drift:1,mesa:1,rg:50,smoke:0xe9b98a,
