@@ -101,8 +101,59 @@ const TR = [
     rock: 6975608,
     peak: 16186111,
     p: [[0, 0, 0], [66, -20, 1], [134, -52, 4], [200, -22, 8], [196, 48, 10], [134, 66, 9], [128, 124, 7], [174, 176, 4], [116, 226, 2], [52, 190, 3], [50, 120, 6], [-8, 86, 8], [-54, 130, 8], [-52, 196, 5], [-116, 226, 2], [-168, 176, 1], [-122, 120, 3], [-170, 60, 5], [-150, -8, 3], [-78, -14, 1]]
+  },
+  /* the two drifting tracks: long round bends that are quicker sideways */
+  {
+    n: "Neon Harbour",
+    d: "City lights, big round bends to slide",
+    c: "#ff6fd8",
+    sun: [-0.5, 0.55, 0.45],
+    sc: 11844863,
+    si: 1.15,
+    hemi: [9411560, 5915760, 1.15],
+    zen: "#0a0d2c",
+    hor: "#4a2a6e",
+    cloud: 0.3,
+    ccol: [84, 60, 120],
+    rough: 0.4,
+    grip: 0.92,
+    drift: 1,
+    sea: 1,
+    city: 1,
+    hl: 5,
+    rg: 10,
+    glow: 0.35,
+    smoke: 16754412,
+    grass: [2961734, 3816022],
+    rock: 4211804,
+    peak: 5001328,
+    p: [[0, 0, 0], [70, 0, 0], [133, 0, 1], [159, 8, 1], [175, 31, 1], [173, 59, 1], [154, 79, 1], [127, 83, 1], [86, 92, 2], [52, 122, 2], [42, 171, 3], [50, 201, 3], [35, 229, 3], [7, 240, 3], [-22, 230, 3], [-37, 203, 3], [-31, 173, 3], [-50, 134, 2], [-82, 104, 2], [-125, 98, 1], [-156, 95, 1], [-175, 70, 1], [-168, 39, 1], [-141, 24, 1], [-84, 4, 0]]
+  },
+  {
+    n: "Red Canyon",
+    d: "Desert hairpins, dust and cactus",
+    c: "#ff8a5c",
+    sun: [0.45, 0.62, 0.5],
+    sc: 16773334,
+    si: 2.3,
+    hemi: [11850480, 11561544, 0.8],
+    zen: "#2272c4",
+    hor: "#f2d6b8",
+    cloud: 0.34,
+    ccol: [255, 248, 238],
+    rough: 0.9,
+    grip: 0.86,
+    drift: 1,
+    mesa: 1,
+    rg: 50,
+    smoke: 15317386,
+    grass: [11822652, 13405272],
+    rock: 9847846,
+    peak: 11821114,
+    p: [[0, 0, 0], [60, -4, 0], [118, 0, 1], [162, 20, 3], [166, 58, 4], [126, 78, 5], [70, 68, 6], [14, 62, 6], [-32, 80, 7], [-40, 118, 8], [-2, 140, 8], [52, 132, 7], [106, 130, 8], [152, 150, 10], [156, 192, 12], [116, 216, 12], [60, 216, 10], [4, 206, 8], [-56, 216, 7], [-118, 206, 6], [-158, 160, 5], [-146, 108, 3], [-112, 68, 2], [-128, 22, 1], [-104, -12, 0], [-58, -10, 0]]
   }
 ];
+TR[0].sea = 1;
 const W = 8.5, EDGE = 12.6, DS = 3;
 TR.forEach((t, ti) => {
   const cv = new THREE.CatmullRomCurve3(t.p.map((p) => new THREE.Vector3(p[0] * 1.12, p[2] * 1.3, p[1] * 1.12)), true, "centripetal");
@@ -178,9 +229,13 @@ const ground = (ti, x, z) => {
     }
   }
   const d = Math.sqrt(bd), ry = t.pt[b].y, far = Math.hypot(x - t.mid[0], z - t.mid[1]);
-  let h = mix(ry - 0.75, ry * 0.55 + (fbm(x / 62 + 9 * ti, z / 62) - 0.45) * (ti == 2 ? 30 : 24), sst(14, 75, d));
-  h += sst(60, 240, d) * sst(150, 400, far) * ridge(x / 210 + ti * 5, z / 210) * [70, 95, 170][ti];
-  if (!ti) h = mix(h, -22, sst(52, 120, -z + vn(x / 40, 3) * 22));
+  let h = mix(ry - 0.75, ry * 0.55 + (fbm(x / 62 + 9 * ti, z / 62) - 0.45) * (t.hl || (ti == 2 ? 30 : 24)), sst(14, 75, d));
+  h += sst(60, 240, d) * sst(150, 400, far) * ridge(x / 210 + ti * 5, z / 210) * (t.rg || [70, 95, 170][ti]);
+  if (t.mesa) {
+    const q = vn(x / 95 + 40, z / 95 + 7);
+    h += sst(30, 60, d) * (sst(0.47, 0.54, q) * 24 + sst(0.63, 0.69, q) * 22);
+  }
+  if (t.sea) h = mix(h, -22, sst(52, 120, -z + vn(x / 40, 3) * 22));
   return [h, d];
 };
 const cvs = (w, h, f) => {
@@ -211,7 +266,7 @@ const grain = (g, w, h, a, sz = 1) => {
   g.putImageData(d, 0, 0);
 };
 const roadTex = (ti) => cvs(512, 512, (g, w, h) => {
-  g.fillStyle = ["#56555a", "#454248", "#5b626c"][ti];
+  g.fillStyle = ["#56555a", "#454248", "#5b626c", "#3a3a48", "#7d6858"][ti];
   g.fillRect(0, 0, w, h);
   for (const x of [0.2, 0.36, 0.64, 0.8]) {
     const l = g.createLinearGradient((x - 0.07) * w, 0, (x + 0.07) * w, 0);
@@ -239,10 +294,11 @@ const roadTex = (ti) => cvs(512, 512, (g, w, h) => {
   g.fillRect(w * 0.035, 0, 8, h);
   g.fillRect(w * 0.965 - 8, 0, 8, h);
   g.fillRect(w / 2 - 4, 0, 8, h * 0.46);
-  if (ti == 2) {
+  const ed = [, , "240,246,255", , "206,138,88"][ti];
+  if (ed) {
     for (let i = 0; i < 1500; i++) {
       const s = Math.random() < 0.5, x = s ? Math.random() ** 2 * w * 0.13 : w - Math.random() ** 2 * w * 0.13;
-      g.fillStyle = `rgba(240,246,255,${Math.random() * 0.6})`;
+      g.fillStyle = `rgba(${ed},${Math.random() * 0.6})`;
       g.fillRect(x, Math.random() * h, 3 + Math.random() * 7, 2 + Math.random() * 4);
     }
   }
@@ -322,6 +378,68 @@ const tuft = (cols) => cvs(128, 64, (g, w, h) => {
     g.stroke();
   }
 });
+const cactus = () => cvs(128, 256, (g) => {
+  const seg = (x, y0, y1, w) => {
+    const l = g.createLinearGradient(x - w, 0, x + w, 0);
+    l.addColorStop(0, "#7ea35a");
+    l.addColorStop(0.45, "#557a3c");
+    l.addColorStop(1, "#2c4424");
+    g.strokeStyle = l;
+    g.lineWidth = w * 2;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(x, y0);
+    g.lineTo(x, y1);
+    g.stroke();
+    g.strokeStyle = "rgba(20,36,14,.4)";
+    g.lineWidth = 1.6;
+    for (let k = -2; k < 3; k++) {
+      g.beginPath();
+      g.moveTo(x + k * w * 0.38, y0);
+      g.lineTo(x + k * w * 0.38, y1);
+      g.stroke();
+    }
+  };
+  const arm = (x, y, top, w) => {
+    g.strokeStyle = "#4a6c34";
+    g.lineWidth = w * 2;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(64, y);
+    g.lineTo(x, y);
+    g.stroke();
+    seg(x, y, top, w);
+  };
+  arm(26, 150, 96, 9);
+  arm(102, 124, 62, 9);
+  seg(64, 262, 30, 15);
+});
+const winTex = (k) => cvs(128, 256, (g, w, h) => {
+  const R = rng(k * 31 + 4);
+  g.fillStyle = ["#141626", "#1a1424", "#10202c"][k];
+  g.fillRect(0, 0, w, h);
+  const C = [["#ffd58a", "#ffe9bd", "#ffb765"], ["#ff9fe0", "#ffd58a", "#b9a2ff"], ["#8fe8ff", "#e2f6ff", "#ffd58a"]][k];
+  for (let y = 8; y < h - 8; y += 16) for (let x = 10; x < w - 10; x += 14) {
+    const a = R();
+    g.fillStyle = a < 0.46 ? "rgba(70,80,120,.35)" : C[Math.floor(R() * 3)];
+    g.globalAlpha = a < 0.46 ? 1 : 0.45 + R() * 0.55;
+    g.fillRect(x, y, 9, 10);
+  }
+  g.globalAlpha = 1;
+});
+const signTex = (txt, c, b) => cvs(256, 96, (g, w, h) => {
+  g.fillStyle = b;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = c;
+  g.lineWidth = 7;
+  g.shadowColor = c;
+  g.shadowBlur = 16;
+  g.strokeRect(10, 10, w - 20, h - 20);
+  g.fillStyle = c;
+  g.font = 'italic 800 52px Archivo,"Arial Black",sans-serif';
+  g.textAlign = "center";
+  g.fillText(txt, w / 2, 66, w - 44);
+});
 const skyTex = (t) => cvs(1024, 512, (g, w, h) => {
   const d = g.createImageData(w, h), p = d.data, Z = new THREE.Color(t.zen), H = new THREE.Color(t.hor), S = new THREE.Vector3(...t.sun).normalize(), sc = new THREE.Color(t.sc);
   for (let y = 0; y < h; y++) {
@@ -337,7 +455,7 @@ const skyTex = (t) => cvs(1024, 512, (g, w, h) => {
       }
       const a = x / w * 2 * PI, X = -Math.cos(a) * ce, Zz = Math.sin(a) * ce, m = Math.pow(clamp(sy, 0, 1), 0.52);
       let r = mix(H.r, Z.r, m) * 255, gg = mix(H.g, Z.g, m) * 255, b = mix(H.b, Z.b, m) * 255;
-      const ds = clamp(X * S.x + sy * S.y + Zz * S.z, 0, 1), gl = Math.pow(ds, 8) * 0.42 + Math.pow(ds, 60) * 0.5;
+      const ds = clamp(X * S.x + sy * S.y + Zz * S.z, 0, 1), gl = (Math.pow(ds, 8) * 0.42 + Math.pow(ds, 60) * 0.5) * (t.glow || 1);
       r += sc.r * 255 * gl;
       gg += sc.g * 240 * gl;
       b += sc.b * 215 * gl;
@@ -361,6 +479,14 @@ const skyTex = (t) => cvs(1024, 512, (g, w, h) => {
     }
   }
   g.putImageData(d, 0, 0);
+  if (t.city) {
+    const R = rng(9);
+    for (let i = 0; i < 620; i++) {
+      g.fillStyle = `rgba(${215 + R() * 40},${220 + R() * 35},255,${0.25 + R() * 0.7})`;
+      const z = R() < 0.12 ? 2 : 1;
+      g.fillRect(R() * w, Math.pow(R(), 0.8) * h * 0.44, z, z);
+    }
+  }
 });
 const crowdTex = () => cvs(512, 128, (g, w, h) => {
   g.fillStyle = "#2b2d35";
@@ -483,7 +609,7 @@ function makeWorld(ti, ren, ncar, q) {
   sc.add(sun);
   {
     const nx = best ? 150 : 112, nz = best ? 140 : 104, x0 = t.mid[0] - 560, z0 = t.mid[1] - 540, sx = 1120 / nx, sz = 1080 / nz, P = [], U = [], C = [], I = [], H = [];
-    const ga = lc(t.grass[0]), gb = lc(t.grass[1]), rk = lc(t.rock), pk2 = lc(t.peak), sand = lc(13481098), c = new THREE.Color();
+    const ga = lc(t.grass[0]), gb = lc(t.grass[1]), rk = lc(t.rock), pk2 = lc(t.peak), sand = lc(13481098), band = lc(15117948), c = new THREE.Color();
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
       const x = x0 + i * sx, z = z0 + j * sz, [h, d] = ground(ti, x, z);
       H.push(h);
@@ -495,7 +621,10 @@ function makeWorld(ti, ren, ncar, q) {
       c.copy(ga).lerp(gb, clamp(fbm(x / 28, z / 28) * 1.7 - 0.35, 0, 1));
       c.lerp(rk, sst(0.42, 0.85, sl));
       c.lerp(pk2, sst(ti == 2 ? 25 : 55, ti == 2 ? 60 : 95, y) * (1 - sst(0.9, 1.5, sl) * 0.7));
-      if (!ti) c.lerp(sand, 1 - sst(-3.5, -0.6, y));
+      if (t.mesa && y > 5) {
+        c.lerp(band, (0.5 + 0.5 * Math.sin(y * 0.62 + fbm(x / 40, z / 40) * 3)) * 0.55 * sst(5, 12, y));
+      }
+      if (ti == 0) c.lerp(sand, 1 - sst(-3.5, -0.6, y));
       const s = 0.78 + fbm(x / 11, z / 11, 3) * 0.5;
       C.push(c.r * s, c.g * s, c.b * s);
     }
@@ -522,7 +651,7 @@ function makeWorld(ti, ren, ncar, q) {
     }), 1, 1));
     add(g, new THREE.MeshLambertMaterial({ map: gt, vertexColors: true }));
   }
-  if (!ti) {
+  if (t.sea) {
     const nt = keep(cvs(256, 256, (g, w2, h) => {
       const d = g.createImageData(w2, h), H = (x, y) => {
         const u = x / w2 * 2 * PI, v = y / h * 2 * PI;
@@ -540,7 +669,7 @@ function makeWorld(ti, ren, ncar, q) {
     const n = keep(new THREE.CanvasTexture(nt));
     n.wrapS = n.wrapT = THREE.RepeatWrapping;
     n.repeat.set(110, 110);
-    const w = add(new THREE.PlaneGeometry(2600, 2600).rotateX(-PI / 2).translate(0, -4.6, 0), new THREE[best ? "MeshStandardMaterial" : "MeshPhongMaterial"](!best ? { color: lc(1924986), specular: lc(13217930), shininess: 60, normalMap: n, normalScale: new THREE.Vector2(0.4, 0.4) } : { color: lc(1002083), roughness: 0.16, metalness: 0.1, envMap: t.env, envMapIntensity: 0.9, normalMap: n, normalScale: new THREE.Vector2(0.45, 0.45) }));
+    const w = add(new THREE.PlaneGeometry(2600, 2600).rotateX(-PI / 2).translate(0, -4.6, 0), new THREE[best ? "MeshStandardMaterial" : "MeshPhongMaterial"](!best ? { color: lc(ti ? 1186376 : 1924986), specular: lc(ti ? 11559120 : 13217930), shininess: 60, normalMap: n, normalScale: new THREE.Vector2(0.4, 0.4) } : { color: lc(ti ? 725558 : 1002083), roughness: 0.16, metalness: 0.1, envMap: t.env, envMapIntensity: 0.9, normalMap: n, normalScale: new THREE.Vector2(0.45, 0.45) }));
     sc.userData.sea = n;
   }
   const rib = (l0, y0, l1, y1, vs2, mat, f, u0 = 0, u1 = 1) => {
@@ -560,10 +689,10 @@ function makeWorld(ti, ren, ncar, q) {
     return add(g, mat);
   };
   const vs = t.L / Math.round(t.L / 16);
-  const rm = !best ? new THREE.MeshPhongMaterial({ map: keep(tex(roadTex(ti), 1, 1)), shininess: ti == 1 ? 46 : 18, specular: lc([2762274, 9067066, 5923952][ti]), side: THREE.FrontSide }) : new THREE.MeshStandardMaterial({ map: keep(tex(roadTex(ti), 1, 1)), roughness: t.rough, metalness: 0, envMap: t.env, envMapIntensity: ti == 1 ? 0.75 : 0.5 });
+  const rm = !best ? new THREE.MeshPhongMaterial({ map: keep(tex(roadTex(ti), 1, 1)), shininess: ti == 1 ? 46 : t.city ? 40 : 18, specular: lc([2762274, 9067066, 5923952, 6967456, 2760728][ti]), side: THREE.FrontSide }) : new THREE.MeshStandardMaterial({ map: keep(tex(roadTex(ti), 1, 1)), roughness: t.rough, metalness: 0, envMap: t.env, envMapIntensity: ti == 1 || t.city ? 0.75 : 0.5 });
   rib(-W, 0.05, W, 0.05, vs, rm);
   const gv = new THREE.MeshLambertMaterial({ map: keep(tex(cvs(128, 128, (g, w, h) => {
-    g.fillStyle = ["#9a8260", "#6f5a41", "#dfe8f3"][ti];
+    g.fillStyle = ["#9a8260", "#6f5a41", "#dfe8f3", "#434760", "#c27c4e"][ti];
     g.fillRect(0, 0, w, h);
     grain(g, w, h, 46, 2);
   }), 1, 1)), side: THREE.DoubleSide });
@@ -738,8 +867,8 @@ function makeWorld(ti, ren, ncar, q) {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3));
     return g;
   };
-  const kinds = [[[palm(), 5.5, 11], [leafy(["#2a3a18", "#3f5522", "#56702c", "#748a3a", "#94a04c"], "#5a4634"), 9, 9]], [[leafy(["#5a1f12", "#8a2f16", "#b5481c", "#d66a24", "#eb9234"], "#3a2a22"), 10, 10], [leafy(["#6a4a14", "#94691a", "#bd8a22", "#dba932", "#efc650"], "#40302a!"), 9, 9], [pine(0), 6, 12]], [[pine(1), 6.4, 13], [pine(1), 4.4, 8.5]]][ti];
-  const sp = kinds.map(() => []), rocks = [], tw = low ? 260 : best ? 620 : 480;
+  const kinds = [[[palm(), 5.5, 11], [leafy(["#2a3a18", "#3f5522", "#56702c", "#748a3a", "#94a04c"], "#5a4634"), 9, 9]], [[leafy(["#5a1f12", "#8a2f16", "#b5481c", "#d66a24", "#eb9234"], "#3a2a22"), 10, 10], [leafy(["#6a4a14", "#94691a", "#bd8a22", "#dba932", "#efc650"], "#40302a!"), 9, 9], [pine(0), 6, 12]], [[pine(1), 6.4, 13], [pine(1), 4.4, 8.5]], [[palm(), 5, 10]], [[cactus(), 3.1, 6.2], [cactus(), 2, 3.6], [tuft(["#9a7a44", "#c09a58", "#6e5a34", "#d8b878"]), 4.2, 2.1]]][ti];
+  const sp = kinds.map(() => []), rocks = [], tw = t.city ? 90 : low ? 260 : best ? 620 : 480;
   for (let q2 = 0; q2 < 5200; q2++) {
     const i = Math.floor(R() * t.N), p = t.pt[i], g = t.tan[i], l = (R() < 0.5 ? -1 : 1) * (20 + Math.pow(R(), 1.7) * 105), x = p.x - g.z * l + (R() - 0.5) * 8, z = p.z + g.x * l + (R() - 0.5) * 8;
     if (vn(x / 34, z / 34) < 0.36) continue;
@@ -748,14 +877,14 @@ function makeWorld(ti, ren, ncar, q) {
     const near0 = (x - s0.x) ** 2 + (z - s0.z) ** 2;
     if (near0 < 95 * 95 && d < 36) continue;
     if (R() < 0.13) {
-      if (rocks.length < 130) rocks.push([x, y, z, R(), R()]);
+      if (rocks.length < (t.city ? 0 : 130)) rocks.push([x, y, z, R(), R()]);
       continue;
     }
     const k = Math.floor(Math.pow(R(), 1.5) * kinds.length);
     if (sp.reduce((a, b) => a + b.length, 0) < tw) sp[k].push([x, y, z, R(), R()]);
   }
   kinds.forEach((k, i) => {
-    const o = inst(cross(k[1], k[2]), bill(new THREE.MeshBasicMaterial({ map: keep(tex(k[0])), alphaTest: 0.42, color: lc([16773336, 16769740, 15922943][ti]) })), sp[i], (o2, p) => {
+    const o = inst(cross(k[1], k[2]), bill(new THREE.MeshBasicMaterial({ map: keep(tex(k[0])), alphaTest: 0.42, color: lc([16773336, 16769740, 15922943, 9078480, 16773856][ti]) })), sp[i], (o2, p) => {
       const s = 0.72 + p[3] * 0.7;
       o2.position.set(p[0], p[1] - 0.5, p[2]);
       o2.scale.set(s, s * (0.9 + p[4] * 0.25), s);
@@ -779,7 +908,7 @@ function makeWorld(ti, ren, ncar, q) {
     o.scale.set(s * 1.3, s, s);
     o.rotation.y = p[4] * 6;
   });
-  if (!low) {
+  if (!low && !t.city) {
     const tf = [];
     for (let i = 0; i < (best ? 1700 : 800); i++) {
       const j = Math.floor(R() * t.N), p = t.pt[j], g = t.tan[j], l = (R() < 0.5 ? -1 : 1) * (EDGE + 0.9 + Math.pow(R(), 1.6) * 13), x = p.x - g.z * l, z = p.z + g.x * l, q2 = near(t, x, z, -1);
@@ -789,11 +918,132 @@ function makeWorld(ti, ren, ncar, q) {
       const a = Math.abs(l);
       tf.push([x, Math.max(y, a < 18.5 ? p.y - 0.3 - Math.max(0, a - 13.1) * 0.24 : -99), z, R()]);
     }
-    inst(cross(1.7, 0.85), bill(new THREE.MeshBasicMaterial({ map: keep(tex(tuft([["#5f7a33", "#86893f", "#a89a50", "#4a6228"], ["#7a6a2c", "#a87a30", "#5c5424", "#c08a3a"], ["#c8d4e2", "#9a9a80", "#eef4fb", "#7f8468"]][ti]))), alphaTest: 0.4 })), tf, (o, p) => {
+    inst(cross(1.7, 0.85), bill(new THREE.MeshBasicMaterial({ map: keep(tex(tuft([["#5f7a33", "#86893f", "#a89a50", "#4a6228"], ["#7a6a2c", "#a87a30", "#5c5424", "#c08a3a"], ["#c8d4e2", "#9a9a80", "#eef4fb", "#7f8468"], , ["#c09a58", "#8a6a3a", "#d8b878", "#9c5a34"]][ti]))), alphaTest: 0.4 })), tf, (o, p) => {
       const s = 0.6 + p[3] * 0.8;
       o.position.set(p[0], p[1] - 0.06, p[2]);
       o.scale.set(s, s, s);
       o.rotation.y = p[3] * 20;
+    });
+  }
+  const glowT = () => keep(tex(cvs(64, 64, (g) => {
+    const l = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+    l.addColorStop(0, "rgba(255,255,255,.95)");
+    l.addColorStop(0.4, "rgba(255,255,255,.34)");
+    l.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = l;
+    g.fillRect(0, 0, 64, 64);
+  }))), lit = (c, k = 1.6) => new THREE.MeshBasicMaterial({ color: lc(c).multiplyScalar(k), side: THREE.DoubleSide });
+  if (t.city) {
+    const bg = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    {
+      const u = bg.attributes.uv;
+      for (let i = 8; i < 16; i++) u.setXY(i, 4e-3, 4e-3);
+    }
+    const B = [[], [], []], all = [];
+    for (let q2 = 0; q2 < 4200 && all.length < (low ? 80 : best ? 170 : 130); q2++) {
+      const i = Math.floor(R() * t.N), p = t.pt[i], g = t.tan[i], w = 11 + R() * 13, dp = 11 + R() * 13, far = Math.pow(R(), 1.3), l = (R() < 0.5 ? -1 : 1) * (27 + far * 125 + w * 0.5), x = p.x - g.z * l, z = p.z + g.x * l, rr = Math.hypot(w, dp) / 2;
+      const [y, d] = ground(ti, x, z);
+      if (d < 21 + rr || y < -3) continue;
+      if ((x - s0.x) ** 2 + (z - s0.z) ** 2 < 100 * 100 && d < 44 + rr) continue;
+      if (all.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + rr + 1)) continue;
+      all.push([x, z, rr]);
+      const h = 11 + Math.pow(R(), 2.1) * (30 + far * 66);
+      B[h < 20 ? 0 : h < 38 ? 1 : 2].push([x, y - 2, z, g.h, w, dp, h, R()]);
+    }
+    B.forEach((l, k) => {
+      const x = keep(tex(winTex(k), 2, [0.55, 1, 1.9][k]));
+      const o = inst(bg, new THREE.MeshBasicMaterial({ map: x }), l, (o2, p) => {
+        o2.position.set(p[0], p[1], p[2]);
+        o2.rotation.y = p[3];
+        o2.scale.set(p[4], p[6], p[5]);
+      });
+      if (o) l.forEach((p, i) => o.setColorAt(i, new THREE.Color().setScalar(0.7 + p[7] * 0.55)));
+    });
+    const rf = [...B[1], ...B[2]], ro = inst(box, lit(16777215, 1.5), rf, (o, p) => {
+      o.position.set(p[0], p[1] + p[6], p[2]);
+      o.rotation.y = p[3];
+      o.scale.set(p[4] + 0.5, 0.7, p[5] + 0.5);
+    });
+    inst(box, lam(2303546), rf, (o, p) => {
+      o.position.set(p[0], p[1] + p[6] + 0.08, p[2]);
+      o.rotation.y = p[3];
+      o.scale.set(p[4] - 0.5, 0.8, p[5] - 0.5);
+    });
+    if (ro) rf.forEach((p, i) => ro.setColorAt(i, lc([16727988, 2414335, 10120191, 16756782][i % 4])));
+    for (const [s, c] of [[-1, 16723880], [1, 2085119]]) {
+      const l = s * (EDGE + 0.55);
+      rib(l, 0.95, l, 1.2, 4, lit(c, 1.7));
+      rib(l, 0.2, l, 0.36, 4, lit(c, 1.1));
+    }
+    const lp = [], nl = Math.round(t.L / 34);
+    for (let i = 0; i < nl; i++) {
+      const s = (i + 0.5) / nl * t.L;
+      if (Math.min(s, t.L - s) < 16) continue;
+      const e = i % 2 ? 1 : -1;
+      lp.push([...side(s, e * (EDGE + 2.6)), e, i, ...side(s, e * (EDGE - 3.4))]);
+    }
+    inst(box, lam(5265006), lp, (o, p) => {
+      o.position.set(p[0], p[1] + 4, p[2]);
+      o.scale.set(0.2, 8.4, 0.2);
+    });
+    inst(box, lit(16773328, 2.2), lp, (o, p) => {
+      const k = 2.2 / (EDGE + 2.6 - (EDGE - 3.4));
+      o.position.set(p[0] + (p[6] - p[0]) * k, p[1] + 8.1, p[2] + (p[8] - p[2]) * k);
+      o.rotation.y = p[3];
+      o.scale.set(4.2, 0.22, 0.5);
+    });
+    if (!low) {
+      const po = inst(new THREE.PlaneGeometry(22, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowT(), transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), lp, (o, p) => {
+        o.position.set(p[6], p[7] + 0.12, p[8]);
+        o.rotation.y = p[9];
+      });
+      if (po) lp.forEach((p, i) => po.setColorAt(i, lc([16767392, 16748504, 9428223][i % 3])));
+    }
+    const SG = [["DRIFT!", "#ff4fc0", "#1c0a22"], ["NOODLES", "#ffb02e", "#241206"], ["SOFA FM", "#39dcff", "#07182a"], ["KARAOKE", "#a884ff", "#150c2c"]], sg2 = SG.map(() => []);
+    let k0 = 0;
+    for (let s = 70; s < t.L - 70; s += 74) {
+      const a = at(t, s), o = Math.abs(t.k[a.i]) > 0.012 ? Math.sign(t.k[a.i]) : k0 % 2 ? 1 : -1;
+      sg2[k0++ % 4].push(side(s, o * (EDGE + 5.6)));
+    }
+    sg2.forEach((l, i) => {
+      inst(new THREE.PlaneGeometry(8.4, 3.15), new THREE.MeshBasicMaterial({ map: keep(tex(signTex(...SG[i]))), color: new THREE.Color(1.5, 1.5, 1.5), side: THREE.FrontSide }), l, (o, p) => {
+        o.position.set(p[0], p[1] + 4.6, p[2]);
+        o.rotation.y = p[3] + PI;
+      });
+      inst(box, lam(3817301), l, (o, p) => {
+        o.position.set(p[0], p[1] + 1.4, p[2]);
+        o.rotation.y = p[3];
+        o.scale.set(0.35, 6, 0.35);
+      });
+    });
+  }
+  if (t.mesa) {
+    let ag = new THREE.TorusGeometry(18, 3.6, 7, 18, PI);
+    {
+      const q2 = ag.attributes.position;
+      for (let i = 0; i < q2.count; i++) {
+        const x = q2.getX(i), y = q2.getY(i), z = q2.getZ(i), f = Math.hypot(x, y) / 18, k = 1 + (hsh(Math.round(x * 9), Math.round(y * 9) + Math.round(z * 9) * 7) - 0.4) * 0.16 * (f > 1 ? 1 : 0.25);
+        q2.setXYZ(i, x * k, y * k, z * (1 + hsh(Math.round(y * 7), Math.round(x * 7)) * 0.7));
+      }
+      ag = ag.toNonIndexed();
+      ag.computeVertexNormals();
+    }
+    const ar = [];
+    for (const f of [0.27, 0.53, 0.69]) {
+      let b = 0, bk = 9;
+      for (let i = Math.floor((f - 0.05) * t.N); i < (f + 0.05) * t.N; i++) {
+        let m = 0;
+        for (let j = -4; j < 5; j++) m = Math.max(m, Math.abs(t.k[(i + j + t.N) % t.N]));
+        if (m < bk) {
+          bk = m;
+          b = i;
+        }
+      }
+      ar.push(side(b * t.ds, 0));
+    }
+    inst(ag, new THREE.MeshLambertMaterial({ color: lc(11818287), side: THREE.DoubleSide }), ar, (o, p) => {
+      o.position.set(p[0], p[1] - 2.2, p[2]);
+      o.rotation.y = p[3];
     });
   }
   const im = (g, m, n) => {
@@ -814,6 +1064,7 @@ function makeWorld(ti, ren, ncar, q) {
     g.fillRect(0, 0, 64, 64);
   })));
   cars.shadow = im(new THREE.PlaneGeometry(2.9, 5.6).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), ncar);
+  if (t.city && !low) cars.beam = im(new THREE.PlaneGeometry(8, 17).rotateX(-PI / 2).translate(0, 0.04, 10), new THREE.MeshBasicMaterial({ map: glowT(), transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, color: lc(16773840), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), ncar);
   const pk = [], np = Math.round(t.L / 105);
   for (let i = 0; i < np; i++) {
     const s = (i + 0.6) / np * t.L, a = at(t, s), ln2 = t.line[a.i];
@@ -877,7 +1128,7 @@ function makeWorld(ti, ren, ncar, q) {
     l.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = l;
     g.fillRect(0, 0, 64, 64);
-  }))), transparent: true, depthWrite: false, opacity: 0.5, size: 2.6 }));
+  }))), transparent: true, depthWrite: false, opacity: 0.5, size: t.drift ? 3.1 : 2.6, color: lc(t.smoke || 16777215) }));
   smk.frustumCulled = false;
   sc.add(smk);
   own.forEach((o) => {
@@ -904,6 +1155,7 @@ const setCar = (c, i, x, y, z, h, pitch, roll, steer, spin) => {
   _o.scale.setScalar(CS);
   _o.updateMatrix();
   c.shadow.setMatrixAt(i, _m.makeTranslation(0, 0.1, 0).premultiply(_o.matrix));
+  if (c.beam) c.beam.setMatrixAt(i, _m);
   for (let k = 0; k < 4; k++) {
     const r = k % 2 ? 1 : -1, f = k < 2;
     _w.position.set(r * 0.83, 0.375, f ? 1.36 : -1.38);
@@ -918,5 +1170,5 @@ const setCar = (c, i, x, y, z, h, pitch, roll, steer, spin) => {
   c.lights.setMatrixAt(i, _o.matrix);
 };
 const hideCar = (c, i) => setCar(c, i, 0, -500, 0, 0, 0, 0, 0, 0), flushCars = (c) => {
-  for (const k of ["paint", "dark", "lights", "wheel", "shadow"]) c[k].instanceMatrix.needsUpdate = true;
+  for (const k of ["paint", "dark", "lights", "wheel", "shadow", "beam"]) if (c[k]) c[k].instanceMatrix.needsUpdate = true;
 };
