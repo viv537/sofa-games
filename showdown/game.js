@@ -931,7 +931,7 @@
       if (e && f) e.focus();
     }
   }, paintAll2 = function() {
-    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, ten daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div>${window.PARTY ? '<a href="../racing/" style="color:var(--cream);font-weight:700;padding:10px">Just the racing game</a>' : ""}</div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
+    app.innerHTML = S.role == "home" ? `<div class="home"><div class="top"><h1>Sofa Showdown</h1><p>One TV, everyone's phones, ten daft rounds.</p><div class="cta">${btn("phone", WEB && !PARTY.joined ? "Join the party<small>Scan the TV or type its 4 letters</small>" : "Join on this phone<small>Everyone taps this one</small>", "main")}${WEB ? btn("tvh", "This is the TV<small>TV hosts, everyone joins on their phones</small>") + btn("tv", "Mirror my phone to the TV<small>One person hosts and still plays</small>") : btn("tv", "Run the TV<small>Only one person taps this, and still plays</small>")}${window.PARTY ? btn("norace", "Race friends, no TV<small>Everyone drives on their own phone</small>") : ""}${btn("practice", "Practice on my own<small>Try the rounds, no TV needed</small>", "quiet")}</div></div>${scene()}</div>` : S.role == "tv" ? tv2() : phone2();
   }, pace2 = function(c, a) {
     var _a;
     if (S.role != "tv" || !c || c.type == 5 || a.s == "end") return;
@@ -3128,6 +3128,14 @@
     S.cur = null;
   };
   const act = {
+    norace() {
+      try {
+        sessionStorage.setItem("sofaNt", "show");
+      } catch (e) {
+      }
+      save();
+      location.href = "../racing/";
+    },
     pause() {
       S.pz = !S.pz;
       K = "";
@@ -3517,6 +3525,7 @@
       o.av = S.av;
     }
     localStorage.setItem(k, JSON.stringify(o));
+    sessionStorage.removeItem("sofaNt");
     if (S.role == "tv" && !S.hp) sessionStorage.setItem("sofaTv", 1);
     S.cur = null;
     S.mix = null;

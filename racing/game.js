@@ -7,17 +7,26 @@ var _a;
       go(i.r, false);
       return;
     }
-    if (i && i.p.race != left && window.PARTY && S.name && (scr == "home" || scr == "results" && !(R.pl && R.pl[R.ix + 1] && !R.solo) || scr == "setup" || scr == "code" || scr == "me" && !typing() && i.r.start - Date.now() < 7e3) && PARTY.joined) {
+    if (i && i.p.race != left && window.PARTY && S.name && (scr == "home" || scr == "crew" || scr == "results" && !(R.pl && R.pl[R.ix + 1] && !R.solo) || scr == "setup" || scr == "code" || scr == "me" && !typing() && i.r.start - Date.now() < 7e3) && (PARTY.joined || nt())) {
       go(i.r, true);
       return;
     }
+    const jn = $("#jn"), mb = $("[data-a=mv]");
+    if (mb && scr == "home") mb.style.display = noTV() || !PARTY.linked() ? "none" : "";
+    if (jn) {
+      const h = PARTY.linked() ? `<b>You're in${S.name ? ", " + esc(S.name) : ""}!</b> The race starts by itself. Set up your steering while you wait.` : `<b>Connecting…</b> ${noTV() || !peers.size ? "The person who started it needs to have the game open on their screen." : ""}`;
+      if (jn.dataset.h != h) {
+        jn.dataset.h = h;
+        jn.innerHTML = h;
+      }
+    }
     const e = $("#live");
     if (!e) return;
-    const l = racers(), k = [!!room, l.map((p) => p.n + p.av), i && i.p.race + " " + i.late].join();
+    const l = racers(), k = [scr, !!room, l.map((p) => p.n + p.av), i && i.p.race + " " + i.late].join();
     if (e.dataset.k == k) return;
     e.dataset.k = k;
     const chips = l.map((p) => `<span class="chip"><i style="background:${COL[p.av]}"></i>${esc(p.n)}</span>`).join("");
-    e.innerHTML = (i && scr == "tv" ? `<button class="hot" style="width:100%" data-a="joinlive">Watch the race</button>` : i ? `<button class="hot" style="width:100%" data-a="joinlive">${i.late ? `Join the ${i.r.mode == 3 ? "cup" : "race"} in progress` : `${esc(i.p.n)} is starting ${i.r.mode == 3 ? "the 3-race cup" : TR[i.r.mode].n}. Join!`}</button>` : "") + `<p class="note">${room ? l.length ? `${l.length} ${l.length == 1 ? "driver" : "drivers"} connected live` : "Live link is on. Other drivers appear here when they join." : "No live link here, so you will race computer rivals. With a race code, everyone starts together on the same track."}</p>${chips ? `<div class="row">${chips}</div>` : ""}`;
+    e.innerHTML = (i && scr == "tv" ? `<button class="hot" style="width:100%" data-a="joinlive">Watch the race</button>` : i ? `<button class="hot" style="width:100%" data-a="joinlive">${i.late ? `Join the ${i.r.mode == 3 ? "cup" : "race"} in progress` : `${esc(i.p.n)} is starting ${i.r.mode == 3 ? "the 3-race cup" : TR[i.r.mode].n}. Join!`}</button>` : "") + `<p class="note">${room ? scr == "crew" ? l.length ? `${l.length + 1} drivers in, counting you` : "Just you so far. Friends appear here as they join." : l.length ? `${l.length} ${l.length == 1 ? "driver" : "drivers"} connected live` : "Live link is on. Other drivers appear here when they join." : "No live link here, so you will race computer rivals. With a race code, everyone starts together on the same track."}</p>${chips ? `<div class="row">${chips}</div>` : ""}`;
   }, trim2 = function(e) {
     if (!(R.watch || R.me.fin) || performance.now() - R.b0 < 6e3 || e < 20 || cut(R.code)[R.ix]) return;
     const f = [...peers.values()].filter(same).map((p) => p.f);
@@ -723,15 +732,16 @@ var _a;
       return;
     }
     ui.style.display = "";
-    if (scr == "home" && window.PARTY && PARTY.joined) h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu"><p class="tvp"><b>You're in${S.name ? ", " + esc(S.name) : ""}!</b> The race starts by itself. Set up your steering while you wait.</p>${btn("to", "Driver and steering", "hot", "me")}${btn("racego", "Start the race for everyone")}${btn("mv", "Everyone back to the lobby")}<div id="live"></div></div></div>`;
-    else if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${btn("to", "Race", "hot", "setup")}${window.PARTY ? btn("joinp", "Join with the 4 letters on the TV") : btn("to", "Join with a code", "", "code")}${btn("tv", "This is the TV screen")}${window.PARTY ? btn("party", "Invite players") : ""}${btn("to", "Driver and steering", "", "me")}${window.PARTY ? '<div id="live"></div>' : ""}</div></div>`;
+    if (scr == "home" && window.PARTY && PARTY.joined) h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu"><p class="tvp" id="jn"></p>${btn("to", "Driver and steering", "hot", "me")}${btn("racego", "Start the race for everyone")}${noTV() ? "" : btn("mv", "Everyone back to the lobby")}<div id="live"></div></div></div>`;
+    else if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${window.PARTY ? btn("crew", "Race friends, no TV needed", "hot") : btn("to", "Race", "hot", "setup")}${window.PARTY ? btn("joinp", "Join a friend with their 4 letters") : btn("to", "Join with a code", "", "code")}${btn("tv", "This is the TV screen")}${window.PARTY ? btn("to", "Practise on my own", "", "setup") : ""}${btn("to", "Driver and steering", "", "me")}${window.PARTY ? '<div id="live"></div>' : ""}</div></div>`;
     if (scr == "me") h = sheet("Driver and steering", `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div><div class="row nw">${wsvg("dial")}<p class="note">${tmsg || (S.ctl == "tilt" ? "Hold the phone sideways and twist it like a steering wheel." : "Drag the wheel with your left thumb, or tap Twist the phone and it sets everything up for you.")}</p></div><div class="seg">${btn("tilt", "Twist the phone (most fun)", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">The line turns yellow, then red, when you need to brake.</p><p class="lbl">Driving help</p>${seg("hl", ["A little", "Normal", "Steer and brake"], S.hl)}<p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${btn("back", "Done", "hot")}`);
     if (scr == "setup") h = sheet("Set up a race", `<button data-a="mode" data-v="3" class="cup" aria-pressed="${S.mode == 3}"><b>3-race cup</b><small>All three tracks, 5 laps each, points after each race</small></button><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${btn("all", "Start for everyone", "hot")}${btn("solo", "Practise on my own")}<div id="live"></div><div class="row">${btn("to", "Driver and steering", "", "me")}${btn("tog", `Sound ${S.mute ? "off" : "on"}`, "", "mute")}${navigator.vibrate ? btn("tog", `Vibration ${S.vib ? "on" : "off"}`, "", "vib") : ""}</div>`);
     if (scr == "code") h = sheet("Join a race", `<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Race code" autocomplete="off">${msg ? `<p class="err">${msg}</p>` : ""}${btn("join", "Drive", "hot")}${btn("watch", "Watch on this screen")}<div id="live"></div>`);
+    if (scr == "crew") h = `<div class="tvw crew"><div class="row nw">${bk}<h1>Race your friends</h1></div><div class="tvg"><div class="cq"><div class="qr">${window.QR || ""}</div><p class="ltr">${PARTY.code}</p></div><div>${btn("share", tmsg || "Send friends the link", "hot")}<p class="note">Or they scan the square, or type the 4 letters.</p><div id="live"></div>${btn("crewgo", S.mode == 3 ? "Start the 3-race cup" : `Start: ${TR[S.track].n}`, "hot")}<div class="row">${btn("to", "Track and rivals", "", "setup")}${btn("to", "Driver and steering", "", "me")}</div><p class="note">Keep this page open: it runs the race.</p></div></div></div>`;
     if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><p class="tvp">Scan to join, or type <b style="letter-spacing:.15em">${window.PARTY ? PARTY.code : ""}</b>. When everyone's in, start the race.</p><p class="note">Tuck in behind a car for a slipstream. Fall a long way back and a rocket comes to get you.</p><div id="live"></div><div class="row">${btn("tvstart", "Start the 3-race cup", "hot")}${window.PARTY ? btn("mv", "Back to the lobby") : btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
     if (scr == "results") {
       const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode == 3, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over2 = cup && !nx;
-      h = sheet(over2 ? ((_a2 = T[0]) == null ? void 0 : _a2.me) ? "You win the cup!" : `${esc(((_b = T[0]) == null ? void 0 : _b.n) || "Nobody")} wins the cup!` : R.watch ? `${R.t.n}: ${esc(((_c = f[0]) == null ? void 0 : _c.n) || "nobody")} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${nx && !R.solo ? `<div class="row"><p id="next" class="nxt" style="flex:1"></p>${btn("skipnext", "Start next race now", "hot")}</div>` : ""}${R.solo && nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : ""}${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch && pi ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? "" : btn("solo", "Go again", "hot") : nx ? "" : btn("all", "Start another for everyone", "hot") + (window.PARTY ? btn("mv", "Everyone back to the lobby") : "")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
+      h = sheet(over2 ? ((_a2 = T[0]) == null ? void 0 : _a2.me) ? "You win the cup!" : `${esc(((_b = T[0]) == null ? void 0 : _b.n) || "Nobody")} wins the cup!` : R.watch ? `${R.t.n}: ${esc(((_c = f[0]) == null ? void 0 : _c.n) || "nobody")} wins` : `${ord(i)}${R.me.fin ? ", " + fmt(R.me.fin) : ""}`, `${nx && !R.solo ? `<div class="row"><p id="next" class="nxt" style="flex:1"></p>${btn("skipnext", "Start next race now", "hot")}</div>` : ""}${R.solo && nx ? btn("nextsolo", `Next: ${TR[nx.ti].n}`, "hot") : ""}${R.pb ? "<p><b>Your best time on this track.</b></p>" : ""}${over2 && !R.watch && pi ? `<p>You finished ${ord(pi)} overall with ${T[pi - 1].p} points.</p>` : ""}<div class="${cup && R.watch ? "side" : ""}"><div>${over2 && !R.watch ? "" : `${cup ? `<p class="lbl">Race ${R.ix + 1} result</p>` : ""}${rowsH(f, (x, j) => x.f ? fmt(x.f) + (cup ? ` <u>+${PTS[j] || 1}</u>` : "") : "not finished")}`}</div>${cup ? `<div><p class="lbl">${over2 ? "Final standings" : "Cup standings"}</p>${rowsH(T, (x) => x.p + " pts")}</div>` : ""}</div>${R.solo ? nx ? "" : btn("solo", "Go again", "hot") : nx ? "" : btn("all", "Start another for everyone", "hot") + (window.PARTY && !noTV() ? btn("mv", "Everyone back to the lobby") : "")}${R.solo || !nx ? btn("to", "Change race settings", "", "setup") : ""}<div id="live"></div>`, R.watch ? "wide" : "");
     }
     const y = ui.scrollTop;
     ui.innerHTML = h;
@@ -1017,7 +1027,7 @@ var _a;
             o.v = num(d.v, -10, 70);
             o.at = performance.now();
           }
-          Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, race: num(d.r, 0, 999999), cs: d.cs && Array.isArray(d.cs.t) ? { id: d.cs.id, n: num(d.cs.n, 0, 3), t: d.cs.t.slice(0, 30).filter(Array.isArray).map((x2) => [String(x2[0]), String(x2[1]).slice(0, 12), Math.floor(num(x2[2], 0, 15)), num(x2[3], 0, 999), num(x2[4], 0, 9)]) } : null });
+          Object.assign(o, { u: String(d.u || p.peer).slice(0, 12), av: Math.floor(num(d.a, 0, 15)), n: String(d.n || "Driver").slice(0, 12), code: num(d.c, 0, 999999), ix: num(d.i, 0, 2), s: num(d.s, -90, 9999), f: num(d.f, 0, 3600), st: num(d.t, -1, 1), w: !!d.w, hs: !!d.hs, race: num(d.r, 0, 999999), cs: d.cs && Array.isArray(d.cs.t) ? { id: d.cs.id, n: num(d.cs.n, 0, 3), t: d.cs.t.slice(0, 30).filter(Array.isArray).map((x2) => [String(x2[0]), String(x2[1]).slice(0, 12), Math.floor(num(x2[2], 0, 15)), num(x2[3], 0, 999), num(x2[4], 0, 9)]) } : null });
           if (d.rk && !o.rkt && R.watch && same(o)) say(o.n + " is on a rocket!", 1800);
           o.rkt = !!d.rk;
           if (o.race && Array.isArray(d.q)) {
@@ -1049,6 +1059,7 @@ var _a;
     if (!room || !f && n - lastTx < 75) return;
     lastTx = n;
     const k = { n: S.name || "Driver", a: S.av, u: S.uid };
+    if (nt()) k.hs = 1;
     if (R.code) {
       k.c = R.code;
       k.i = R.ix;
@@ -1056,9 +1067,9 @@ var _a;
         const m = R.me;
         Object.assign(k, { x: +m.x.toFixed(2), z: +m.z.toFixed(2), h: +wrapA(m.h + m.yaw).toFixed(3), v: +m.v.toFixed(1), s: +m.prog.toFixed(1), f: m.fin || 0, t: +m.st.toFixed(2) });
         if (m.rk > 0) k.rk = 1;
-      } else {
-        k.w = 1;
-        if (scr == "results" && R.mode == 3 && S.cup) k.cs = { id: S.cup.id, n: S.cup.done.length, t: Object.entries(S.cup.tab).map(([a, x]) => [a, x.n, x.av, x.p, x.w]) };
+      } else k.w = 1;
+      {
+        if ((k.w || k.hs) && scr == "results" && R.mode == 3 && S.cup) k.cs = { id: S.cup.id, n: S.cup.done.length, t: Object.entries(S.cup.tab).map(([a, x]) => [a, x.n, x.av, x.p, x.w]) };
       }
       k.r = R.code;
       k.q = cut(R.code);
@@ -1066,15 +1077,28 @@ var _a;
     room.presence({ k }).catch(() => {
     });
   };
+  let ntv = "";
+  try {
+    ntv = sessionStorage.getItem("sofaNt") || "";
+  } catch (e) {
+  }
+  const setNt = (v) => {
+    ntv = v;
+    try {
+      v ? sessionStorage.setItem("sofaNt", v) : sessionStorage.removeItem("sofaNt");
+    } catch (e) {
+    }
+  }, nt = () => !!(ntv && window.PARTY && PARTY.host && !S.tv), noTV = () => nt() || [...peers.values()].some((p) => p.hs);
   const racers = () => [...peers.values()].filter((p) => p.n && !p.w), same = (p) => R.code && p.code == R.code && p.ix == R.ix && !p.w;
   const typing = () => {
     var _a2;
     return ((_a2 = document.activeElement) == null ? void 0 : _a2.tagName) == "INPUT";
   };
   const adopt = () => {
-    if (scr != "results" || R.watch || R.solo || !S.cup) return;
+    if (scr != "results" || R.watch || R.solo || !S.cup || nt()) return;
+    const hs = [...peers.values()].some((p) => p.hs);
     for (const p of peers.values()) {
-      const c = p.w && p.cs;
+      const c = (hs ? p.hs : p.w) && p.cs;
       if (!c || c.id != S.cup.id || c.n <= S.cup.done.length - 1) continue;
       const k = JSON.stringify(c.t);
       if (adopt.k == k) return;
@@ -1363,7 +1387,52 @@ var _a;
   }, toAttract = () => {
     if (!R.attract) load(attract);
   };
+  const awake = () => {
+    var _a2;
+    try {
+      (_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen").catch(() => {
+      });
+    } catch (e) {
+    }
+  };
   const act = {
+    crew() {
+      S.tv = false;
+      if (!ntv) setNt("1");
+      tmsg = "";
+      if (S.name) scr = "crew";
+      else {
+        from = "crew";
+        scr = "me";
+      }
+      awake();
+      toAttract();
+      tx(1);
+    },
+    crewgo() {
+      tmsg = "";
+      if (!S.name) {
+        act.crew();
+        return;
+      }
+      if (invite()) {
+        act.joinlive();
+        return;
+      }
+      go(mkc(15), true);
+    },
+    share() {
+      const u = PARTY.url, t = "Race me! Tap to join:";
+      if (navigator.share) navigator.share({ title: "Sofa Grand Prix", text: t, url: u }).catch(() => {
+      });
+      else {
+        const ok = () => {
+          tmsg = "Link copied. Now paste it to your friends";
+          if (scr == "crew") draw2();
+        };
+        navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, () => PARTY.open()) : PARTY.open();
+      }
+    },
     to(v) {
       if (v == "me") from = scr;
       scr = v;
@@ -1383,6 +1452,20 @@ var _a;
         tx(1);
         return;
       }
+      if (scr == "crew" && ntv == "show") {
+        setNt("");
+        location.href = "../showdown/";
+        return;
+      }
+      if (scr == "crew") setNt("");
+      if (nt() && (scr == "setup" || scr == "results")) {
+        scr = "crew";
+        msg = "";
+        tmsg = "";
+        toAttract();
+        tx(1);
+        return;
+      }
       scr = scr == "me" ? from : "home";
       if (scr == "home") S.tv = false;
       if (scr == "results") scr = "setup";
@@ -1398,6 +1481,7 @@ var _a;
       PARTY.ask();
     },
     tv() {
+      setNt("");
       S.tv = true;
       scr = "tv";
       toAttract();
@@ -1463,7 +1547,7 @@ var _a;
     },
     all() {
       const t = S.tv && R.watch;
-      go(mkc(scr == "results" ? 15 : 38), !t);
+      go(mkc(scr == "results" || window.PARTY && PARTY.count ? 15 : 38), !t);
     },
     tvstart() {
       S.mode = 3;
@@ -1503,7 +1587,7 @@ var _a;
     quit() {
       left = R.code;
       const tv = S.tv, s = R.solo;
-      scr = tv ? "tv" : s ? "setup" : "home";
+      scr = tv ? "tv" : nt() ? "crew" : s ? "setup" : "home";
       hud.hidden = true;
       size2();
       load(attract);
@@ -1585,6 +1669,13 @@ var _a;
     } else if (window.PARTY) {
       if (PARTY.host && S.tv) scr = "tv";
       else S.tv = false;
+      if (nt()) {
+        if (S.name) scr = "crew";
+        else {
+          from = "crew";
+          scr = "me";
+        }
+      }
     }
   } catch (e) {
   }
@@ -1607,6 +1698,9 @@ var _a;
       }
     }, 45e3);
   }
+  if (window.PARTY) setInterval(() => {
+    if (scr != "race") liveUI2();
+  }, 1e3);
   if (window.PARTY) PARTY.onleave = () => {
     const o = JSON.parse(localStorage.getItem("sofa1") || "{}");
     if (PARTY.host) {
