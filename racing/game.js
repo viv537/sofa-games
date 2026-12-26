@@ -48,6 +48,7 @@ var _a;
     world(q.ti);
     R = { ...o, bi: o.bots, pl, ix, q, t: TR[q.ti], laps: q.laps, t0: o.solo || o.attract ? o.start : o.start + off(o.code, pl, ix) * 1e3, b0: performance.now(), last: performance.now(), acc: 0, said: 99, watch: !me };
     const t = R.t, n = NB[o.bots];
+    o.attract ? RK = [] : mixRivals((o.code || o.sid) % 1e9, ix, n);
     R.bots = Array.from({ length: n }, (_, b) => ({ id: "b" + b, n: BN[b], av: (b * 3 + 4) % 16, fin: o.attract ? 1e9 : botFin(t, o.lvl, b, n, q.laps), s: 0, x: 0, z: 0, sp: 0 }));
     if (!o.attract && (!S.cup || S.cup.id != (o.code || o.sid))) S.cup = { id: o.code || o.sid, tab: {}, done: [] };
     if (me) {
@@ -798,7 +799,19 @@ var _a;
     }
   };
   const NB = [0, 5, 9], SK = [[0.74, 0.86], [0.86, 0.98], [0.97, 1.07]];
-  const skill = (l, b, n) => SK[l][0] + (SK[l][1] - SK[l][0]) * (n > 1 ? b / (n - 1) : 0.5);
+  let RK = [];
+  const mixRivals = (seed, ix, n) => {
+    const g = rng(seed), a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(g() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    RK = a.map((_, b) => a[(b + ix) % n]);
+  };
+  const skill = (l, b, n) => {
+    var _a2;
+    return SK[l][0] + (SK[l][1] - SK[l][0]) * (n > 1 ? ((_a2 = RK[b]) != null ? _a2 : b) / (n - 1) : 0.5);
+  };
   const botS = (t, l, b, n, e) => {
     const g = -8 - b * 4.6;
     if (e <= 0) return g;
