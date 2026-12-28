@@ -1,0 +1,14 @@
+# project files that are not part of the website
+.git
+.gitignore
+.wrangler
+.dev.vars
+.nojekyll
+.assetsignore
+node_modules
+source
+relay
+README.md
+wrangler.jsonc
+package.json
+package-lock.json

@@ -58,7 +58,11 @@ export class Room extends DurableObject {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), room = u.pathname.slice(1);
-    if (req.headers.get('Upgrade') != 'websocket') return new Response('Sofa games relay is running.', { headers: { 'Access-Control-Allow-Origin': '*' } });
+    if (req.headers.get('Upgrade') != 'websocket') {
+      /* a mistyped page address goes to the game; anything starting /sofa- shows that the relay is alive */
+      if (env.ASSETS && !room.startsWith('sofa-')) return Response.redirect(u.origin + '/showdown/', 302);
+      return new Response('Sofa games relay is running.', { headers: { 'Access-Control-Allow-Origin': '*' } });
+    }
     /* only our own website may use it, so nobody else can use up the free allowance */
     const from = req.headers.get('Origin') || '', ok = (env.ALLOW || '').split(',').map(s => s.trim()).filter(Boolean);
     if (ok.length && !ok.includes(from)) return new Response('Not allowed', { status: 403 });
