@@ -4,7 +4,7 @@
     let th = 0, cur = null, aim = null, curl = 1, lt = 0, cy = -3.4, ht = 2.1, idle = 0, fin2 = false;
     const bt = document.createElement("button");
     bt.className = "curl";
-    const sb = () => bt.textContent = curl > 0 ? "Curls left ↰" : "Curls right ↱";
+    const sb = () => bt.textContent = curl > 0 ? "Bends left ↰" : "Bends right ↱";
     sb();
     el.appendChild(bt);
     bt.onpointerdown = (e) => {
@@ -30,8 +30,8 @@
       fin2 = true;
       save2();
       const m = mine().map(D).sort((a, b) => a - b), hs = Math.min(...o.H.map(D)), sh = m.filter((d) => d < hs).length;
-      if (!m.length) return put(c, i, "No bowls played", 0);
-      put(c, i, `${m[0] < 1 ? Math.round(m[0] * 100) + " cm" : m[0].toFixed(1) + " m"} from the jack${sh ? `, ${sh} ${sh == 1 ? "shot" : "shots"}` : ""}`, clamp(100 - m[0] * 28, 0, 100) + sh * 20);
+      if (!m.length) return put(c, i, "You didn't bowl", 0);
+      put(c, i, `${m[0] < 1 ? Math.round(m[0] * 100) + " cm" : m[0].toFixed(1) + " m"} from the white ball${sh ? `, ${sh} nearer than the greys` : ""}`, clamp(100 - m[0] * 28, 0, 100) + sh * 20);
     };
     Z = { c, i, el, up: null, end: close, tick() {
       const v = (performance.now() - t0) / 1e3, d = Math.min(0.05, v - lt);
@@ -119,7 +119,7 @@
       if (m.length && !cur) {
         const b = Math.min(...m);
         tx(b < 1 ? `Best: ${Math.round(b * 100)} cm` : `Best: ${b.toFixed(1)} m`, w / 2, 54, 18);
-      } else if (!th && !aim && v > 0.5) tx("Pull back for weight, left or right for line", w / 2, h * 0.62, 17);
+      } else if (!th && !aim && v > 0.5) tx("Pull back, aim, then let go", w / 2, h * 0.62, 17);
       bt.style.display = cur || th >= NB ? "none" : "";
       if (th >= NB && !cur && !fin2 && (idle += d) > 1.2) close();
     } };
@@ -128,7 +128,7 @@
     let aim = null, curl = 1;
     const t0 = performance.now(), bt = document.createElement("button");
     bt.className = "curl";
-    const sb = () => bt.textContent = curl > 0 ? "Curls left ↰" : "Curls right ↱";
+    const sb = () => bt.textContent = curl > 0 ? "Bends left ↰" : "Bends right ↱";
     sb();
     el.appendChild(bt);
     bt.onpointerdown = (e) => {
@@ -184,7 +184,7 @@
         g.fillText(s, w / 2, y);
       };
       tx("One bowl. Make it count!", 30, 21);
-      if (!aim && v > 0.4) tx("Pull back for weight, left or right for line", h * 0.62, 17);
+      if (!aim && v > 0.4) tx("Pull back, aim, then let go", h * 0.62, 17);
     };
   }, greenTV2 = function(c, i, el) {
     const q = aqid(c, i), J = BWL(c)(i).J, hs = S.hp && S.name;
@@ -292,7 +292,7 @@
       if (st == "wait") {
         const F = field();
         tx(`${F.filter((f) => f.s).length} of ${F.length} ready`, w / 2, h * 0.62, f1 * 2);
-        tx("Everyone line up one bowl on your phone", w / 2, h * 0.75, f1 * 1.2);
+        tx("Everyone, bowl on your phone", w / 2, h * 0.75, f1 * 1.2);
       } else {
         if (B.some((b) => b.go)) tx("Bowling: " + now2, w / 2, h * 0.13, f1 * 1.4);
         if (best[0] && D(best[0]) < 9) tx(`Closest: ${best[0].n}, ${D(best[0]) < 1 ? Math.round(D(best[0]) * 100) + " cm" : D(best[0]).toFixed(1) + " m"}`, w / 2, h - 14, f1 * 1.3);
@@ -825,29 +825,29 @@
     else if (a.f == 0 && music2.k != w && tune2(((L) => L[qs(c)[a.i] % L.length])(c.type == 8 ? FT : TU), 0.34, w)) music2.k = w;
   }, phone2 = function() {
     var _a;
-    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}<span>${esc(S.name)}</span><span class="sp"></span>${c && isBoss() && c.type != 5 && a.s != "end" ? btn("rc", tvP ? "Carry on" : "Pause", "quiet pz", "pause:") : ""}<span class="score">${(c == null ? void 0 : c.hold) != null ? "Paused" : total() + " pts"}</span></header>`;
+    const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}${c && isBoss() && c.type != 5 && a.s != "end" ? "" : `<span>${esc(S.name)}</span>`}<span class="sp"></span>${c && isBoss() && c.type != 5 && a.s != "end" ? btn("rc", tvP ? "Carry on" : "Pause", "quiet pz", "pause:") : ""}<span class="score">${total()} pts</span></header>`;
     let m = "";
     if (!S.name || sub == "me") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Who's playing?</h2><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(S.name)}"><p class="err">${msg}</p>${avs()}${btn("named", "That's me", "main")}</div></div>`;
-    if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practise</h2><p>Just you, on this phone. These points don't count.</p><div class="rcg">${ORDR.filter((i) => i != 5).map((i) => `<button data-a="solo" data-v="${i}" class="gt1 ${TC[i]}">${ico(i)}<b>${T[i].n}</b></button>`).join("")}</div></div></div>`;
+    if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practise</h2><p>Just you, on this phone. These points don't count.</p><div class="rcg">${[4, ...ORDR].filter((i) => i != 5).map((i) => `<button data-a="solo" data-v="${i}" class="gt1 ${TC[i]}">${ico(i)}<b>${T[i].n}</b></button>`).join("")}</div></div></div>`;
     if (!c && fin) {
       const m2 = fin.find((q) => q[0] == S.uid);
-      return `<div class="ph">${hd}<div class="mid"><p>Final result</p>${m2 ? `<div class="big num pop">${ORD(m2[3])}</div><h2>${m2[3] == 1 && m2[2] ? "You won!" : "out of " + fin.length}</h2><p>${m2[2]} points</p>` : ""}<div class="lb">${fin.slice(0, 8).map((q) => `<span${q[0] == S.uid ? ' class="me"' : ""}>${q[3]}. ${esc(q[1])} <b>${q[2]}</b></span>`).join("")}</div>${isBoss() ? `<div class="row" style="justify-content:center">${rb("menu", "Keep playing", "main")}${rb("newgame", "New game")}</div>` : ""}</div></div>`;
+      return `<div class="ph">${hd}<div class="mid"><p>Final result</p>${m2 ? `<div class="big num pop">${ORD(m2[3])}</div><h2>${m2[3] == 1 && m2[2] ? fin.filter((q) => q[3] == 1).length > 1 ? "Joint winner!" : "You won!" : "out of " + fin.length}</h2><p>${m2[2]} points</p>` : ""}<div class="lb">${fin.slice(0, 8).map((q) => `<span${q[0] == S.uid ? ' class="me"' : ""}>${q[3]}. ${esc(q[1])} <b>${q[2]}</b></span>`).join("")}</div>${isBoss() ? `<div class="row" style="justify-content:center">${rb("menu", "Keep playing", "main")}${rstB()}</div>` : ""}</div></div>`;
     }
     if (!c && WEB) {
       const on = PARTY.linked(), L = [...onl.values()], B = isBoss() && tvS != "round";
-      return `<div class="ph">${hd}<div class="mid wait1">${tvC && tvC == S.left && on ? btn("resume", "Rejoin the round", "main") : ""}${on && tvN != null ? B ? ctrl() : `<div class="me1">${av(S.av)}</div><h2>You're in, ${esc(S.name)}!</h2><p>${tvS == "round" ? "A round is on right now. You'll be in the next one." : `${((b) => tvN ? esc(tvN) + " picks" : b ? esc(b.n) + " picks" : "Someone picks")([...onl.values()].find((p) => p.u == boss))} the game. Keep this screen open.`}</p>` : on ? `<h2>You're in!</h2><p>Waiting for the TV to open the game.</p>` : lost() ? help() : `<h2>${linkAt ? "Reconnecting…" : "Joining party " + PARTY.code}</h2><p>One moment.</p>`}${on && tvN != null ? `<p><b>Who's in: ${L.length + 1}</b></p><div class="pls">${chip({ n: S.name, av: S.av }, 1)}${L.map((p) => chip(p)).join("")}</div>${!B && tvS != "round" && boss ? btn("rc", "Let me pick the games", "quiet", "boss:") : ""}` : ""}</div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${on ? btn("party", "Invite someone", "quiet") : ""}</div></div>`;
+      return `<div class="ph">${hd}<div class="mid wait1">${tvC && tvC == S.left && on ? btn("resume", "Get back in", "main") : ""}${on && tvN != null ? B ? ctrl() : `<div class="me1">${av(S.av)}</div><h2>You're in, ${esc(S.name)}!</h2><p>${tvS == "round" ? "A round is on right now. You'll be in the next one." : `${((b) => tvN ? esc(tvN) + " picks" : b ? esc(b.n) + " picks" : "Someone picks")([...onl.values()].find((p) => p.u == boss))} the game. Keep this screen open.`}</p>` : on ? `<h2>You're in!</h2><p>Waiting for the TV to open the game.</p>` : lost() ? help() : `<h2>${linkAt ? "Reconnecting…" : "Joining party " + PARTY.code}</h2><p>One moment.</p>`}${on && tvN != null ? `<p><b>Who's in: ${L.length + 1}</b></p><div class="pls">${chip({ n: S.name, av: S.av }, 1)}${L.map((p) => chip(p)).join("")}</div>${!B && tvS != "round" && boss ? btn("rc", "Let me pick the games", "quiet", "boss:") : ""}` : ""}</div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${on && !B ? btn("party", "Add a player", "quiet") : ""}</div></div>`;
     }
-    if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Rejoin the round", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
+    if (!c) return `<div class="ph">${hd}<div class="mid">${live(S.prev) ? btn("resume", "Get back in", "main") : ""}<h2>Type the code on the TV</h2><input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Round code" autocomplete="off"><p class="err">${msg}</p>${btn("join", "Join the round", "main")}<p>${window.PARTY ? "You will join by yourself when the TV starts a round." : "Every round has a new code. Your points carry over."}</p></div><div class="row">${btn("me", "Change name", "quiet")}<span class="sp"></span>${btn("fresh", show ? "Tap again to wipe score" : "Reset score", "quiet")}</div></div>`;
     if (a.s == "lobby") m = `<div class="intro"><div class="iw">${demo(c.type)}</div><div class="it"><h2>${T[c.type].n}</h2><p>${CAP[c.type]}</p>${c.x == 2 ? '<p class="dbl">Final round: double points!</p>' : ""}<div class="big num" id="cd"></div>${S.solo || window.PARTY ? "" : `<p>Does this match the TV's countdown? If not, nudge it.</p><div class="row" style="justify-content:center">${btn("nudge", "Slower", "quiet", "500")}${btn("nudge", "Faster", "quiet", "-500")}</div>`}</div></div>`;
     else if (a.s == "end") {
       let p = 0;
       for (const i in rec(c).p) p += rec(c).p[i];
-      m = `<div class="mid"><p>You scored</p><div class="big num pop">${p}</div>${S.solo ? btn("solo", "Play it again", "main", c.type) + btn("back", "Pick another round") : `<h2>${total()} points in total</h2>${lbH(5)}<p>Look up at the TV.</p>${isBoss() ? `<div class="row" style="justify-content:center">${tvS == "bar" ? rb("raise", "Raise the bar", "main") : tvM ? rb("mixnow", "Start the next one now", "main") + rb("mixoff", "Stop the mix") : rb("menu", "Next round", "main")}${rb("finish", tvS == "bar" ? "Final result" : "End game")}</div>` : onl.size || window.PARTY ? "<p>The next round starts by itself.</p>" : btn("next", "Enter the next code", "main")}`}</div>`;
+      m = `<div class="mid"><p>You scored</p><div class="big num pop">${p}</div>${S.solo ? btn("solo", "Play it again", "main", c.type) + btn("back", "Pick another round") : `<h2>${total()} points in total</h2>${lbH(5)}${isBoss() ? `<div class="row" style="justify-content:center">${tvS == "bar" ? rb("raise", "Raise the bar", "main") : tvM ? rb("mixnow", "Start the next one now", "main") + rb("mixoff", "Stop the mix") : rb("menu", "Next game", "main")}${rb("finish", "See who won")}</div>` : onl.size || window.PARTY ? `<p>${tvM ? "The next round starts by itself." : ((b) => tvN ? `${esc(tvN)} picks the next game.` : b ? `${esc(b.n)} picks the next game.` : "Look up at the TV.")([...onl.values()].find((p2) => p2.u == boss))}</p>` : btn("next", "Enter the next code", "main")}`}</div>`;
     } else if (a.s == "imp") {
       const I = imp(c), r = rec(c);
       const my = c.im ? c.im.indexOf(S.uid) + 1 : 0;
       if (my && !r.me) r.me = my;
-      m = !peek && c.im && !my ? `<div class="mid"><h2>You're in the next one</h2><p>The words for this one are already dealt. For now, listen to the clues and help spot who's bluffing.</p></div>` : !peek && my ? `<div class="mid"><h2>${tvW ? "Did you catch them?" : "Your secret word"}</h2>${tvW ? r.a[0] != null ? `<div class="big num pop">+${r.p[0]}</div>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "main", "1")}${btn("caught", "Imposter got away", "main", "0")}</div>` : `<p>One of you is the imposter and has no word.</p>${btn("num", "Peek at my word", "main", my)}${c.sub > c.im.length ? `<p>No phone? Peek here, one number each:</p><div class="nums">${Array.from({ length: c.sub - c.im.length }, (_, i) => btn("num", c.im.length + i + 1, "", c.im.length + i + 1)).join("")}</div>` : ""}<p>Take turns to say one word about it. Then all point at who you suspect.</p>`}${isBoss() ? `<div class="row" style="justify-content:center">${tvW ? rb("go", "Play again", "", 5) + rb("menu", "Choose another game", "main") : rb("reveal", "We have voted. Reveal!", "main")}</div>` : ""}</div>` : !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${WEB ? "" : btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>${c.im && c.im[peek - 1] == S.uid ? "Hold to peek" : `Number ${peek}, hold to peek`}</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
+      m = !peek && c.im && !my ? `<div class="mid"><h2>You're in the next one</h2><p>The words for this one are already dealt. For now, listen to the clues and help spot who's bluffing.</p></div>` : !peek && my ? `<div class="mid"><h2>${tvW ? "Did you catch them?" : "Your secret word"}</h2>${tvW ? r.a[0] != null ? `<div class="big num pop">+${r.p[0]}</div>` : `<div class="row" style="justify-content:center">${btn("caught", "Yes, caught", "main", "1")}${btn("caught", "No, got away", "", "0")}</div>` : `<p>One of you is the imposter and has no word.</p>${btn("num", "Peek at my word", "main", my)}${c.sub > c.im.length ? `<p>No phone? Peek here, one number each:</p><div class="nums">${Array.from({ length: c.sub - c.im.length }, (_, i) => btn("num", c.im.length + i + 1, "", c.im.length + i + 1)).join("")}</div>` : ""}<p>Take turns to say one word about it. Then all point at who you suspect.</p>`}${isBoss() ? `<div class="row" style="justify-content:center">${tvW ? rb("go", "Play again", "quiet", 5) + rb("menu", "Next game", "quiet") : rb("reveal", "We have voted. Reveal!", "main")}</div>` : ""}</div>` : !peek ? `<div class="mid"><h2>${r.me ? "Whose turn to peek?" : "Tap your number"}</h2><p>${r.me ? `You are number ${r.me}. Someone without a phone can tap theirs.` : "Count round the room out loud: one, two, three…"}</p><div class="nums">${Array.from({ length: c.sub }, (_, i) => btn("num", i + 1, r.me == i + 1 ? "main" : "", i + 1)).join("")}</div>${r.me ? `<h2 style="margin-top:14px">After the TV reveal</h2>${r.a[0] != null ? `<p>+${r.p[0]} points</p>` : `<div class="row" style="justify-content:center">${btn("caught", "Imposter caught", "", "1")}${btn("caught", "Imposter got away", "", "0")}</div>`}${WEB ? "" : btn("next", "Enter the next code", "quiet")}` : ""}</div>` : `<div class="mid"><h2>${c.im && c.im[peek - 1] == S.uid ? "Hold to peek" : `Number ${peek}, hold to peek`}</h2><p>Don't let anyone see.</p><button class="pad wait" id="peek">Hold here</button>${btn("hide", "Done", "main")}</div>`;
     } else {
       const i = a.i;
       if (qz(c)) {
@@ -855,18 +855,18 @@
         m = `${timer()}<div class="mid" style="flex:none">${a.f ? res(c, a) : `<h2 ${emoQ(it.q[0]) ? 'class="emo"' : ""}>${tuney(c) ? T[c.type].n : esc(it.q[0])}</h2>`}</div>${optsH(it, c, a)}`;
       } else if (c.type == 2) {
         const q = item(c, i).q, v = ans(c, i);
-        m = `${timer()}<div class="mid">${a.f == 2 ? `<p>The answer is</p><div class="big num">${q[1]}</div><p>${v == null ? "" : "You said " + v}</p>${res(c, a)}` : `<h2>${q[0]}</h2>${a.f == 1 || v != null ? `<p>${v == null ? "Out of time" : "You said"}</p><div class="big num">${v != null ? v : "–"}</div>` : slider(q)}`}</div>`;
+        m = `${timer()}<div class="mid">${a.f == 2 ? `<p>The answer is</p><div class="big num">${q[1]}</div><p>${v == null ? "" : "You said " + v}</p>${res(c, a)}` : `<h2>${q[0]}</h2>${v != null ? `<p>You said</p><div class="big num">${v}</div>` : a.f == 1 ? "<p>Out of time</p>" : slider(q)}`}</div>`;
       } else if (c.type == 3) {
         const q = item(c, i).q, v = (_a = ans(c, i)) == null ? void 0 : _a.s;
-        m = a.f == 2 && linked() && v != null && ans(c, i).w != null ? `${timer()}<div class="mid"><h2>${sides(c, i)[v] > sides(c, i)[1 - v] ? "You were on the bigger side" : sides(c, i)[0] == sides(c, i)[1] ? "A dead heat" : "You were outnumbered"}</h2>${res(c, a)}</div>` : a.f == 1 ? v == null ? `<div class="mid"><h2>No pick. Hold up your hands instead!</h2></div>` : `<div class="hold big c${v}">${q[v]}</div>` : a.f == 2 ? `${timer()}<div class="mid"><h2>Were you on the bigger side?</h2>${v == null ? "<p>You need to pick a side to score.</p>" : ans(c, i).w != null ? res(c, a) : linked() ? "<p>Counting the sides…</p>" : `<div class="opts" style="max-height:140px">${btn("crowd", "Yes", "opt c0", "1")}${btn("crowd", "No", "opt c1", "0")}</div><p>Honesty counts. Everyone saw your phone.</p>`}</div>` : `${timer()}<div class="mid"><h2>Pick a side</h2></div><div class="opts" style="grid-template-columns:1fr">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j} ${v == null ? "" : v == j ? "sel" : "no"}">${o}</button>`).join("")}</div>`;
+        m = a.f == 2 && linked() && v != null && ans(c, i).w != null ? `${timer()}<div class="mid"><h2>${sides(c, i)[v] > sides(c, i)[1 - v] ? "You were on the bigger side" : sides(c, i)[0] == sides(c, i)[1] ? "It's a tie!" : "You were outnumbered"}</h2>${pts(c, i) ? res(c, a) : "<p>No points this time.</p>"}</div>` : a.f == 1 ? v == null ? `<div class="mid"><h2>No pick. Hold up your hands instead!</h2></div>` : `<div class="hold big c${v}">${q[v]}</div>` : a.f == 2 ? `${timer()}<div class="mid"><h2>Were you on the bigger side?</h2>${v == null ? "<p>You need to pick a side to score.</p>" : ans(c, i).w != null ? res(c, a) : linked() ? "<p>Counting the sides…</p>" : `<div class="opts" style="max-height:140px">${btn("crowd", "Yes", "opt c0", "1")}${btn("crowd", "No", "opt c1", "0")}</div><p>Honesty counts. Everyone saw your phone.</p>`}</div>` : `${timer()}<div class="mid"><h2>Pick a side</h2></div><div class="opts" style="grid-template-columns:1fr">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j} ${v == null ? "" : v == j ? "sel" : "no"}">${o}</button>`).join("")}</div>`;
       } else if (c.type == 6) m = timer() + bwH(c, a);
       else m = timer() + (a.f == 2 ? padH(c, a).replace("</div>", `</div><p>Game ${a.i + 1} of 15</p>`) : padH(c, a));
     }
-    return `<div class="ph">${hd}${c && a.s == "q" && a.f == 0 && last2(c, a.i) ? DBL : ""}${m}</div>`;
+    return `<div class="ph">${hd}${c && a.s == "q" && a.f == 0 && last2(c, a.i) ? DBL : ""}${m}${c && (c.hold != null || !S.solo && tvP) ? `<div class="pzd"><h2>Paused</h2>${isBoss() && tvP ? rb("pause", "Carry on", "main") : "<p>Back in a moment.</p>"}</div>` : ""}</div>`;
   }, tv2 = function() {
     const c = S.cur, a = c && at(c), hs = S.hp && S.name;
-    const hd = (x = "", nb) => `<header>${nb ? "" : bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${window.PARTY && c ? btn("party", "Join", "quiet") : ""}${c && c.type != 5 && a.s != "end" ? btn("pause", S.pz ? "Resume" : "Pause", "quiet") : ""}${!c && live(S.prev) ? btn("resume", "Carry on with " + T[S.prev.type].n, "main") : ""}</header>`;
-    const W = (b2) => `<div class="tv">${b2}</div>`, tall = innerHeight > innerWidth && !window.IS_TV && !S.up;
+    const hd = (x = "", nb) => `<header>${nb ? "" : bk}${hs ? `<span class="pill">${esc(S.name)}: ${total()}</span>` : ""}<span id="st">${x}</span><span id="cnt"></span><span class="sp"></span>${window.PARTY && c ? btn("party", "Add a player", "quiet") : ""}${c && c.type != 5 && a.s != "end" ? btn("pause", S.pz ? "Carry on" : "Pause", "quiet") : ""}${!c && live(S.prev) ? btn("resume", "Carry on with " + T[S.prev.type].n, "main") : ""}</header>`;
+    const W = (b2) => `<div class="tv">${b2}${c && S.pz ? `<div class="pzd"><h2>Paused</h2>${btn("pause", "Carry on", "main")}</div>` : ""}</div>`, tall = innerHeight > innerWidth && !window.IS_TV && !S.up;
     if (tall && sub != "setup" && (!c || a.s != "q")) return `<div class="ph"><header>${bk}</header><div class="mid"><svg class="turn" viewBox="0 0 120 90"><rect x="8" y="8" width="104" height="66" rx="6" fill="#2b0b0d"/><rect x="13" y="13" width="94" height="56" rx="2" fill="#ffc629"/><path d="M40 82h40" stroke="#2b0b0d" stroke-width="7" stroke-linecap="round"/><rect x="36" y="26" width="48" height="28" rx="5" fill="#d92f1f" stroke="#2b0b0d" stroke-width="4"/></svg><h2>Turn this phone sideways</h2><p>The TV copies the shape of your phone, so sideways fills the whole screen.</p><p>Nothing happening? Turn off rotation lock in Control Centre. If it still stays upright, open the game in Safari instead of the Claude app.</p>${btn("up", "Carry on upright", "quiet")}</div></div>`;
     if (sub == "set") return W(hd("") + `<div class="q">${sets()}</div>`);
     if (sub == "setup") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Show this phone on the TV</h2><ol class="stp"><li><span>Turn on screen mirroring. On iPhone it's in Control Centre. On Samsung it's called Smart View.</span></li><li><span>Pick your character. You can still play: tap answers right here.</span></li><li><span>Press start and turn this phone sideways.</span></li></ol><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}"><p class="err">${msg}</p>${avs()}${btn("tvgo", "Start the party", "main")}${btn("tvonly", "I'm not playing, just showing", "quiet")}</div></div>`;
@@ -876,7 +876,7 @@
         return W(hd() + (win ? `<div class="q"><p style="font-size:1.3em">${up.length > 1 ? "They cannot be split" : "Last one standing"}</p><h2 class="pop" style="font-size:clamp(44px,15vmin,150px);color:var(--y)">${up.map((b2) => esc(b2.n)).join(" and ")}</h2><div class="win">${up.map((b2) => {
           var _a;
           return av((_a = b2.av) != null ? _a : 0);
-        }).join("")}</div><p style="font-size:1.3em">takes the crown with ${up[0].p} points</p></div>` : `<div class="q"><p style="font-size:1.3em">Everyone on your feet. Stay standing if you have more than</p><div class="big num pop" style="font-size:clamp(56px,24vmin,260px);color:var(--y)">${V}</div>${known ? `<p style="font-size:1.2em"><b>${up.length} still standing</b></p><div class="lb">${up.map((b2) => `<span>${esc(b2.n)}</span>`).join("")}</div>` : '<p style="font-size:1.3em">Last one standing takes the crown.</p>'}</div>`) + `<div class="row" style="justify-content:center">${btn("low", "Lower it a touch", "quiet")}${win ? "" : btn("raise", "Raise the bar", "main")}${btn("finish", "Final result")}${btn("menu", "Back to rounds")}</div>`);
+        }).join("")}</div><p style="font-size:1.3em">takes the crown with ${up[0].p} points</p></div>` : `<div class="q"><p style="font-size:1.3em">Everyone on your feet. Stay standing if you have more than</p><div class="big num pop" style="font-size:clamp(56px,24vmin,260px);color:var(--y)">${V}</div>${known ? `<p style="font-size:1.2em"><b>${up.length} still standing</b></p><div class="lb">${up.map((b2) => `<span>${esc(b2.n)}</span>`).join("")}</div>` : '<p style="font-size:1.3em">Last one standing takes the crown.</p>'}</div>`) + `<div class="row" style="justify-content:center">${btn("low", "Lower it a touch", "quiet")}${win ? "" : btn("raise", "Raise the bar", "main")}${btn("finish", "See who won")}${btn("menu", "All games")}</div>`);
       }
       if (sub == "lobby" && WEB) {
         const L = [...S.hp && S.name ? [{ n: S.name, av: S.av }] : [], ...onl.values()], ok = PARTY.linked(), w = naming(), b2 = [...onl.values()].find((p) => p.u == boss), url = `<b class="url">${SITE}</b>`;
@@ -887,41 +887,48 @@
         return W(hd("Final result") + (W1.length ? `<div class="fin"><h2 class="pop">${W1.length > 1 ? "It is a tie: " : ""}${W1.map((b2) => esc(b2.n)).join(" and ")} ${W1.length > 1 ? "win" : "wins"}!</h2><div class="pod">${pod.map((b2) => {
           var _a;
           return `<div class="p${b2.k}">${av((_a = b2.av) != null ? _a : 0)}<b>${esc(b2.n)}</b><div><em>${ORD(b2.k)}</em>${b2.p}</div></div>`;
-        }).join("")}</div><div class="lb">${L.slice(3, 20).map((b2) => `<span>${b2.k}. ${esc(b2.n)} <b>${b2.p}</b></span>`).join("")}</div></div>${[...Array(26)].map((_, i2) => `<i class="cf" style="left:${i2 * 37 % 100}%;background:${COL[i2 % 16]};animation-delay:${-(i2 * 0.43) % 5}s"></i>`).join("")}` : '<div class="q"><h2>No scores yet</h2><p>Play a round first.</p></div>') + `<div class="row" style="justify-content:center">${btn("menu", "Keep playing", "main")}${btn("board", "Full leaderboard")}${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
+        }).join("")}</div><div class="lb">${L.slice(3, 20).map((b2) => `<span>${b2.k}. ${esc(b2.n)} <b>${b2.p}</b></span>`).join("")}</div></div>${[...Array(26)].map((_, i2) => `<i class="cf" style="left:${i2 * 37 % 100}%;background:${COL[i2 % 16]};animation-delay:${-(i2 * 0.43) % 5}s"></i>`).join("")}` : '<div class="q"><h2>No scores yet</h2><p>Play a round first.</p></div>') + `<div class="row" style="justify-content:center">${btn("menu", "Keep playing", "main")}${btn("board", "Leaderboard")}${btn("newgame", show ? "Tap again: all scores to zero" : "Reset scores", "quiet")}</div>`);
+      }
+      if (sub == "board" && WEB && !S.be) {
+        const L = stand().slice(0, 20), k = L.length > 7 ? 2 : 1;
+        return W(hd() + `<h2>${L[0] && L[0].p ? L[1] && L[1].p == L[0].p ? "Neck and neck at the top" : esc(L[0].n) + " is in the lead" : "Leaderboard"}</h2>${L.length ? `<div class="brd" style="--r:${Math.max(5, Math.ceil(L.length / k))};--k:${k}">${L.map((b2) => {
+          var _a;
+          return `<div class="${b2.p && b2.p == L[0].p ? "top" : ""}"><em>${1 + L.filter((q) => q.p > b2.p).length}</em>${av((_a = b2.av) != null ? _a : 0)}<span>${esc(b2.n)}</span><b>${b2.p}</b></div>`;
+        }).join("")}</div>` : '<div class="q"><p>Nobody is in yet. Names and scores show up here.</p></div>'}<div class="row" style="justify-content:center">${btn("menu", "All games", "main")}${btn("finish", "See who won")}${btn("be", "Add someone with no phone", "quiet")}</div>`);
       }
       if (sub == "board") {
         const L = stand();
-        return W(hd() + `<h2>${L[0] && L[0].p ? esc(L[0].n) + " is wearing the crown" : "Leaderboard"}</h2><p>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone reports its" : "phones report their"} score automatically. Type in the rest.` : "Add each player once, then type in their total from their phone. It stays saved on this phone."}</p><div class="board">${L.map((b2, k) => {
+        return W(hd() + `<h2>${L[0] && L[0].p ? esc(L[0].n) + " is in the lead" : "Leaderboard"}</h2><p>${WEB ? "Phones fill in their own scores. For anyone without one, add their name and type their points." : "Add each player once, then type in their total from their phone. It stays saved on this phone."}</p><div class="board">${L.map((b2, k) => {
           var _a;
           return `<div class="r"><span class="rk">${k + 1}</span>${av((_a = b2.av) != null ? _a : k % 16)}<span class="nm"><b>${esc(b2.n)}</b>${b2.f ? `<small>Frenzy ${b2.f}</small>` : ""}</span>${b2.i < 0 || b2.live ? `<b class="sc">${b2.p}</b>` : `<input data-b="${b2.i}" inputmode="numeric" aria-label="Score for ${esc(b2.n)}" value="${b2.p}">`}${b2.i < 0 || b2.live ? "<span></span>" : `<button data-a="delb" data-v="${b2.i}" class="quiet" aria-label="Remove ${esc(b2.n)}">×</button>`}</div>`;
-        }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "Back to rounds")}</div>`);
+        }).join("")}</div><div class="row"><div class="sp"><input id="bn" maxlength="14" placeholder="Add a player" aria-label="Add a player"></div>${btn("addb", "Add", "main")}${btn("menu", "All games")}</div>`);
       }
       if (sub == "impn") return W(hd() + `<div class="q"><h2>How many of you are playing Imposter?</h2><div class="row">${btn("n", "−", "", "-1")}<span class="big num" style="min-width:2ch">${S.n}</span>${btn("n", "+", "", "1")}</div><p>${S.hp ? "Count yourself in. You'll peek on someone else's phone, because this one is on the TV." : "Count everyone. Anyone without a phone can peek on a friend's."}</p>${btn("go", "Start Imposter", "main", "5")}</div>`);
       const tile = (i2) => `<button data-a="${i2 == 5 ? "impn" : "go"}" data-v="${i2}" class="${TC[i2]}">${ico(i2)}<span><b>${T[i2].n}</b><small>${T[i2].d}</small></span></button>`;
-      return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="gms"><div class="top3">${WEB ? `<button data-a="race" data-v="" class="ink">${ico("race")}<span><b>Racing</b><small>3D cars. Your phone is the wheel.</small></span></button>` : `<button data-a="bar" data-v="" class="ink">${ico("any")}<span><b>Last one standing</b><small>Stand up, scores out loud.</small></span></button>`}${tile(4)}<button data-a="mix" data-v="" class="c0">${ico("mix")}<span><b>Party mix</b><small>Eight rounds back to back, one winner.</small></span></button></div><div class="rounds n${ORDR.length}">${ORDR.map(tile).join("")}</div></div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${btn("board", "Leaderboard")}${btn("finish", "Who won?")}<span class="sp"></span>${btn("sett", "Settings", "quiet")}${btn("newgame", show ? "Tap again: scores to zero" : "New game", "quiet")}</div>`);
+      return W(hd() + `<h2>Choose a game</h2><div class="wd mw"><div class="gms"><div class="top3">${WEB ? `<button data-a="race" data-v="" class="ink">${ico("race")}<span><b>Racing</b><small>3D cars. Your phone is the wheel.</small></span></button>` : `<button data-a="bar" data-v="" class="ink">${ico("any")}<span><b>Last one standing</b><small>Stand up, scores out loud.</small></span></button>`}${tile(4)}<button data-a="mix" data-v="" class="c0">${ico("mix")}<span><b>Party mix</b><small>Eight rounds back to back, one winner.</small></span></button></div><div class="rounds n${ORDR.length}">${ORDR.map(tile).join("")}</div></div><div class="jn" data-a="${WEB ? "lobby" : "none"}"><div class="qw">${window.QR || QR}</div><b>${WEB ? PARTY.code : "Scan to join"}</b><span>${onl.size ? `${onl.size} ${onl.size == 1 ? "phone" : "phones"} in` : "Any time, even mid-round"}</span></div></div><div class="row">${btn("board", "Leaderboard")}${btn("finish", "See who won")}<span class="sp"></span>${btn("sett", "Settings", "quiet")}${btn("newgame", show ? "Tap again: all scores to zero" : "Reset scores", "quiet")}</div>`);
     }
     const qr = `<div class="qr">${window.QR || QR}Scan to join</div>`;
     if (a.s == "lobby") return W(hd() + `<div class="lob"><div class="iw">${demo(c.type)}</div><div><h2>${T[c.type].n}</h2><p>${CAP[c.type]}</p>${c.x == 2 ? '<p class="dbl">Final round: double points!</p>' : ""}${WEB ? "" : `<p>On your phone, type <b class="url">${c.code}</b></p>`}<div class="big code" id="cd"></div>${btn("more", "Need more time?", "quiet")}</div><div class="qr sm">${window.QR || QR}<span>Not in yet?</span><b>${WEB ? PARTY.code : c.code}</b></div></div>`);
     if (a.s == "end") {
-      return W(hd(T[c.type].n) + `<div class="q">${((st2) => st2 ? `<p>${T[c.type].n} winner</p><h2 class="pop" style="color:var(--y)">${esc(st2.win.n)}, +${st2.win.g}</h2>${st2.up ? `<p>Biggest climb: ${esc(st2.up.n)}, up ${st2.up.d} places</p>` : ""}` : '<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix ? `<b class="nx">${S.mix.i + 1 < S.mix.q.length ? "Next: " + T[S.mix.q[S.mix.i + 1]].n + (S.mix.i + 2 == S.mix.q.length ? ", double points," : "") : "Next: the final showdown"} in <span id="mx"></span></b>${btn("mixnow", "Start now", "main")}${btn("mixoff", "Stop the mix", "quiet")}${btn("finish", "End game", "quiet")}` : btn("menu", "Next round", "main") + btn("board", "Leaderboard") + btn("finish", "End game: who won?")}</div>`);
+      return W(hd() + `<div class="q rend">${((st2) => st2 ? `<p>${T[c.type].n} winner</p><div class="win">${av(st2.win.av)}</div><h2 class="pop" style="color:var(--y)">${esc(st2.win.n)}</h2><p><b>+${st2.win.g} points</b></p>${st2.up ? `<p>Biggest climb: ${esc(st2.up.n)}, up ${st2.up.d} places</p>` : ""}` : '<h2 class="pop">Round over!</h2><p style="font-size:1.3em">Your new total is on your phone.</p>')(story(c))}${lbH(16)}</div><div class="row" style="justify-content:center">${S.mix ? `<b class="nx">${S.mix.i + 1 < S.mix.q.length ? "Next: " + T[S.mix.q[S.mix.i + 1]].n + (S.mix.i + 2 == S.mix.q.length ? ", double points," : "") : "Next: the final showdown"} in <span id="mx"></span></b>${btn("mixnow", "Start now", "main")}${btn("mixoff", "Stop the mix", "quiet")}${btn("finish", "See who won", "quiet")}` : btn("menu", "Next game", "main") + btn("board", "Leaderboard") + btn("finish", "See who won")}</div>`);
     }
     if (a.s == "imp") {
       const I = imp(c);
-      return W(hd("Imposter") + (show ? `<div class="q"><p style="font-size:1.3em">The secret word was</p><h2>${I.word}</h2><p style="font-size:1.3em">and the imposter was</p><div class="big num pop" style="color:var(--y)">${((p) => p ? esc(p.n) : "Number " + I.who)(c.im && [...onl.values()].find((p) => p.u == c.im[I.who - 1]))}</div><p>Tap the result on your phone. Caught: 200 each. Got away: 400 to the imposter.</p>${hs && ans(c, 0) == null ? `<div class="row">${esc(S.name)} scored ${btn("imph", "0", "", "0")}${btn("imph", "200", "", "200")}${btn("imph", "400", "", "400")}</div>` : ""}</div><div class="row" style="justify-content:center">${btn("impn", "Play again", "main")}${btn("menu", "Back to rounds")}</div>` : `<div class="lob"><div class="iw">${demo(5)}</div><div><ol class="stp"><li><span>Peek at the word on your phone. One of you won't have it.</span></li><li><span>Take turns to say one word about it.</span></li><li><span>Count to three and all point at the imposter.</span></li></ol>${WEB ? "" : `<p>Type this code, then tap your number</p><div class="big code">${c.code}</div>`}<div class="row" style="margin-top:10px">${btn("reveal", "We have voted. Reveal!", "main")}</div></div>${WEB ? `<div class="qr sm">${window.QR || QR}<span>Not in yet?</span><b>${PARTY.code}</b></div>` : ""}</div>`));
+      return W(hd("Imposter") + (show ? `<div class="q"><p style="font-size:1.3em">The secret word was</p><h2>${I.word}</h2><p style="font-size:1.3em">and the imposter was</p><div class="big num pop" style="color:var(--y)">${((p) => p ? esc(p.n) : "Number " + I.who)(c.im && [...onl.values()].find((p) => p.u == c.im[I.who - 1]))}</div><p>Did you catch them? Answer on your phone.</p><p class="sm1">Caught: 200 points each. Got away: 400 to the imposter.</p>${hs && ans(c, 0) == null ? `<div class="row">${esc(S.name)} scored ${btn("imph", "0", "", "0")}${btn("imph", "200", "", "200")}${btn("imph", "400", "", "400")}</div>` : ""}</div><div class="row" style="justify-content:center">${btn("impn", "Play again", "main")}${btn("menu", "All games")}</div>` : `<div class="lob"><div class="iw">${demo(5)}</div><div><ol class="stp"><li><span>Peek at the word on your phone. One of you won't have it.</span></li><li><span>Take turns to say one word about it.</span></li><li><span>Count to three and all point at the imposter.</span></li></ol>${WEB ? "" : `<p>Type this code, then tap your number</p><div class="big code">${c.code}</div>`}<div class="row" style="margin-top:10px">${btn("reveal", "We have voted. Reveal!", "main")}</div></div>${WEB ? `<div class="qr sm">${window.QR || QR}<span>Not in yet?</span><b>${PARTY.code}</b></div>` : ""}</div>`));
     }
-    const i = a.i, st = `${i + 1} of ${T[c.type].k}`, lk = hs && ans(c, i) != null ? ` · ${esc(S.name)} is locked in` : "";
+    const i = a.i, st = `${c.type == 4 ? "Game" : c.type == 6 ? "Bowl" : "Question"} ${i + 1} of ${T[c.type].k}`, lk = hs && ans(c, i) != null ? ` · ${esc(S.name)} is locked in` : "";
     let b = "";
     if (qz(c)) {
       const it = item(c, i);
-      b = `<div class="q"><h2 class="${emoQ(it.q[0]) ? "emo" : ""}">${tuney(c) ? a.f ? esc(it.q[0]) : NOTE + T[c.type].n : esc(it.q[0])}</h2></div>${optsH(it, c, a, 1)}`;
+      b = `<div class="q"><h2 class="${emoQ(it.q[0]) ? "emo" : ""}">${tuney(c) ? a.f ? esc(it.q[0]) : NOTE + T[c.type].n : esc(it.q[0])}</h2>${a.f ? '<p class="gos" id="big"></p>' : ""}</div>${optsH(it, c, a, 1)}`;
     } else if (c.type == 2) {
       const q = item(c, i).q, v = ans(c, i);
-      b = `<div class="q"><h2>${q[0]}</h2>${a.f == 0 ? `<p style="font-size:1.3em">Between ${q[2]} and ${q[3]}. Lock in your guess.</p>` : a.f == 1 ? hs ? v == null ? `<p>Phones are locked. ${esc(S.name)}, quick, your guess!</p>${slider(q)}` : `<p>${esc(S.name)} says</p><div class="big num">${v}</div>` : '<p style="font-size:1.3em">Phones are locked. Drum roll…</p>' : `<div class="big num pop" style="font-size:clamp(70px,28vmin,260px);color:var(--y)">${q[1]}</div>${hs ? `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}`}</div>`;
+      b = `<div class="q"><h2>${q[0]}</h2>${a.f == 0 ? `<p style="font-size:1.3em">Between ${q[2]} and ${q[3]}. Lock in your guess.</p>` : a.f == 1 ? hs ? v == null ? `<p>Phones are locked. ${esc(S.name)}, quick, your guess!</p>${slider(q)}` : `<p>${esc(S.name)} says</p><div class="big num">${v}</div>` : '<p style="font-size:1.3em">Time is up. Drum roll…</p>' : `<div class="big num pop" style="font-size:clamp(70px,28vmin,260px);color:var(--y)">${q[1]}</div><p class="gos" id="big"></p>${hs ? `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}`}</div>`;
     } else if (c.type == 3) {
       const q = item(c, i).q, v = ans(c, i);
-      b = (a.f == 1 ? `<div class="q"><h2 class="pop huge">Phones up!</h2>${hs ? `<h2>${esc(S.name)}: ${v ? q[v.s] : "no pick"}</h2>` : ""}</div>` : a.f == 2 ? `<div class="q"><h2>${linked() ? ((n) => n[0] == n[1] ? `Dead heat, ${n[0]} each` : `${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0] > n[1] ? 0 : 1]}`)(sides(c, i)) : "Count them. Which side won?"}</h2><p style="font-size:1.3em">Bigger side gets ${last2(c, i) || c.x == 2 ? 200 : 100} points. A tie means everyone does.</p>${hs && v && !linked() ? v.w == null ? `<div class="row">${esc(S.name)} on the bigger side? ${btn("crowd", "Yes", "main", "1")}${btn("crowd", "No", "", "0")}</div>` : `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}</div>` : `<div class="q"><h2>Which side are you on?</h2></div>`) + `<div class="opts" style="max-height:38vh">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join("")}</div>`;
+      b = (a.f == 1 ? `<div class="q"><h2 class="pop huge">Hold up your phones!</h2>${hs ? `<h2>${esc(S.name)}: ${v ? q[v.s] : "no pick"}</h2>` : ""}</div>` : a.f == 2 ? `<div class="q"><h2>${linked() ? ((n) => n[0] == n[1] ? `It's a tie: ${n[0]} each` : `${Math.max(...n)} to ${Math.min(...n)} for ${q[n[0] > n[1] ? 0 : 1]}`)(sides(c, i)) : "Count them. Which side won?"}</h2><p style="font-size:1.3em">${linked() && sides(c, i)[0] == sides(c, i)[1] ? `Everyone gets ${last2(c, i) || c.x == 2 ? 200 : 100} points.` : `${last2(c, i) || c.x == 2 ? 200 : 100} points each for the bigger side.`}</p>${hs && v && !linked() ? v.w == null ? `<div class="row">${esc(S.name)} on the bigger side? ${btn("crowd", "Yes", "main", "1")}${btn("crowd", "No", "", "0")}</div>` : `<p>${esc(S.name)} +${pts(c, i)}</p>` : ""}</div>` : `<div class="q"><h2>Which side are you on?</h2></div>`) + `<div class="opts" style="max-height:38vh">${q.map((o, j) => `<button data-a="side" data-v="${j}" class="opt c${j}">${o}</button>`).join("")}</div>`;
     } else if (c.type == 6) b = bwH(c, a, 1);
-    else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p></div>`);
+    else b = hs ? padH(c, a, 1) : a.f == 2 ? `<div class="mid"><h2 id="big">How did you do?</h2>${lbH(16)}</div>` : padH(c, a).replace(/<p class="gt">.*$/s, `<div class="mid"><h2>${fg(c, i)[1]}</h2><p>Eyes on your phones!</p><div id="who"></div></div>`);
     const sd = onl.size > 1 && c.type != 4 && c.type != 6;
     return W(hd(st + ((c.type < 4 || c.type > 6) && a.f == 0 ? lk : "")) + timer() + (a.f == 0 && last2(c, i) ? DBL : "") + (sd ? `<div class="wd"><div class="mn">${b}</div><aside id="as"></aside></div>` : b));
   }, draw2 = function() {
@@ -1026,14 +1033,26 @@
       if (cd) cd.textContent = l;
       const as = $("#as");
       if (as) {
-        const h = stand().slice(0, 10).map((b, i) => {
+        const q1 = a.s == "q" && a.f == 0 ? aqid(c, a.i) : -1, h = stand().slice(0, 10).map((b, i) => {
           var _a2;
-          return `<div><em>${i + 1}</em>${av((_a2 = b.av) != null ? _a2 : 0)}<span>${esc(b.n)}</span><b>${b.p}</b></div>`;
+          return `<div class="${q1 >= 0 && (b.i < 0 ? ans(c, a.i) != null : [...onl.values()].some((p) => p.u == b.pid && p.aq == q1)) ? "ok" : ""}"><em>${i + 1}</em>${av((_a2 = b.av) != null ? _a2 : 0)}<span>${esc(b.n)}</span><b>${b.p}</b></div>`;
         }).join("");
         if (as.k != h) {
           as.k = h;
           as.innerHTML = h;
           as.style.setProperty("--n", Math.max(7, Math.min(10, stand().length)));
+        }
+      }
+      const wh = $("#who");
+      if (wh) {
+        const q2 = aqid(c, a.i), h = inr(c).map((p) => {
+          var _a2;
+          return `<div class="${p.aq == q2 ? "ok" : ""}">${av((_a2 = p.av) != null ? _a2 : 0)}<b>${esc(p.n)}</b></div>`;
+        }).join("");
+        if (wh.k != h) {
+          wh.k = h;
+          wh.className = inr(c).length > 7 ? "many" : "";
+          wh.innerHTML = h;
         }
       }
       const ct = $("#cnt");
@@ -1052,9 +1071,13 @@
           const q2 = aqid(c, a.i), P = inr(c), h = S.hp && S.name ? 1 : 0;
           x = `${P.filter((p) => p.rd == q2).length + (h && S.rdy == q2 ? 1 : 0)} of ${P.length + h} ready`;
         }
-        if (ct.textContent != x) ct.textContent = x;
         const bg = $("#big");
-        if (bg && x && bg.textContent != x) bg.textContent = x;
+        if (bg) {
+          if (x && c.hold == null && bg.textContent != x) bg.textContent = x;
+          x = "";
+        }
+        if (c.hold != null) x = "";
+        if (ct.textContent != x) ct.textContent = x;
       }
       const tb = $("#tb");
       if (tb) tb.style.transform = `scaleX(${a.left / a.dur})`;
@@ -2594,11 +2617,11 @@
     }
     c.br = { q: b.q, r: o };
     const m = o[S.uid];
-    if (m && ans(c, i) == null) put(c, i, m[1] < 0 ? "No bowl played" : (m[1] < 100 ? m[1] + " cm" : (m[1] / 100).toFixed(1) + " m") + " from the jack", m[0]);
+    if (m && ans(c, i) == null) put(c, i, m[1] < 0 ? "You didn't bowl" : (m[1] < 100 ? m[1] + " cm" : (m[1] / 100).toFixed(1) + " m") + " from the white ball", m[0]);
     save();
     K = "";
   };
-  const COL = ["#ffc629", "#54c3f1", "#ffa3c7", "#7ed957", "#ff8a3c", "#c9a3ff", "#fff3dc", "#38d0b8", "#f26d85", "#a8b8ff", "#c8e64c", "#b98a5e", "#9aa3ad", "#ffb8a0", "#5f8bff", "#e8a0f0"], CR = ["#d92f1f", "#ffc629", "#2b0b0d", "#ffa3c7", "#54c3f1", "#ffc629", "#d92f1f", "#fff3dc"];
+  const COL = ["#ffc629", "#54c3f1", "#ffa3c7", "#7ed957", "#ff8a3c", "#c9a3ff", "#fff3dc", "#38d0b8", "#f26d85", "#a8b8ff", "#c8e64c", "#b98a5e", "#9aa3ad", "#ffb8a0", "#5f8bff", "#e8a0f0"], CR = ["#fff3dc", "#ffc629", "#2b0b0d", "#ffa3c7", "#54c3f1", "#ffc629", "#54c3f1", "#fff3dc"];
   const blob = (n) => {
     const i = n % 8, m = ["M36 66q14 14 28 0", "M38 64h24q-2 15-12 15t-12-15", "M40 70h20", "M38 66q12 10 24 0", "M42 64a8 9 0 1 0 16 0a8 9 0 1 0-16 0", "M36 68q7-7 14 0t14 0", "M38 64q12 16 24 0z", "M40 68q12 8 22-4"][i];
     return `<path d="M12 104V58a38 36 0 0 1 76 0v46z" fill="${COL[n]}"/><path d="M70 28a38 36 0 0 1 18 30v46H74q8-40-4-76z" fill="#2b0b0d" opacity=".13"/><path d="M24 32L20 4l17 12L50 0l13 16L80 4l-4 28q-26-9-52 0z" fill="${CR[n > 7 ? (n + 3) % 8 : n]}"/><path d="M24 32q26-9 52 0l1-7q-27-9-54 0z" fill="#2b0b0d" opacity=".22"/><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="${i % 2 ? 39 : 35}" cy="51" r="4" fill="#2b0b0d"/><circle cx="${i % 2 ? 65 : 61}" cy="51" r="4" fill="#2b0b0d"/><path d="${m}" fill="${i == 1 || i == 4 || i == 6 ? "#2b0b0d" : "none"}" stroke="#2b0b0d" stroke-width="4" stroke-linecap="round"/>`;
@@ -2704,18 +2727,18 @@
   const timer = () => `<div class="bar"><i id="tb"></i></div>`;
   const optsH = (it, c, a, tv3) => {
     const mine = ans(c, a.i), rev = a.f == 1;
-    return `<div class="opts ${Math.max(...it.o.map((o) => o.length)) > 17 ? "lng" : ""}">${it.o.map((o, j) => `<button data-a="opt" data-v="${j}" class="opt c${j} ${rev ? j == it.ok ? "yes pop" : "no" : !tv3 && mine != null ? mine == j ? "sel" : "no" : ""}">${esc(o)}</button>`).join("")}</div>`;
+    return `<div class="opts ${Math.max(...it.o.map((o) => o.length)) > 17 ? "lng" : ""}">${it.o.map((o, j) => `<button data-a="opt" data-v="${j}" class="opt c${j} ${rev ? j == it.ok ? "yes pop" : !tv3 && mine == j ? "no mine" : "no" : !tv3 && mine != null ? mine == j ? "sel" : "no" : ""}">${esc(o)}</button>`).join("")}</div>`;
   };
   const slider = (q) => `<div class="big num" id="nv">${pick != null ? pick : Math.round((q[2] + q[3]) / 2)}</div><input type="range" id="sl" aria-label="Your guess" min="${q[2]}" max="${q[3]}" step="${q[4]}" value="${pick != null ? pick : Math.round((q[2] + q[3]) / 2)}"><div class="row" style="justify-content:center">${btn("step", "−", "", "-1")}${btn("lockn", "Lock it in", "main")}${btn("step", "+", "", "1")}</div>`;
   const HOW = { stop: ["tap", "Tap once"], react: ["tap", "Tap once, not too early"], mash: ["fast", "Keep tapping"], exact: ["fast", "Tap and count"], lr: ["lr", "Left, right, left, right"], odd: ["look", "Find it, then tap it"], find: ["look", "Find it, then tap it"], count: ["look", "Count, then pick a number"], flash: ["look", "Look, remember, then pick"], order: ["tap", "Tap them one by one"], fill: ["hold", "Hold down, then let go"], press: ["hold", "Hold down, then let go"], slide: ["slide", "Tap when it crosses the middle"], split: ["split", "Tap the right spot on the line"], simon: ["look", "Watch it, then copy it"], whack: ["tap", "Tap them as they pop up"], still: ["none", "Hands off"], beat: ["beat", "One tap every second"], hoops: ["up", "Flick up at the hoop"], pens: ["up", "Flick up at the goal"], golf: ["down", "Pull back, aim, let go"], pins: ["down", "Pull back, aim, let go"], darts: ["tap", "Tap to throw"] };
-  const howH = (e) => {
+  const howH = (e, n) => {
     const [k, t] = HOW[e] || ["tap", "Tap the right answer"];
-    return `<div class="dm ${k}">${k == "slide" || k == "split" ? `<div class="rail">${k == "slide" ? "<b></b><i></i>" : ""}</div>` : ""}<em>${k == "look" ? "👀" : k == "none" ? "🙅" : "👆"}</em></div><h3>${t}</h3>`;
+    return `<div class="dm ${k}">${k == "slide" || k == "split" ? `<div class="rail">${k == "slide" ? "<b></b><i></i>" : ""}</div>` : ""}<em>${k == "look" ? "👀" : k == "none" ? "🙅" : "👆"}</em></div>${t.toLowerCase() == String(n).toLowerCase() ? "" : `<h3>${t}</h3>`}`;
   };
   const padH = (c, a, tv3) => {
     const g = fg(c, a.i), v = ans(c, a.i);
-    if (a.f == 0) return `<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p>${S.role == "tv" && !(S.hp && S.name) ? "" : S.rdy == aqid(c, a.i) ? `<p class="rdy">${S.solo ? "Here we go" : "Ready! Waiting for the others."}</p>` : btn("rdy", "I'm ready", "main")}</div>`;
-    if (a.f == 2) return `<div class="mid"><div class="big num pop">+${pts(c, a.i)}</div><h2>${v == null ? "Missed that one" : v}</h2>${tv3 ? lbH(5) : ""}</div>`;
+    if (a.f == 0) return `<div class="mid how"><h2 class="pop">${g[1]}</h2>${howH(g[0], g[1])}<p>${g[2]}</p><p class="gr">Starts in <b id="cd"></b></p>${S.role == "tv" && !(S.hp && S.name) ? "" : S.rdy == aqid(c, a.i) ? `<p class="rdy">${S.solo ? "Here we go" : "Ready! Waiting for the others."}</p>` : btn("rdy", "I'm ready", "main")}</div>`;
+    if (a.f == 2) return `<div class="mid"><div class="big num pop">${pts(c, a.i) ? "+" + pts(c, a.i) : "0"}</div><h2>${v == null ? "Missed that one" : v}</h2>${tv3 ? lbH(5) : ""}</div>`;
     return v != null ? `<div class="mid"><h2 class="pop">Done!</h2><p>Points coming up.</p></div>` : `<p class="gt">${g[1]}</p><div class="gz" id="gz"></div>`;
   };
   const fbest = () => {
@@ -2755,19 +2778,21 @@
   const lbH = (n) => {
     if (!onl.size) return "";
     const l = S.role == "tv" ? stand() : [...onl.values(), { n: S.name, p: total(), me: 1 }].sort((x, y) => y.p - x.p);
-    return `<div class="lb">${l.slice(0, n).map((b, i) => `<span${b.me ? ' class="me"' : ""}>${i + 1}. ${esc(b.n)} <b>${b.p}</b></span>`).join("")}</div>`;
+    const R = l.map((b, i) => ({ ...b, k: i + 1 })), t = R.slice(0, n), m = R.find((b) => b.me);
+    if (m && !t.includes(m)) t[t.length - 1] = m;
+    return `<div class="lb">${t.map((b) => `<span${b.me ? ' class="me"' : ""}>${b.k}. ${esc(b.n)} <b>${b.p}</b></span>`).join("")}</div>`;
   };
   const bwH = (c, a, tv3) => {
     var _a;
     const v = ans(c, a.i), play = !tv3 || S.hp && S.name;
-    if (a.f == 0) return `<div class="mid"><h2 class="pop">End ${a.i + 1}: ${c.sg ? ["find your line", "settle in", "it gets personal", "the big finish"][a.i] : ["one bowl to beat", "two to beat", "it gets crowded", "the big finish"][a.i]}</h2><p>${c.sg ? "One bowl each, all on the same green. Closest to the white jack wins, and yes, you can knock people away." : "Three bowls each. Finish closer to the white jack than the grey ones."}</p></div>`;
-    if (c.sg && a.f == 1 && (tv3 ? ((_a = c.br) == null ? void 0 : _a.q) != aqid(c, a.i) : v == null)) return !tv3 && shotOf(c, a.i) ? '<div class="mid"><h2 class="pop">Bowl away!</h2><p>Eyes on the TV.</p></div>' : '<div class="gz" id="gz"></div>';
+    if (a.f == 0) return `<div class="mid"><h2 class="pop">${c.sg ? "Bowl" : "Go"} ${a.i + 1}: ${c.sg ? ["a gentle start", "settle in", "it gets personal", "the big finish"][a.i] : ["one to beat", "two to beat", "it gets crowded", "the big finish"][a.i]}</h2><p>${c.sg ? "One bowl each, all on the same grass. Nearest the white ball wins, and yes, you can knock people away." : "You get three bowls. Finish nearer the white ball than the grey ones."}</p></div>`;
+    if (c.sg && a.f == 1 && (tv3 ? ((_a = c.br) == null ? void 0 : _a.q) != aqid(c, a.i) : v == null)) return !tv3 && shotOf(c, a.i) ? '<div class="mid"><h2 class="pop">Bowled!</h2><p>Eyes on the TV.</p></div>' : '<div class="gz" id="gz"></div>';
     if (a.f == 1 && play && v == null) return '<div class="gz" id="gz"></div>';
-    return `<div class="hd">${play ? `<h2>${v == null ? "No bowls played" : v}${a.f == 2 ? ` <span class="pop">+${pts(c, a.i)}</span>` : ""}</h2>` : `<h2>${a.f == 2 ? `End ${a.i + 1}` : "Bowls are rolling"}</h2>`}<div class="hw"><canvas id="head"></canvas></div>${a.f == 2 ? lbH(tv3 ? 6 : 4) : ""}</div>`;
+    return `<div class="hd">${play ? `<h2>${v == null ? "You didn't bowl" : v}${a.f == 2 ? ` <span class="pop">+${pts(c, a.i)}</span>` : ""}</h2>` : `<h2>${a.f == 2 ? `<span id="big">Bowl ${a.i + 1}</span>` : "Bowls are rolling"}</h2>`}<div class="hw"><canvas id="head"></canvas></div>${a.f == 2 ? lbH(tv3 ? 6 : 4) : ""}</div>`;
   };
   const res = (c, a) => {
     const v = ans(c, a.i), p = pts(c, a.i);
-    return `<h2 class="pop">${v == null ? "No answer" : p ? "+" + p : "Not this time"}</h2>`;
+    return `<h2 class="pop">${v == null ? "Out of time" : p ? (qz(c) ? "Correct! " : "") + "+" + p : "Not this time"}</h2>`;
   };
   const DBL = '<p class="dbl">Last one: double points!</p>';
   let K = "", ls = -1;
@@ -2847,7 +2872,8 @@
   };
   const isBoss = () => WEB && S.role == "phone" && !S.solo && boss && boss == S.uid, rb = (f, l, cls = "", v = "") => btn("rc", l, cls, f + ":" + v), rcb = rb;
   const TC = ["c0", "c1", "c2", "c3", "c2", "c3", "c0", "c1", "c1", "c0"], ORDR = [0, 1, 3, 2, 6, 8, 9, 5, ...XMAS ? [7] : []];
-  const ctrl = () => `<h2>Pick a game</h2><p>${onl.size > 1 ? `${onl.size + 1} of you are in. ` : ""}Tap when everyone's ready.</p><div class="big3">${rcb("race", ico("race") + "<b>Racing</b><small>Your phone is the wheel</small>", "ink")}${rcb("go", ico(4) + "<b>Frenzy</b><small>15 mini-games in a row</small>", "c2", 4)}${rcb("mix", ico("mix") + "<b>Party mix</b><small>Eight rounds, one winner</small>", "c0")}</div><div class="rcg">${ORDR.map((i) => rcb("go", `${ico(i)}<b>${T[i].n}</b>`, "gt1 " + TC[i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rb("newgame", "New game: scores to zero") : rb("finish", "Who won?", "quiet")}${rb("lobby", "Show the square to join", "quiet")}</div>`;
+  const rstB = () => btn("rcn", show ? "Tap again: all scores to zero" : "Reset scores", "quiet");
+  const ctrl = () => `<h2>Pick a game</h2><p>${onl.size > 1 ? `${onl.size + 1} of you are in. ` : ""}Tap when everyone's ready.</p><div class="big3">${rcb("race", ico("race") + "<b>Racing</b><small>Your phone is the wheel</small>", "ink")}${rcb("go", ico(4) + "<b>Frenzy</b><small>15 mini-games in a row</small>", "c2", 4)}${rcb("mix", ico("mix") + "<b>Party mix</b><small>Eight rounds, one winner</small>", "c0")}</div><div class="rcg">${ORDR.map((i) => rcb("go", `${ico(i)}<b>${T[i].n}</b>`, "gt1 " + TC[i], i)).join("")}</div><div class="row" style="justify-content:center">${tvS == "win" ? rstB() : rb("finish", "See who won", "quiet")}${rb("lobby", "Add a player", "quiet")}</div>`;
   const help = () => {
     const w = PARTY.why();
     return w == "off" ? `<h2>No internet on this phone</h2><p>Turn on Wi-Fi or mobile data. You'll join by yourself as soon as it's back.</p>${btn("retry", "Try again", "main")}` : w == "net" ? `<div class="wf" aria-hidden="true"><svg viewBox="0 0 120 80"><rect x="6" y="8" width="108" height="64" rx="18" fill="#fff3dc"/><path d="M22 36q13-12 26 0M27 43q8-7 16 0" stroke="#2b0b0d" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="35" cy="51" r="3.6" fill="#2b0b0d"/><rect x="60" y="24" width="44" height="28" rx="14" fill="#9aa3ad"/><circle cx="74" cy="38" r="11" fill="#fff"/></svg></div><h2>Turn off <span style="white-space:nowrap">Wi-Fi</span> on this phone</h2><p>This Wi-Fi won't let your phone reach the TV. Mobile data will.</p><p><b>Turn Wi-Fi off, then come back here.</b> You'll join by yourself, with your name and points kept.</p><p>Still stuck? Check the game is open on the TV.</p>${btn("retry", "Try again", "main")}` : `<h2>Can't find party ${PARTY.code}</h2><p>Do these letters match the ones on the TV?</p><p>If they do, check the game is still open on the TV. You'll join by yourself.</p>${btn("askp", "Type different letters", "main")}${btn("retry", "Try again", "quiet")}`;
@@ -3069,7 +3095,10 @@
   };
   const story = (c) => {
     if (!S.base || S.base.code != c.code) return null;
-    const L = stand().map((b, i) => ({ n: b.n, p: b.p, i, w: S.base.m[b.pid || (b.i < 0 ? "me" : "n" + b.n)] || 0 })).map((b) => ({ ...b, g: b.p - b.w }));
+    const L = stand().map((b, i) => {
+      var _a;
+      return { n: b.n, av: (_a = b.av) != null ? _a : 0, p: b.p, i, w: S.base.m[b.pid || (b.i < 0 ? "me" : "n" + b.n)] || 0 };
+    }).map((b) => ({ ...b, g: b.p - b.w }));
     if (L.length < 2) return null;
     const o = [...L].sort((x, y) => y.w - x.w), win = [...L].sort((x, y) => y.g - x.g)[0];
     if (!win.g) return null;
@@ -3290,6 +3319,12 @@
     },
     lobby() {
       sub = "lobby";
+    },
+    rcn() {
+      if (show) {
+        show = false;
+        act.rc("newgame:");
+      } else show = true;
     },
     askp() {
       PARTY.ask();
@@ -3519,6 +3554,10 @@
       S.mix = null;
       S.cur = null;
       sub = "board";
+      S.be = 0;
+    },
+    be() {
+      S.be = 1;
     },
     addb() {
       const v = $("#bn").value.trim();
@@ -3596,7 +3635,7 @@
     const f = b.dataset.a;
     if (!S.cur && ["opt", "side", "crowd", "lockn", "step", "num", "caught", "imph", "reveal", "more"].includes(f)) return;
     act[f](b.dataset.v);
-    if (!["fresh", "newgame", "reveal", "resume", "wipe"].includes(f) && f != "caught") {
+    if (!["fresh", "newgame", "reveal", "resume", "wipe", "rcn"].includes(f) && f != "caught") {
       if (f != "imph") show = false;
     }
     if (!["step", "lockn", "opt", "side", "crowd"].includes(f) || f == "addb") save();
