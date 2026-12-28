@@ -1060,7 +1060,7 @@
         let x = "";
         if (c.hold != null) x = "Paused";
         else if (a.s == "q" && a.f == T[c.type].ph.length - 1 && onl.size) x = gossip2(c, a);
-        else if (onl.size && a.s == "lobby") x = `${onl.size + (S.hp ? 1 : 0)} players ready`;
+        else if (onl.size && a.s == "lobby") x = ((n) => `${n} ${n == 1 ? "player" : "players"} ready`)(onl.size + (S.hp ? 1 : 0));
         else if (onl.size && a.s == "q" && c.type != 6 && a.f == (c.type == 4 ? 1 : 0)) {
           const q2 = aqid(c, a.i);
           let k2 = S.hp && ans(c, a.i) != null ? 1 : 0;
