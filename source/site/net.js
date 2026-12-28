@@ -2,8 +2,8 @@
    Two routes: straight from phone to host (WebRTC, through the free PeerJS meeting point), and, where the Wi-Fi blocks that, through our own relay.
    A phone picks whichever works, by itself. */
 (function(){
-/* address of the relay in /relay once it has been set up, like wss://sofa-relay.example.workers.dev */
-var RELAY='';
+/* where the relay in /relay runs */
+var RELAY='wss://sofa-games.vivekjitparekh123.workers.dev';
 var GAME=document.documentElement.getAttribute('data-game')||'x',real=Date.now.bind(Date),off=0;Date.now=function(){return real()+off};
 var AB='BCDFGHJKLMNPQRSTVWXZ',mk=function(){for(var s='',i=0;i<4;i++)s+=AB[Math.floor(Math.random()*AB.length)];return s};
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
@@ -14,7 +14,9 @@ var bare=function(){try{history.replaceState(history.state,'',location.pathname)
 if(show&&!tvb&&code&&get('sofa-host')==code&&role!='tv'){code='';bare()}
 var idle=show&&!tvb&&!code,host=!idle&&(!code||get('sofa-host')==code);
 if(!code&&!idle){code=get('sofa-host')||mk();set('sofa-host',code);try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}}
-try{RELAY=localStorage.getItem('sofa-relay')||RELAY}catch(e){}
+try{RELAY=localStorage.getItem('sofa-relay')||RELAY}catch(e){}if(RELAY=='off')RELAY='';
+/* open the page with ?relay to use only the backup route, to check it works */
+var only=/[?&]relay\b/.test(location.search);try{only=only||sessionStorage.getItem('sofa-only')=='1';if(only)sessionStorage.setItem('sofa-only','1')}catch(e){}only=only&&!!RELAY;
 var my={},all={},cb=null,open=false,peer=null,conn=null,conns={},dirty=false,last=0,best=1e9,me='',st='Connecting…',seq=0,rs=0;
 var P=window.PARTY={code:code,host:host,joined:!host&&!idle,count:0,url:'',open:sheet,ask:ask,join:function(c){try{history.replaceState(history.state,'',location.pathname+'#'+c)}catch(e){}location.reload()},status:function(){return st},why:function(){return navigator.onLine===false?'off':why},route:function(){return open&&conn?conn.net?'net':'direct':''},linked:function(){return open},
 /* the whole party moves between the two games together, keeping the same letters. A phone can ask, the TV decides */
@@ -64,8 +66,8 @@ function startJoin(){link();peer=new Peer(undefined,cfg());peer.on('open',functi
 peer.on('error',function(e){if(e.type=='peer-unavailable'){if((''+e.message).indexOf('sofa-'+OTHER)>=0)return;dc=null;if(open)return;why='tv';st='Waiting for the TV to open the game…';paint();look();again(2000)}else{if(!open){st='Trying to connect…';if(e.type=='network')why='off';paint()}if(peer.destroyed||e.type=='network'||e.type=='server-error'||e.type=='socket-error'){try{peer.destroy()}catch(x){}setTimeout(startJoin,3000)}}});
 peer.on('disconnected',function(){setTimeout(function(){try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1500)})}
 /* try the direct route straight away, and the relay a moment later unless the direct one has opened by then */
-function link(){if(open||P.gone)return;direct();if(!rt)rt=setTimeout(function(){rt=0;net()},way()=='net'?0:was?900:2500)}
-function direct(){if(!peer||peer.destroyed||!peer.open||dc)return;var c;try{c=dc=peer.connect(ID,{reliable:false,serialization:'json'})}catch(e){return}if(!c){dc=null;return}c.me=peer.id;
+function link(){if(open||P.gone)return;direct();if(!rt)rt=setTimeout(function(){rt=0;net()},only||way()=='net'?0:was?900:2500)}
+function direct(){if(only||!peer||peer.destroyed||!peer.open||dc)return;var c;try{c=dc=peer.connect(ID,{reliable:false,serialization:'json'})}catch(e){return}if(!c){dc=null;return}c.me=peer.id;
 c.on('open',function(){if(dc==c)dc=null;up(c,'direct')});c.on('data',function(d){got(c,d)});var end=function(){if(dc==c)dc=null;down(c)};c.on('close',end);c.on('error',end);
 /* the TV is there but the two devices cannot reach each other: this network is blocking them */
 setTimeout(function(){if(dc!=c||c.open)return;dc=null;try{c.close()}catch(e){}if(open)return;/* someone who has already been in this party is more likely waiting for a sleeping host than behind a new wall */if(!was||++stuck>4){why='net';st='This Wi-Fi is blocking the game'}else{why='tv';st='Waiting for the TV to open the game…'}paint();again(300)},8000)}
@@ -95,7 +97,7 @@ var bc=null;function claim(){try{bc=bc||new BroadcastChannel('sofa-'+GAME+(host?
 /* type the 4 letters on the TV */
 function ask(){if(el)return;el=document.createElement('div');el.className='party';el.innerHTML='<div><h2>Join the party</h2><p>Point your camera at the square on the TV or your friend\'s phone, or type the 4 letters next to it.</p><input class="pi" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Party letters" placeholder="ABCD"><p class="pe"></p><button class="pg">Join</button><button class="px">Cancel</button></div>';document.body.appendChild(el);var i=el.querySelector('.pi'),shut=function(){el.remove();el=null},go=function(){var c=i.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!=4){el.querySelector('.pe').textContent='It is 4 letters, shown next to the square.';return}if(c==code&&!host){shut();return}P.join(c)};
 el.addEventListener('click',function(e){e.stopPropagation();if(e.target.className=='pg')go();else if(e.target==el||e.target.className=='px')shut()});['pointerdown','pointerup','keydown'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();if(t=='keydown'&&e.key=='Enter')go()})});i.focus()}
-var el=null;function paint(){if(el&&el.querySelector('.ps')){el.querySelector('.ps').textContent=open?P.count?P.count+' in so far':'':st}}
+var el=null;function paint(){if(el&&el.querySelector('.ps')){el.querySelector('.ps').textContent=open?(P.count?P.count+' in so far':'')+(P.route()=='net'?'. Connected through the backup route.':''):st}}
 function sheet(cb){if(el)return;el=document.createElement('div');el.className='party';el.innerHTML='<div><h2>Scan to join</h2><div class="pq">'+window.QR+'</div><p>or type these letters</p><div class="pc"></div><p class="pu"></p><p class="ps"></p><button>Close</button></div>';el.querySelector('.pc').textContent=code;el.querySelector('.pu').textContent='at '+P.url.replace(/^https?:\/\//,'').split('#')[0];document.body.appendChild(el);el.addEventListener('click',function(e){e.stopPropagation();if(e.target==el||e.target.tagName=='BUTTON'){el.remove();el=null;if(typeof cb=='function')cb()}});['pointerdown','pointerup'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()})});paint()}
 var css=document.createElement('style');css.textContent='.party{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:rgba(10,10,14,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;color:#15171c}.party>div{background:#fff;border-radius:20px;padding:18px 22px;text-align:center;max-width:460px;margin:auto}.party h2{color:#15171c;font-size:28px;margin:0 0 6px}.party p{margin:6px 0;font-size:16px;overflow-wrap:anywhere;color:#15171c}.pq svg{width:min(50vh,72vw,340px);display:block;margin:auto}.party button{background:#15171c!important;color:#fff!important;box-shadow:none;width:100%;border:0;border-radius:12px;min-height:48px;font-size:17px;font-weight:700;margin-top:8px}';css.textContent+='@media(max-height:460px){.party{padding:6px}.party>div{padding:8px 18px}.party h2{font-size:20px;margin:0}.party p{margin:2px 0;font-size:14px}.party button{min-height:40px;margin-top:4px}.pq svg{width:44vh}}';css.textContent+='.pc,.pi{font:800 44px/1.1 system-ui,sans-serif;letter-spacing:.18em;text-indent:.18em;color:#15171c}.pi{width:100%;text-align:center;text-transform:uppercase;border:3px solid #15171c;border-radius:12px;padding:8px;background:#fff}.party .pe{color:#b3200f;font-weight:700}.party .px{background:#e7e3da!important;color:#15171c!important}@media(max-height:460px){.pc,.pi{font-size:28px}}';document.head.appendChild(css);
 if(code)claim();if(host)startHost();else if(!idle)startJoin();
