@@ -22,5 +22,6 @@ try{var p=new Peer(),q;p.on('open',function(){say('meeting point open');set('a',
 var AB='BCDFGHJKLMNPQRSTVWXZ',code='';for(var i=0;i<4;i++)code+=AB[Math.floor(Math.random()*20)];var U=RELAY+'/sofa-show-'+code,h,g;
 try{h=new WebSocket(U+'?role=host&key=check');h.onopen=function(){say('backup: TV side open');g=new WebSocket(U+'?id=check1');g.onopen=function(){say('backup: phone side open')};g.onmessage=function(e){say('backup: phone got '+e.data.slice(0,40));if(e.data=='{"h":1}')g.send('{"p":"hello"}')};g.onclose=function(e){say('backup: phone side closed '+e.code+' '+e.reason)}};
 h.onmessage=function(e){say('backup: TV got '+e.data.slice(0,60));if(e.data.indexOf('hello')>0)set('c',true,'Working')};h.onclose=function(e){say('backup: TV side closed '+e.code+' '+e.reason);set('c',false,'Not working')}}catch(e){say('backup error '+e);set('c',false)}
+try{fetch(RELAY.replace('wss:','https:')+'/sofa-check').then(function(r){say('relay page '+r.status);var e=performance.getEntriesByType('resource').filter(function(x){return/sofa-check/.test(x.name)})[0];if(e&&e.nextHopProtocol)say('via '+e.nextHopProtocol)},function(e){say('relay page '+e)})}catch(e){}
 setTimeout(function(){set('a',false,'No answer');set('d',false,'No answer');set('c',false,'No answer')},15000)})();
 </script></body></html>
