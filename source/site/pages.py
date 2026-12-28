@@ -1,5 +1,5 @@
 # turns the two game pages into website pages: own fonts, icon, app settings, separate scripts
-import re,sys
+import re,sys,os
 SHOW,RACE,OUT,SITE=(sys.argv[1:5]+['.'])[:4]
 N='<script src="../lib/peerjs.min.js"></script><script src="../lib/qrcode.js"></script><script src="../lib/net.js"></script>'
 f=lambda n,w,u,st='normal':"@font-face{font-family:'%s';font-weight:%s;font-style:%s;font-display:swap;src:url(../fonts/%s.woff2) format('woff2')}"%(n,w,st,u)
@@ -20,6 +20,9 @@ s=css(open(SHOW).read()).replace('<html lang="en">','<html lang="en" data-game="
 i=s.index('<script>\n{');j=s.rindex('</script>');open(OUT,'w').write(s[i+8:j]);s=s[:i]+SLOW+N+'<script src="game.js"></script>'+s[j+9:]
 open('dist/showdown/index.html','w').write(page(s,SF,head('Sofa Showdown','Party games for the whole room. One TV, and your phone is the controller.','#d32b1c','showdown')))
 open('dist/about/index.html','w').write(open(SITE+'/about/index.html').read().replace('/*FONTS*/',SF))
+rel=re.search(r"var RELAY='([^']*)'",open(SITE+'/net.js').read())[1]
+os.makedirs('dist/check',exist_ok=True)
+open('dist/check/index.html','w').write(open(SITE+'/check/index.html').read().replace('/*FONTS*/',SF).replace('/*RELAY*/',rel))
 import json
 root=open(SITE+'/hub.html').read().replace('<!--HEAD-->',head('Sofa Showdown','Party games for the whole room. One TV, and your phone is the controller.','#d32b1c','').replace('../','').replace('sofa-games//','sofa-games/'))
 open('dist/index.html','w').write(root)
