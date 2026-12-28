@@ -34,7 +34,7 @@ var clean=function(d){return d&&typeof d=='object'?d:{}};
 /* ---- host side ---- */
 var tries=0,hs=null,hopen=false;
 function heardFrom(c,d){if(!d)return;var id=c.peer,k=conns[id];if(d.t){try{c.send({t:d.t,h:real()})}catch(e){}return}if(!d.p)return;
-if(!k){if(Object.keys(conns).length>19){c.close();return}k=conns[id]={c:c,q:0}}k.c=c;/* a phone may swap routes: answer on the one it is using */if(d.q<k.q)return;k.q=d.q;k.at=real();all[id]=clean(d.p);if(all[id].mv&&!my.gt)P.move(all[id].mv);dirty=true;fire()}
+if(!k){if(Object.keys(conns).length>19){if(!c.no){c.no=1;try{c.send({full:1})}catch(e){}setTimeout(function(){c.no=0;c.close()},400)}return}k=conns[id]={c:c,q:0}}k.c=c;/* a phone may swap routes: answer on the one it is using */if(d.q<k.q)return;k.q=d.q;k.at=real();all[id]=clean(d.p);if(all[id].mv&&!my.gt)P.move(all[id].mv);dirty=true;fire()}
 function goneFrom(c){var k=conns[c.peer];if(!k||k.c!=c)return;delete conns[c.peer];delete all[c.peer];dirty=true;fire()}
 function opened(){st='Party is open';open=true;tries=0;paint()}
 function startHost(){me='h';relayHost();peer=new Peer(ID,cfg());peer.on('open',function(){hopen=true;opened()});
@@ -49,14 +49,14 @@ w.onmessage=function(e){if(e.data=='pong')return;var d;try{d=JSON.parse(e.data)}
 w.onclose=function(e){if(hs==w)hs=null;for(var k in g)goneFrom(g[k]);if(!P.gone&&e.code!=4000)setTimeout(relayHost,w.ok?1500:8000)}}
 setInterval(function(){[hs,rc&&rc.w].forEach(function(w){if(w&&w.readyState==1)w.send('ping')})},25e3);
 /* ---- phone side ---- */
-var heard=0,dc=null,rc=null,rt=0,lt=0,why='',stuck=0,was=0,rid='r'+mk()+mk()+mk();
+var full=0,heard=0,dc=null,rc=null,rt=0,lt=0,why='',stuck=0,was=0,rid='r'+mk()+mk()+mk();
 try{was=sessionStorage.getItem('sofa-was')==code?1:0}catch(e){}
 var way=function(v){try{if(v)sessionStorage.setItem('sofa-way',v);return sessionStorage.getItem('sofa-way')}catch(e){}};
 var again=function(ms){clearTimeout(lt);lt=setTimeout(link,ms)};
 function up(c,w){/* the direct route beats the relay if both work */if(conn&&conn!=c&&conn.open){if(w=='net'){c.close();return}var o=conn;conn=null;o.close()}clearTimeout(rt);rt=0;clearTimeout(lt);if(rc&&rc!=c){var x=rc;rc=null;x.close()}conn=c;me=c.me;open=true;was=1;stuck=0;why='';try{sessionStorage.setItem('sofa-was',code)}catch(e){}best=1e9;rs=0;heard=real();way(w);st='You are in the party';paint();
 var n=0,ping=function(){if(conn!=c||!c.open||n++>9)return;try{c.send({t:real()})}catch(e){}setTimeout(ping,n<6?180:900)};ping();send(true)}
-function got(c,d){if(conn!=c||!d)return;heard=real();if(d.t){var r=real()-d.t;if(r<best){best=r;off=Math.round(d.h+r/2-real())}return}if(d.a){if(d.q<rs)return;rs=d.q;var o={};d.a.forEach(function(x){o[x[0]]=clean(x[1])});all=o;if(o.h&&o.h.gt)leave(o.h.gt);fire()}}
-function down(c){if(conn!=c)return;conn=null;open=false;all={};st='Reconnecting…';fire();again(600)}
+function got(c,d){if(conn!=c||!d)return;heard=real();if(d.full){full=real();return}if(d.t){var r=real()-d.t;if(r<best){best=r;off=Math.round(d.h+r/2-real())}return}if(d.a){if(d.q<rs)return;rs=d.q;var o={};d.a.forEach(function(x){o[x[0]]=clean(x[1])});all=o;if(o.h&&o.h.gt)leave(o.h.gt);fire()}}
+function down(c){if(conn!=c)return;conn=null;open=false;all={};var f=full;full=0;if(f){why='full';st='This party is full'}else st='Reconnecting…';fire();again(f?15e3:600)}
 /* a link can stall without any error (locked phone, weak Wi-Fi). The host speaks every second, so silence means try again */
 setInterval(function(){if(host||!conn||real()-heard<6000)return;var c=conn;down(c);try{c.close()}catch(e){}if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500);
 var miss=0;/* the party may have moved to the other game while this phone was asleep: look there too */
