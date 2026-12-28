@@ -55,21 +55,23 @@ export class Room extends DurableObject {
   }
 }
 
+const page = (body, type) => new Response(body, { headers: { 'Content-Type': type + '; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
+
 export default {
   async fetch(req, env) {
-    const u = new URL(req.url), room = u.pathname.slice(1);
-    if (req.headers.get('Upgrade') != 'websocket') {
-      /* a mistyped page address goes to the game; anything starting /sofa- shows that the relay is alive */
-      if (env.ASSETS && !room.startsWith('sofa-')) return Response.redirect(u.origin + '/showdown/', 302);
-      return new Response('Sofa games relay is running.', { headers: { 'Access-Control-Allow-Origin': '*' } });
+    const u = new URL(req.url), room = u.pathname.slice(1), ok = (env.ALLOW || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (req.headers.get('Upgrade') == 'websocket') {
+      /* only our own website may use it, so nobody else can use up the free allowance */
+      const from = req.headers.get('Origin') || '';
+      if (ok.length && !ok.includes(from)) return new Response('Not allowed', { status: 403 });
+      if (!/^sofa-(show|race)-[A-Z]{4}$/.test(room)) return new Response('No such party', { status: 404 });
+      return env.ROOM.get(env.ROOM.idFromName(room)).fetch(req);
     }
-    /* only our own website may use it, so nobody else can use up the free allowance */
-    const from = req.headers.get('Origin') || '', ok = (env.ALLOW || '').split(',').map(s => s.trim()).filter(Boolean);
-    if (ok.length && !ok.includes(from) && from != u.origin) {
-      const [client, server] = Object.values(new WebSocketPair()); server.accept(); server.close(4003, ('Not allowed from ' + (from || 'nowhere')).slice(0, 120));
-      return new Response(null, { status: 101, webSocket: client });
-    }
-    if (!/^sofa-(show|race)-[A-Z]{4}$/.test(room)) return new Response('No such party', { status: 404 });
-    return env.ROOM.get(env.ROOM.idFromName(room)).fetch(req);
+    /* for testing: the real game inside a frame, joining only through this relay. Open /sofa-phone#ABCD */
+    if (room == 'sofa-phone' && env.SITE) return page(`<!DOCTYPE html><title>Test phone</title><body style="margin:0"><script>document.body.innerHTML='<iframe style="border:0;width:100vw;height:100vh" src="${env.SITE}/showdown/?relay#'+location.hash.replace(/[^A-Za-z]/g,'')+'"></iframe>'</script>`, 'text/html');
+    if (room.startsWith('sofa-') || !env.SITE) return page('Sofa games relay is running.', 'text/plain');
+    /* this address briefly held a copy of the game: clear what that copy saved, then send everyone to the real one */
+    if (room == 'sw.js') return page("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))).then(()=>self.registration.unregister()).then(()=>self.clients.matchAll()).then(c=>c.forEach(w=>w.navigate(w.url)))));", 'text/javascript');
+    return Response.redirect(env.SITE + u.pathname + u.search, 302);
   }
 };

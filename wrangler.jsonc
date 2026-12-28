@@ -1,13 +1,12 @@
 {
-  /* Cloudflare copy of the website, plus the backup route in relay/ for phones whose Wi-Fi blocks them from the TV.
-     Every push to main updates it. */
+  /* The backup route in relay/, for phones whose Wi-Fi blocks them from the TV. Cloudflare runs it and updates it on every push to main.
+     Opening its address in a browser leads to the game. */
   "name": "sofa-games",
   "main": "relay/src/index.js",
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
-  /* only the game's own pages may use the relay */
-  "vars": { "ALLOW": "https://viv537.github.io,https://sofa-games.vivekjitparekh123.workers.dev" },
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/sofa-*"] },
+  /* ALLOW: the only website that may use the relay. SITE: where the game lives */
+  "vars": { "ALLOW": "https://viv537.github.io", "SITE": "https://viv537.github.io/sofa-games" },
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
 }
