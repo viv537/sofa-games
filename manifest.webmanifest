@@ -1,0 +1,52 @@
+{
+ "id": "/sofa-games/",
+ "name": "Sofa Showdown",
+ "short_name": "Sofa Showdown",
+ "description": "Party games for the whole room. One TV, and your phone is the controller.",
+ "start_url": "showdown/",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#d92f1f",
+ "theme_color": "#d92f1f",
+ "lang": "en-GB",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Sofa Grand Prix",
+   "short_name": "Racing",
+   "url": "racing/",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png",
+     "purpose": "any"
+    }
+   ]
+  }
+ ]
+}

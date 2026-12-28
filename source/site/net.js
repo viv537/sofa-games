@@ -1,23 +1,27 @@
-/* Party link: phones talk straight to each other (WebRTC, through the free PeerJS meeting point). No accounts.
-   One device hosts (in Showdown: whoever taps Run the TV). Everyone else scans its QR code or types its 4 letters. */
+/* Party link. No accounts. One device hosts (the TV, or a phone in a race with no TV); everyone else scans its square or types its 4 letters.
+   Two routes: straight from phone to host (WebRTC, through the free PeerJS meeting point), and, where the Wi-Fi blocks that, through our own relay.
+   A phone picks whichever works, by itself. */
 (function(){
+/* address of the relay in /relay once it has been set up, like wss://sofa-relay.example.workers.dev */
+var RELAY='';
 var GAME=document.documentElement.getAttribute('data-game')||'x',real=Date.now.bind(Date),off=0;Date.now=function(){return real()+off};
 var AB='BCDFGHJKLMNPQRSTVWXZ',mk=function(){for(var s='',i=0;i<4;i++)s+=AB[Math.floor(Math.random()*AB.length)];return s};
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
-var h=(location.hash||'').slice(1).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),code=h.length==4?h:'',show=GAME=='show',tvb=/Tizen|SMART-?TV|Web0S|HbbTV/i.test(navigator.userAgent),role='';
+var h=(location.hash||'').slice(1).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),code=h.length==4?h:'',show=GAME=='show',tvb=/Tizen|SMART-?TV|Web0S|WebOS|HbbTV|BRAVIA|Google ?TV|Android ?TV|CrKey|Roku|NetCast|VIDAA|Viera|PhilipsTV/i.test(navigator.userAgent)||/\bAFT[A-Z]/.test(navigator.userAgent),role='';
 try{role=JSON.parse(get('sofa1')||'{}').role||''}catch(e){}
 var bare=function(){try{history.replaceState(history.state,'',location.pathname)}catch(e){}};
 /* Showdown never opens a party by accident: only the TV does. Your own old code on a phone that is not the TV means nothing */
 if(show&&!tvb&&code&&get('sofa-host')==code&&role!='tv'){code='';bare()}
 var idle=show&&!tvb&&!code,host=!idle&&(!code||get('sofa-host')==code);
 if(!code&&!idle){code=get('sofa-host')||mk();set('sofa-host',code);try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}}
+try{RELAY=localStorage.getItem('sofa-relay')||RELAY}catch(e){}
 var my={},all={},cb=null,open=false,peer=null,conn=null,conns={},dirty=false,last=0,best=1e9,me='',st='Connecting…',seq=0,rs=0;
-var P=window.PARTY={code:code,host:host,joined:!host&&!idle,count:0,url:'',open:sheet,ask:ask,status:function(){return st},linked:function(){return open},
+var P=window.PARTY={code:code,host:host,joined:!host&&!idle,count:0,url:'',open:sheet,ask:ask,join:function(c){try{history.replaceState(history.state,'',location.pathname+'#'+c)}catch(e){}location.reload()},status:function(){return st},why:function(){return navigator.onLine===false?'off':why},route:function(){return open&&conn?conn.net?'net':'direct':''},linked:function(){return open},
 /* the whole party moves between the two games together, keeping the same letters. A phone can ask, the TV decides */
 move:function(g){if(host){my.gt=g;dirty=true;send(true);setTimeout(function(){leave(g)},900)}else{my.mv=g;dirty=true}},
 /* start being the TV: opens this device's own party */
 hostUp:function(){if(host)return;var c=get('sofa-host')||mk();set('sofa-host',c);try{history.replaceState(history.state,'',location.pathname+'#'+c)}catch(e){}if(!idle){location.reload();return}idle=false;host=true;code=c;P.code=c;P.host=true;ID='sofa-'+GAME+'-'+c;mkQR();claim();startHost()}};
-window.IS_TV=/Tizen|SMART-?TV|Web0S|HbbTV/i.test(navigator.userAgent);
+window.IS_TV=tvb;
 var gone=0,OTHER=show?'race':'show',DIR={race:'racing',show:'showdown'};function leave(g){if(gone||!DIR[g]||g==GAME)return;gone=1;try{P.onleave&&P.onleave(g)}catch(e){}location.replace(new URL('../'+DIR[g]+'/',location.href.split('#')[0]).href+'#'+code)}
 /* a page brought back by a swipe has dead connections: start it afresh */
 addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
@@ -25,19 +29,60 @@ var fire=function(){var l=[],n=0;for(var k in all){if(k!=me){l.push({peer:k,by:n
 var cfg=function(){var c=get('sofa-peercfg');try{c=c&&JSON.parse(c)}catch(e){c=null}return c||{}};
 var ID='sofa-'+GAME+'-'+code;
 var clean=function(d){return d&&typeof d=='object'?d:{}};
-function startHost(){me='h';peer=new Peer(ID,cfg());peer.on('open',function(){st='Party is open';open=true;paint()});
-peer.on('connection',function(c){c.on('open',function(){if(Object.keys(conns).length>19){c.close();return}conns[c.peer]={c:c,q:0,at:real()};dirty=true});c.on('data',function(d){if(!d)return;if(d.t){try{c.send({t:d.t,h:real()})}catch(e){}return}if(d.p&&conns[c.peer]){if(d.q<conns[c.peer].q)return;conns[c.peer].q=d.q;conns[c.peer].at=real();all[c.peer]=clean(d.p);if(all[c.peer].mv&&!my.gt)P.move(all[c.peer].mv);dirty=true;fire()}});var bye=function(){delete conns[c.peer];delete all[c.peer];dirty=true;fire()};c.on('close',bye);c.on('error',bye)});
+/* ---- host side ---- */
+var tries=0,hs=null,hopen=false;
+function heardFrom(c,d){if(!d)return;var id=c.peer,k=conns[id];if(d.t){try{c.send({t:d.t,h:real()})}catch(e){}return}if(!d.p)return;
+if(!k){if(Object.keys(conns).length>19){c.close();return}k=conns[id]={c:c,q:0}}k.c=c;/* a phone may swap routes: answer on the one it is using */if(d.q<k.q)return;k.q=d.q;k.at=real();all[id]=clean(d.p);if(all[id].mv&&!my.gt)P.move(all[id].mv);dirty=true;fire()}
+function goneFrom(c){var k=conns[c.peer];if(!k||k.c!=c)return;delete conns[c.peer];delete all[c.peer];dirty=true;fire()}
+function opened(){st='Party is open';open=true;tries=0;paint()}
+function startHost(){me='h';relayHost();peer=new Peer(ID,cfg());peer.on('open',function(){hopen=true;opened()});
+peer.on('connection',function(c){c.on('open',function(){dirty=true});c.on('data',function(d){heardFrom(c,d)});c.on('close',function(){goneFrom(c)});c.on('error',function(){goneFrom(c)})});
 peer.on('disconnected',function(){if(!peer.destroyed)setTimeout(function(){try{peer.reconnect()}catch(e){}},1500)});
-peer.on('error',function(e){if(e.type=='unavailable-id'){st='Reopening the party…';paint();peer.destroy();setTimeout(startHost,2500)}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){st='No internet connection to open the party';paint();if(!open){peer.destroy();setTimeout(startHost,4000)}}})}
+peer.on('error',function(e){if(e.type=='unavailable-id'){peer.destroy();/* another family has these letters: take new ones */if(++tries>26&&!open){set('sofa-host',mk());bare();location.reload();return}if(!open){st='Reopening the party…';paint()}setTimeout(startHost,2500)}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){if(!open){st='No internet connection to open the party';paint()}if(!hopen){peer.destroy();setTimeout(startHost,4000)}}})}
+/* the host always listens on the relay as well, so a phone on an awkward network can get in without anyone doing anything */
+function relayHost(){if(!RELAY||hs)return;var key=get('sofa-key');if(!key){key=mk()+mk()+mk();set('sofa-key',key)}var g={},w;try{w=hs=new WebSocket(RELAY+'/'+ID+'?role=host&key='+key)}catch(e){return}
+var put=function(m){if(w.readyState==1)w.send(JSON.stringify(m))},guest=function(id){return g[id]||(g[id]={peer:id,net:1,open:true,send:function(m){put({to:id,m:m})},close:function(){put({to:id,x:1})}})};
+w.cast=function(m){if(w.readyState==1&&w.bufferedAmount<6e4)w.send(JSON.stringify({m:m}))};w.onopen=function(){w.ok=1;if(!open)opened()};
+w.onmessage=function(e){if(e.data=='pong')return;var d;try{d=JSON.parse(e.data)}catch(x){return}if(d.o){guest(d.o);dirty=true}else if(d.x){if(g[d.x]){goneFrom(g[d.x]);delete g[d.x]}}else if(d.f)heardFrom(guest(d.f),d.m)};
+w.onclose=function(e){if(hs==w)hs=null;for(var k in g)goneFrom(g[k]);if(!P.gone&&e.code!=4000)setTimeout(relayHost,w.ok?1500:8000)}}
+setInterval(function(){[hs,rc&&rc.w].forEach(function(w){if(w&&w.readyState==1)w.send('ping')})},25e3);
+/* ---- phone side ---- */
+var heard=0,dc=null,rc=null,rt=0,lt=0,why='',stuck=0,was=0,rid='r'+mk()+mk()+mk();
+try{was=sessionStorage.getItem('sofa-was')==code?1:0}catch(e){}
+var way=function(v){try{if(v)sessionStorage.setItem('sofa-way',v);return sessionStorage.getItem('sofa-way')}catch(e){}};
+var again=function(ms){clearTimeout(lt);lt=setTimeout(link,ms)};
+function up(c,w){/* the direct route beats the relay if both work */if(conn&&conn!=c&&conn.open){if(w=='net'){c.close();return}var o=conn;conn=null;o.close()}clearTimeout(rt);rt=0;clearTimeout(lt);if(rc&&rc!=c){var x=rc;rc=null;x.close()}conn=c;me=c.me;open=true;was=1;stuck=0;why='';try{sessionStorage.setItem('sofa-was',code)}catch(e){}best=1e9;rs=0;heard=real();way(w);st='You are in the party';paint();
+var n=0,ping=function(){if(conn!=c||!c.open||n++>9)return;try{c.send({t:real()})}catch(e){}setTimeout(ping,n<6?180:900)};ping();send(true)}
+function got(c,d){if(conn!=c||!d)return;heard=real();if(d.t){var r=real()-d.t;if(r<best){best=r;off=Math.round(d.h+r/2-real())}return}if(d.a){if(d.q<rs)return;rs=d.q;var o={};d.a.forEach(function(x){o[x[0]]=clean(x[1])});all=o;if(o.h&&o.h.gt)leave(o.h.gt);fire()}}
+function down(c){if(conn!=c)return;conn=null;open=false;all={};st='Reconnecting…';fire();again(600)}
 /* a link can stall without any error (locked phone, weak Wi-Fi). The host speaks every second, so silence means try again */
-var heard=0;setInterval(function(){if(host||!conn||real()-heard<(open?7000:8000))return;var c=conn;conn=null;open=false;st='Reconnecting…';try{c.close()}catch(e){}if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}fire();setTimeout(link,300)},1500);
+setInterval(function(){if(host||!conn||real()-heard<6000)return;var c=conn;down(c);try{c.close()}catch(e){}if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500);
 var miss=0;/* the party may have moved to the other game while this phone was asleep: look there too */
 function look(){if(++miss%2||!peer||peer.destroyed)return;try{var x=peer.connect('sofa-'+OTHER+'-'+code,{reliable:false,serialization:'json'});x.on('open',function(){leave(OTHER)})}catch(e){}}
-function startJoin(){peer=new Peer(undefined,cfg());peer.on('open',function(id){me=id;link()});peer.on('error',function(e){if(e.type=='peer-unavailable'){if((''+e.message).indexOf('sofa-'+OTHER)>=0)return;look()}st=e.type=='peer-unavailable'?'Waiting for the host to open the game…':'Trying to connect…';paint();if(e.type=='peer-unavailable')setTimeout(link,2000);else if(peer.destroyed||e.type=='network'||e.type=='server-error'||e.type=='socket-error'){try{peer.destroy()}catch(x){}setTimeout(startJoin,3000)}});peer.on('disconnected',function(){setTimeout(function(){try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1500)})}
-function link(){if(!peer||peer.destroyed||conn&&conn.open)return;heard=real();var c=conn=peer.connect(ID,{reliable:false,serialization:'json'});c.on('open',function(){st='You are in the party';open=true;best=1e9;rs=0;paint();var n=0,ping=function(){if(!c.open||n++>9)return;c.send({t:real()});setTimeout(ping,n<6?180:900)};ping();send(true)});
-c.on('data',function(d){if(conn!=c||!d)return;heard=real();if(d.t){var r=real()-d.t;if(r<best){best=r;off=Math.round(d.h+r/2-real())}return}if(d.a){if(d.q<rs)return;rs=d.q;var o={};d.a.forEach(function(x){o[x[0]]=clean(x[1])});all=o;if(o.h&&o.h.gt)leave(o.h.gt);fire()}});
-var again=function(){if(conn!=c)return;conn=null;open=false;all={};st='Reconnecting…';fire();setTimeout(link,1500)};c.on('close',again);c.on('error',again)}
-function send(f){var n=real();if(!f&&n-last<70)return;if(host){if(!dirty&&n-last<1000)return;last=n;dirty=false;all.h=my;var a=[];for(var k in all)a.push([k,all[k]]);var m={a:a,q:++seq};for(var k2 in conns){var c=conns[k2].c;if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<6e4))try{c.send(m)}catch(e){}}}else if(conn&&conn.open&&(dirty||n-last>1000)){last=n;dirty=false;try{conn.send({p:my,q:++seq})}catch(e){}}}
+function lookNet(){try{var w=new WebSocket(RELAY+'/sofa-'+OTHER+'-'+code+'?id='+rid+'x');w.onmessage=function(e){if(e.data=='{"h":1}'&&!open)leave(OTHER);w.close()}}catch(e){}}
+function startJoin(){link();peer=new Peer(undefined,cfg());peer.on('open',function(){if(why=='off')why='';if(!open)direct()});
+peer.on('error',function(e){if(e.type=='peer-unavailable'){if((''+e.message).indexOf('sofa-'+OTHER)>=0)return;dc=null;if(open)return;why='tv';st='Waiting for the TV to open the game…';paint();look();again(2000)}else{if(!open){st='Trying to connect…';if(e.type=='network')why='off';paint()}if(peer.destroyed||e.type=='network'||e.type=='server-error'||e.type=='socket-error'){try{peer.destroy()}catch(x){}setTimeout(startJoin,3000)}}});
+peer.on('disconnected',function(){setTimeout(function(){try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1500)})}
+/* try the direct route straight away, and the relay a moment later unless the direct one has opened by then */
+function link(){if(open||P.gone)return;direct();if(!rt)rt=setTimeout(function(){rt=0;net()},way()=='net'?0:was?900:2500)}
+function direct(){if(!peer||peer.destroyed||!peer.open||dc)return;var c;try{c=dc=peer.connect(ID,{reliable:false,serialization:'json'})}catch(e){return}if(!c){dc=null;return}c.me=peer.id;
+c.on('open',function(){if(dc==c)dc=null;up(c,'direct')});c.on('data',function(d){got(c,d)});var end=function(){if(dc==c)dc=null;down(c)};c.on('close',end);c.on('error',end);
+/* the TV is there but the two devices cannot reach each other: this network is blocking them */
+setTimeout(function(){if(dc!=c||c.open)return;dc=null;try{c.close()}catch(e){}if(open)return;/* someone who has already been in this party is more likely waiting for a sleeping host than behind a new wall */if(!was||++stuck>4){why='net';st='This Wi-Fi is blocking the game'}else{why='tv';st='Waiting for the TV to open the game…'}paint();again(300)},8000)}
+function net(){if(!RELAY||rc||open||P.gone)return;var id=peer&&!peer.destroyed&&peer.id||rid,w;try{w=new WebSocket(RELAY+'/'+ID+'?id='+id)}catch(e){return}
+var c=rc={w:w,net:1,me:id,open:false,send:function(m){if(w.readyState==1)w.send(JSON.stringify(m))},close:function(){if(rc==c)rc=null;c.open=false;try{w.close()}catch(e){}}},lk=0;
+w.onmessage=function(e){if(e.data=='pong')return;var d;try{d=JSON.parse(e.data)}catch(x){return}if(d.h===1){clearInterval(lk);if(rc==c&&!c.open){c.open=true;up(c,'net')}}else if(d.h===0){c.open=false;clearInterval(lk);lk=setInterval(function(){if(!open&&rc==c)lookNet();else clearInterval(lk)},6000);if(conn==c)down(c);if(!open){why='tv';st='Waiting for the TV to open the game…';paint()}}else if(d.m)got(c,d.m)};
+w.onclose=function(){clearInterval(lk);if(rc==c)rc=null;c.open=false;if(conn==c)down(c);else if(!open&&!P.gone)again(2500)}}
+/* back from a locked screen or onto another network: do not wait for the next try */
+var wake=function(){if(host||idle||P.gone)return;if(!open){dc=null;miss=0;again(100)}else if(real()-heard>2500){var c=conn;down(c);try{c.close()}catch(e){}again(100)}};
+addEventListener('online',wake);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(wake,400)});try{navigator.connection&&navigator.connection.addEventListener('change',function(){setTimeout(wake,600)})}catch(e){}
+/* ---- both ---- */
+var lastN=0,dn=false;
+function send(f){var n=real();if(!f&&n-last<70)return;if(host){if(!dirty&&!dn&&n-last<1000)return;var a=[],k,m,c,nn=0;all.h=my;for(k in all)a.push([k,all[k]]);m={a:a,q:++seq};
+if(dirty||n-last>=1000||f){last=n;if(dirty)dn=true;dirty=false;for(k in conns){c=conns[k].c;if(c.net)continue;if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<6e4))try{c.send(m)}catch(e){}}}
+/* one message to the relay reaches everybody on it */
+for(k in conns)if(conns[k].c.net)nn++;if(!nn){dn=false}else if((dn&&n-lastN>95)||n-lastN>1000||f){lastN=n;dn=false;if(hs)hs.cast(m)}}
+else if(conn&&conn.open&&(dirty||n-last>1000)&&(f||!conn.net||n-last>95)){last=n;dirty=false;try{conn.send({p:my,q:++seq})}catch(e){}}}
 setInterval(send,25);
 setInterval(function(){var n=real(),k;if(host)for(k in conns)if(conns[k].at&&n-conns[k].at>9000){try{conns[k].c.close()}catch(e){}delete conns[k];delete all[k];dirty=true;fire()}},2500);
 var room={presence:function(p){for(var k in p)if(p[k]===null)delete my[k];else my[k]=p[k];dirty=true;return Promise.resolve()},onPeers:function(f){cb=f;setTimeout(fire,0);return function(){cb=null}},emit:function(){return Promise.resolve()},on:function(){return function(){}},peers:function(){return[]},connected:function(){return open}};
@@ -46,9 +91,9 @@ window.claude={use:function(n){return Promise.resolve(n=='room'?room:null)}};
 function mkQR(){P.url=location.origin+location.pathname+'#'+code;var q=qrcode(0,'M');q.addData(P.url);q.make();var n=q.getModuleCount(),d='';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))d+='M'+x+' '+y+'h1v1h-1z';/* a wide white edge and pure black, so cameras lock on from across the room */window.QR='<svg viewBox="-3 -3 '+(n+6)+' '+(n+6)+'" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h'+(n+6)+'v'+(n+6)+'h-'+(n+6)+'z"/><path fill="#000" d="'+d+'"/></svg>'}
 if(code)mkQR();
 /* scanning again opens a second tab on the same phone: the newest one plays, the old one steps aside */
-var bc=null;function claim(){try{bc=bc||new BroadcastChannel('sofa-'+GAME+(host?'-tv':'-play'));var t=''+Math.random();bc.postMessage(t);bc.onmessage=function(e){if(e.data==t||P.gone)return;P.gone=true;open=false;conn=null;try{peer.destroy()}catch(x){}all={};fire();var o=document.createElement('div');o.className='party';o.innerHTML='<div><h2>Playing in your other tab</h2><p>You can close this one.</p><button>Play here instead</button></div>';o.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(o)}}catch(e){}}
+var bc=null;function claim(){try{bc=bc||new BroadcastChannel('sofa-'+GAME+(host?'-tv':'-play'));var t=''+Math.random();bc.postMessage(t);bc.onmessage=function(e){if(e.data==t||P.gone)return;P.gone=true;open=false;conn=null;try{peer.destroy()}catch(x){}if(rc)rc.close();if(hs)hs.close();all={};fire();var o=document.createElement('div');o.className='party';o.innerHTML='<div><h2>Playing in your other tab</h2><p>You can close this one.</p><button>Play here instead</button></div>';o.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(o)}}catch(e){}}
 /* type the 4 letters on the TV */
-function ask(){if(el)return;el=document.createElement('div');el.className='party';el.innerHTML='<div><h2>Join the party</h2><p>Point your camera at the square on the TV or your friend\'s phone, or type the 4 letters next to it.</p><input class="pi" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Party letters" placeholder="ABCD"><p class="pe"></p><button class="pg">Join</button><button class="px">Cancel</button></div>';document.body.appendChild(el);var i=el.querySelector('.pi'),shut=function(){el.remove();el=null},go=function(){var c=i.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!=4){el.querySelector('.pe').textContent='It is 4 letters, shown next to the square.';return}if(c==code&&!host){shut();return}try{history.replaceState(history.state,'',location.pathname+'#'+c)}catch(e){}location.reload()};
+function ask(){if(el)return;el=document.createElement('div');el.className='party';el.innerHTML='<div><h2>Join the party</h2><p>Point your camera at the square on the TV or your friend\'s phone, or type the 4 letters next to it.</p><input class="pi" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Party letters" placeholder="ABCD"><p class="pe"></p><button class="pg">Join</button><button class="px">Cancel</button></div>';document.body.appendChild(el);var i=el.querySelector('.pi'),shut=function(){el.remove();el=null},go=function(){var c=i.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!=4){el.querySelector('.pe').textContent='It is 4 letters, shown next to the square.';return}if(c==code&&!host){shut();return}P.join(c)};
 el.addEventListener('click',function(e){e.stopPropagation();if(e.target.className=='pg')go();else if(e.target==el||e.target.className=='px')shut()});['pointerdown','pointerup','keydown'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();if(t=='keydown'&&e.key=='Enter')go()})});i.focus()}
 var el=null;function paint(){if(el&&el.querySelector('.ps')){el.querySelector('.ps').textContent=st+(host||open?'. '+P.count+(P.count==1?' other device':' other devices')+' here.':'')}}
 function sheet(cb){if(el)return;el=document.createElement('div');el.className='party';el.innerHTML='<div><h2>Scan to join</h2><div class="pq">'+window.QR+'</div><p>or type these letters</p><div class="pc"></div><p class="pu"></p><p class="ps"></p><button>Close</button></div>';el.querySelector('.pc').textContent=code;el.querySelector('.pu').textContent='at '+P.url.replace(/^https?:\/\//,'').split('#')[0];document.body.appendChild(el);el.addEventListener('click',function(e){e.stopPropagation();if(e.target==el||e.target.tagName=='BUTTON'){el.remove();el=null;if(typeof cb=='function')cb()}});['pointerdown','pointerup'].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()})});paint()}

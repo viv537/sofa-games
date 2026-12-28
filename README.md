@@ -1,6 +1,6 @@
 # Sofa games
 
-Two party games for one TV and lots of phones. Open the site on the TV, scan the QR code on each phone.
+Party games for one TV and lots of phones. Open the site on the TV, then point each phone's camera at the square.
 
 Play: https://viv537.github.io/sofa-games/
 
@@ -10,6 +10,9 @@ The files in `showdown/`, `racing/` and `lib/` are the built website. Edit the v
 
 - `source/showdown/index.html`: Sofa Showdown
 - `source/racing/`: Sofa Grand Prix
-- `source/site/`: the home page and the phone-to-TV link
+- `source/site/net.js`: the link between phones and the TV
+- `source/site/about/`: the privacy and credits page
+- `source/site/icons/` and `source/site/fonts/`: app icon, link preview picture and lettering
+- `relay/`: the backup route for Wi-Fi networks that block phones from reaching the TV
 
 Then, from `source/`, run `npm install` and `npm run build`, and copy everything in `source/dist/` to the top of the repo.
