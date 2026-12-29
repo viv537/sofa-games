@@ -2,7 +2,7 @@
  "id": "/sofa-games/",
  "name": "Sofa Showdown",
  "short_name": "Sofa Showdown",
- "description": "Party games for the whole room. One TV, and your phone is the controller.",
+ "description": "Party games and 3D racing for the whole room. Your phone is the controller.",
  "start_url": "showdown/",
  "scope": "./",
  "display": "standalone",

@@ -828,7 +828,7 @@
     const c = S.cur, a = c && at(c), hd = `<header>${bk}${av(S.av)}${c && isBoss() && c.type != 5 && a.s != "end" ? "" : `<span>${esc(S.name)}</span>`}<span class="sp"></span>${c && isBoss() && c.type != 5 && a.s != "end" ? btn("rc", tvP ? "Carry on" : "Pause", "quiet pz", "pause:") : ""}<span class="score">${total()} pts</span></header>`;
     let m = "";
     if (!S.name || sub == "me") return `<div class="ph"><header>${bk}</header><div class="mid"><h2>Who's playing?</h2><input id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(S.name)}"><p class="err">${msg}</p>${avs()}${btn("named", "That's me", "main")}</div></div>`;
-    if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practise</h2><p>Just you, on this phone. These points don't count.</p><div class="rcg">${[4, ...ORDR].filter((i) => i != 5).map((i) => `<button data-a="solo" data-v="${i}" class="gt1 ${TC[i]}">${ico(i)}<b>${T[i].n}</b></button>`).join("")}</div></div></div>`;
+    if (!c && S.solo) return `<div class="ph">${hd}<div class="mid"><h2>Practise</h2><p>Just you, on this phone. These points don't count.</p><div class="rcg"><button data-a="cars" data-v="1" class="gt1 ink">${ico("race")}<b>Racing</b></button>${[4, ...ORDR].filter((i) => i != 5).map((i) => `<button data-a="solo" data-v="${i}" class="gt1 ${TC[i]}">${ico(i)}<b>${T[i].n}</b></button>`).join("")}</div></div></div>`;
     if (!c && fin) {
       const m2 = fin.find((q) => q[0] == S.uid);
       return `<div class="ph">${hd}<div class="mid"><p>Final result</p>${m2 ? `<div class="big num pop">${ORD(m2[3])}</div><h2>${m2[3] == 1 && m2[2] ? fin.filter((q) => q[3] == 1).length > 1 ? "Joint winner!" : "You won!" : "out of " + fin.length}</h2><p>${m2[2]} points</p>` : ""}<div class="lb">${fin.slice(0, 8).map((q) => `<span${q[0] == S.uid ? ' class="me"' : ""}>${q[3]}. ${esc(q[1])} <b>${q[2]}</b></span>`).join("")}</div>${isBoss() ? `<div class="row" style="justify-content:center">${rb("menu", "Keep playing", "main")}${rstB()}</div>` : ""}</div></div>`;
@@ -3083,8 +3083,8 @@
   const sets = () => `<h2>Settings</h2><div class="sets">${opt("music", "Music between rounds", S.music !== false)}${opt("sfx", "Sound effects", S.sfx !== false)}${opt("calm", "Less movement on screen", S.calm)}${S.role == "home" && WEB && !APP ? inst ? btn("inst", "Put it on my home screen") : /iPhone|iPad/.test(navigator.userAgent) ? "<p>To keep it like an app: tap Share, then Add to Home Screen.</p>" : "" : ""}${S.role == "home" ? btn("wipe", show ? "Tap again to forget everything" : "Forget me on this device", "quiet") : ""}${WEB ? `<p class="lk"><a href="../check/">Check my connection</a><a href="../about/">Privacy and credits</a></p>` : ""}</div>`;
   const startH = () => `<div class="ph"><header>${bk}</header><div class="mid st1"><h2>Start a party</h2><div class="way"><h3>On your TV</h3><ol class="stp"><li><span>Open the web browser on the TV. Samsung calls it Internet.</span></li><li><span>Go to <b class="url">${SITE}</b></span></li><li><span>Everyone points their phone camera at the square.</span></li></ol><p>Save it as a bookmark and it's one click next time.</p></div>${BIGS ? "" : btn("tv", "Show this phone on the TV<small>Screen mirroring or AirPlay. You still play.</small>")}${btn("tvh", "Use this screen<small>For a laptop or tablet everyone can see</small>")}${btn("norace", "No TV? Race each other<small>Everyone drives on their own phone</small>")}</div></div>`;
   const homeH = () => {
-    const jb = `<div class="jb"><label for="jc">Got 4 letters?</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="The 4 letters on the TV"><p>Or point your camera at the square on the TV.</p></div>`;
-    return `<div class="home">${gear}<div class="top"><h1>Sofa Showdown</h1><p>Party games for the whole room. Your phone is the controller.</p>${!WEB ? `<div class="cta one"><a class="go1" href="https://viv537.github.io/sofa-games/" target="_blank" rel="noopener">Play with everyone<small>Opens the full game. Nobody needs a Claude account.</small></a>${btn("practice", "Practise here on my own", "quiet")}</div>` : BIGS ? `<div class="cta one">${btn("tvh", "Start the party here<small>A square comes up and everyone scans it</small>", "main")}</div><div class="cta">${jb}<div class="cc">${btn("start", "Other ways to play")}${btn("practice", "Practise on my own", "quiet")}</div></div>` : `<div class="cta one">${PARTY.joined ? btn("phone", "Back to the party", "main") : jb}${btn("start", "Start a party", PARTY.joined ? "" : "main")}${btn("practice", "Practise on my own", "quiet")}</div>`}</div>${scene()}</div>`;
+    const cars = `<button data-a="cars" data-v="" class="ink">${ico("race")}<span>Racing<small>${WEB ? "No TV needed" : "3D cars"}</small></span></button>`, duo = `<div class="duo">${cars}<button data-a="practice" data-v="" class="quiet"><span>Practise<small>On my own</small></span></button></div>`, jb = `<div class="jb"><label for="jc">Got 4 letters?</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="The 4 letters on the TV"><p>Or point your camera at the square on the TV.</p></div>`;
+    return `<div class="home">${gear}<div class="top"><h1>Sofa Showdown</h1><p>Party games and 3D racing. Your phone is the controller.</p>${!WEB ? `<div class="cta one"><a class="go1" href="https://viv537.github.io/sofa-games/" target="_blank" rel="noopener">Play with everyone<small>Opens the full game, racing too. Nobody needs a Claude account.</small></a>${duo}</div>` : BIGS ? `<div class="cta one">${btn("tvh", "Start the party here<small>A square comes up and everyone scans it</small>", "main")}</div><div class="cta">${jb}<div class="cc">${cars}<div class="duo">${btn("start", "Other ways to play")}<button data-a="practice" data-v="" class="quiet"><span>Practise<small>On my own</small></span></button></div></div></div>` : `<div class="cta one">${PARTY.joined ? btn("phone", "Back to the party", "main") : jb}${btn("start", "Start a party", PARTY.joined ? "" : "main")}${duo}</div>`}</div>${scene()}</div>`;
   };
   let pq = "";
   const inr = (c) => [...onl.values()].filter((p) => p.cr == c.code);
@@ -3223,6 +3223,15 @@
     S.cur = null;
   };
   const act = {
+    /* racing lives at the same address: straight to its own menu, or straight to practising */
+    cars(v) {
+      try {
+        v ? sessionStorage.setItem("sofaPrac", "1") : sessionStorage.removeItem("sofaPrac");
+      } catch (e) {
+      }
+      save();
+      location.href = WEB ? "../racing/" : "racing/index.html";
+    },
     norace() {
       try {
         sessionStorage.setItem("sofaNt", "show");

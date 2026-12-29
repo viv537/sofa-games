@@ -1,8 +1,10 @@
 # Sofa games
 
-Party games for one TV and lots of phones. Open the site on the TV, then point each phone's camera at the square.
+Party games and 3D racing for one TV and lots of phones. Open the site on the TV, then point each phone's camera at the square. No TV? Tap Racing on the front page and race each other on your phones.
 
-Play: https://viv537.github.io/sofa-games/
+Everything is at one address: https://viv537.github.io/sofa-games/
+
+Racing on a computer: arrow keys to drive, Space to drift, Shift to boost. Or hold the mouse button to go, and slide it left or right to steer.
 
 ## Changing the games
 

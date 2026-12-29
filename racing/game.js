@@ -1,6 +1,14 @@
 var _a;
 {
   let liveUI2 = function() {
+    {
+      const t = $("[data-a=twist]");
+      if (t) {
+        t.style.display = noTwist() ? "" : "none";
+        const l2 = barred ? "Twist is blocked on this phone. Use the thumb wheel" : "Tap to switch on twist steering";
+        if (t.textContent != l2) t.textContent = l2;
+      }
+    }
     if (busy || follow()) return;
     const i = invite();
     if (i && i.p.race != left && (scr == "tv" || S.tv && scr == "results" && !(R.pl && R.pl[R.ix + 1]))) {
@@ -78,6 +86,8 @@ var _a;
     } else cl.snap = 1;
     R.cs = {};
     thumbV = 0;
+    tC = 0;
+    ZB = [];
     for (const k in B) B[k] = 0;
     shot = { k: "chase", f: 0, t: 0 };
     hud.hidden = !!o.attract;
@@ -317,8 +327,8 @@ var _a;
     C.done.push(R.ix);
     save();
   }, hudDraw2 = function() {
-    hud.className = (R.watch ? "watch " : "") + (tiltOK() ? "tilt" : "thumb");
-    hud.innerHTML = `<div id="bang"></div>${R.watch ? `<button id="skp" data-a="endrace" hidden>${R.pl[R.ix + 1] ? "Skip to the next race" : "Skip to the results"}</button>` : ""}<button class="back" data-a="quit" aria-label="Back">${arrow}</button><div class="tl"><b id="pos"></b><div><span id="lap"></span><span id="tim"></span></div></div><div id="tower"></div><canvas id="map" width="208" height="208"></canvas><div id="tags"></div><div id="mid"></div><div id="sub"></div><div id="spd"><b></b><small>km/h</small><i><u></u><u></u><u></u></i></div><div id="fps"></div>${wsvg("wheel")}<button class="p" id="bgo" data-b="go" ${S.auto ? 'style="opacity:.35"' : ""}>${S.auto ? "Auto" : "Go"}</button><button class="p" id="bbo" data-b="bo">Boost</button><button class="p" id="bdr" data-b="dr">Drift</button><button class="p" id="bbr" data-b="br">Brake</button>${R.me && (S.nr || 0) < 2 ? tipsH() : ""}`;
+    hud.className = (R.watch ? "watch " : PC ? "pc " : "") + (tiltOK() ? "tilt" : "thumb");
+    hud.innerHTML = `<div id="bang"></div>${R.watch ? `<button id="skp" data-a="endrace" hidden>${R.pl[R.ix + 1] ? "Skip to the next race" : "Skip to the results"}</button>` : ""}<button class="back" data-a="quit" aria-label="Back">${arrow}</button><div class="tl"><b id="pos"></b><div><span id="lap"></span><span id="tim"></span></div></div><div id="tower"></div><canvas id="map" width="208" height="208"></canvas><div id="tags"></div><div id="mid"></div><div id="sub"></div><div id="spd"><b></b><small>km/h</small><i><u></u><u></u><u></u></i></div><div id="fps"></div>${wsvg("wheel")}<button class="p" id="bgo" data-b="go" ${S.auto ? 'style="opacity:.35"' : ""}>${S.auto ? "Auto" : "Go"}</button><button class="p" id="bbo" data-b="bo">Boost</button><button class="p" id="bdr" data-b="dr">Drift${PC ? "<small>Space</small>" : ""}</button><button class="p" id="bbr" data-b="br">Brake</button>${R.me && (S.nr || 0) < 2 ? tipsH() : ""}`;
     hud.classList.toggle("new", !!R.me && (S.nr || 0) < 3);
     hud.classList.toggle("sm", Math.max(innerWidth, innerHeight) < 640);
     const c = $("#map"), k = R.watch ? 416 : 208;
@@ -352,6 +362,7 @@ var _a;
         R.tk = k;
         hud.classList.toggle("tilt", k);
         hud.classList.toggle("thumb", !k);
+        if (rot) size2();
       }
     }
     if (!tiltOK() && R.me) {
@@ -388,7 +399,7 @@ var _a;
         document.querySelectorAll("#spd u").forEach((u, i2) => u.className = i2 < m.ni ? "on" : "");
         const b = $("#bbo");
         b.classList.toggle("rdy", m.ni > 0);
-        b.textContent = m.ni ? `Boost ${m.ni}` : "Boost";
+        b.innerHTML = (m.ni ? `Boost ${m.ni}` : "Boost") + (PC ? "<small>Shift</small>" : "");
       }
     }
     if (R.watch || racers().length) {
@@ -431,7 +442,7 @@ var _a;
     }
     const s = Math.ceil(-e);
     R.ul = linked() ? 0 : R.ul || n;
-    put("#sub", R.ul && n - R.ul > 3e3 && !R.solo ? "Lost the others. Reconnecting…" : e < 0 && R.ix == 0 && R.code && !window.PARTY ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode > 4 && !R.watch ? `, race ${R.ix + 1} of ${R.pl.length}` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : m && !m.fin && (S.nr || 0) < 3 && m.ni && !m.ny && e > 4 ? "Tap Boost for a burst of speed" : "");
+    put("#sub", e < 0 && m && noTwist() && !barred ? "Tap the road to switch on twist steering" : R.ul && n - R.ul > 3e3 && !R.solo ? "Lost the others. Reconnecting…" : e < 0 && R.ix == 0 && R.code && !window.PARTY ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode > 4 && !R.watch ? `, race ${R.ix + 1} of ${R.pl.length}` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : m && !m.fin && (S.nr || 0) < 3 && m.ni && !m.ny && e > 4 ? PC ? "Press Shift for a burst of speed" : "Tap Boost for a burst of speed" : "");
     {
       const k = $("#tips");
       if (k && (e > 0.6 || tiltOK() != ((_a2 = k.t) != null ? _a2 : k.t = tiltOK()))) {
@@ -697,7 +708,7 @@ var _a;
     if (!hud.hidden) hudTick2(n);
     if (room) tx();
     const dg = $("#dial g");
-    if (dg) dg.setAttribute("transform", `rotate(${(steerIn() * 85).toFixed(1)} 50 50)`);
+    if (dg) dg.setAttribute("transform", `rotate(${((tiltOK() ? (hold - pageA() + 540) % 360 - 180 : 0) + steerIn() * 85).toFixed(1)} 50 50)`);
     if (n - (frame2.l || 0) > 600) {
       frame2.l = n;
       liveUI2();
@@ -746,7 +757,7 @@ var _a;
   }, size2 = function() {
     const w = bw = box.clientWidth || innerWidth, h = bh = box.clientHeight || innerHeight, g = $("#stage"), s = g.style;
     const r0 = rot;
-    rot = !hud.hidden && h > w && FINGERS;
+    rot = !hud.hidden && h > w && FINGERS ? tiltOK() && (hold - pageA() + 360) % 360 == 270 ? -1 : 1 : 0;
     if (rot != r0 && thumbV) {
       thumbV = 0;
       ptr.forEach((p) => p.o = null);
@@ -754,10 +765,10 @@ var _a;
     const a = rot ? h : w, b = rot ? w : h;
     VW = a;
     VH = b;
-    g.className = rot ? "rot" : "";
+    g.className = rot ? rot > 0 ? "rot" : "rot tor" : "";
     s.width = a + "px";
     s.height = b + "px";
-    s.transform = rot ? `translateX(${w}px) rotate(90deg)` : "none";
+    s.transform = rot > 0 ? `translateX(${w}px) rotate(90deg)` : rot ? `translateY(${h}px) rotate(-90deg)` : "none";
     ren.setPixelRatio(pr);
     ren.setSize(a, b, false);
     cam.aspect = a / b;
@@ -771,15 +782,15 @@ var _a;
       return;
     }
     ui.style.display = "";
-    if (scr == "home" && window.PARTY && PARTY.joined) h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu"><p class="tvp" id="jn"></p>${btn("to", "Change car or steering", "", "me")}${btn("racego", "Start the race for everyone")}${noTV() ? "" : btn("mv", "Everyone back to the other games")}<div id="live"></div></div></div>`;
-    else if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${window.PARTY ? btn("crew", "Race friends<small>Everyone drives on their own phone</small>", "hot") + btn("joinp", "Join a friend<small>Type the 4 letters on their screen</small>") + btn("prac", "Practise on my own") + `<div class="row nw">${btn("tv", "This is the TV")}${btn("to", "Settings", "", "me")}</div>` : `<a class="go1" href="https://viv537.github.io/sofa-games/racing/" target="_blank" rel="noopener">Race friends<small>Opens the full game. Nobody needs a Claude account.</small></a>${btn("to", "Practise here on my own", "", "setup")}${btn("to", "Settings", "", "me")}`}${window.PARTY ? btn("games", "More party games", "txt") : ""}</div></div>`;
+    if (scr == "home" && window.PARTY && PARTY.joined) h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu"><p class="tvp" id="jn"></p>${btn("twist", "Tap to switch on twist steering", "hot")}${btn("to", "Change car or steering", "", "me")}${btn("racego", "Start the race for everyone")}${noTV() ? "" : btn("mv", "Everyone back to the other games")}<div id="live"></div></div></div>`;
+    else if (scr == "home") h = `<div class="home"><h1>Sofa Grand Prix</h1><div class="menu">${window.PARTY ? btn("crew", "Race friends<small>Everyone drives on their own phone</small>", "hot") + btn("joinp", "Join a friend<small>Type the 4 letters on their screen</small>") + btn("prac", "Practise on my own") + `<div class="row nw">${btn("tv", "This is the TV")}${btn("to", "Settings", "", "me")}</div>` : `<a class="go1" href="https://viv537.github.io/sofa-games/racing/" target="_blank" rel="noopener">Race friends<small>Opens the full game. Nobody needs a Claude account.</small></a>${btn("to", "Practise here on my own", "", "setup")}${btn("to", "Settings", "", "me")}`}${SHOW ? btn("games", "Back to the party games", "txt") : ""}</div></div>`;
     const who = `<input id="name" maxlength="12" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(S.name)}">${msg ? `<p class="err">${msg}</p>` : ""}<div class="avs">${COL.map((c, i) => `<button data-a="av" data-v="${i}" aria-label="Car colour ${i + 1}" aria-pressed="${i == S.av}" style="background:${c}"></button>`).join("")}</div>`;
-    if (scr == "me" && !S.sc) h = sheet("Your car", `<p class="note">Type your name and pick a colour.</p>${who}${btn("next", "Next", "hot")}`);
-    else if (scr == "me") h = sheet("Settings", `${who}<p class="lbl">Steering</p><div class="seg">${btn("tilt", "Twist the phone", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>${S.ctl == "tilt" || tmsg ? `<div class="row nw">${wsvg("dial")}<p class="note">${tmsg || "Hold the phone sideways and twist it like a steering wheel."}</p></div>` : ""}${S.ctl == "tilt" ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}${btn("back", "Done", "hot")}${adv ? `<p class="lbl">Help with driving</p>${seg("hl", ["A little", "Normal", "Steer and brake"], S.hl)}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Sound and feel</p><div class="seg">${btn("tog", `Sound ${S.mute ? "off" : "on"}`, S.mute ? "" : "on", "mute")}${navigator.vibrate ? btn("tog", `Vibration ${S.vib ? "on" : "off"}`, S.vib ? "on" : "", "vib") : ""}</div><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${window.PARTY ? '<p class="note"><a href="../about/">Privacy and credits</a></p>' : ""}` : btn("adv", "More settings")}`);
+    if (scr == "me" && short()) h = sheet("Your car", `<p class="note">Type your name and pick a colour.</p>${who}${btn("next", "Next", "hot")}`);
+    else if (scr == "me") h = sheet("Settings", `${who}<p class="lbl">Steering</p>${PC ? '<p class="note">Use the arrow keys, or hold the mouse button to go and slide it left or right to steer. Space drifts, Shift boosts.</p>' : `<div class="seg">${btn("tilt", "Twist the phone", S.ctl == "tilt" ? "on" : "")}${btn("thumb", "Thumb wheel", S.ctl == "thumb" ? "on" : "")}</div>`}${S.ctl == "tilt" || tmsg ? `<div class="row nw">${wsvg("dial")}<p class="note">${tmsg || "Hold the phone sideways and twist it like a steering wheel."}</p></div>` : ""}${S.ctl == "tilt" && !PC ? `<p class="lbl">How far you need to twist</p>${seg("sens", ["A lot", "Medium", "A little"], S.sens)}` : ""}${btn("back", "Done", "hot")}${adv ? `<p class="lbl">Help with driving</p>${seg("hl", ["A little", "Normal", "Steer and brake"], S.hl)}<div class="seg">${btn("tog", `Racing line ${S.line ? "on" : "off"}`, S.line ? "on" : "", "line")}${btn("tog", `Auto go ${S.auto ? "on" : "off"}`, S.auto ? "on" : "", "auto")}</div><p class="note">For little ones: Steer and brake, with Auto go on.</p><p class="lbl">Sound and feel</p><div class="seg">${btn("tog", `Sound ${S.mute ? "off" : "on"}`, S.mute ? "" : "on", "mute")}${navigator.vibrate ? btn("tog", `Vibration ${S.vib ? "on" : "off"}`, S.vib ? "on" : "", "vib") : ""}</div><p class="lbl">Graphics</p>${seg("gfx", ["Smoothest", "Balanced", "Best looking"], S.gfx)}<div class="seg">${btn("tog", `Show frame rate ${S.fps ? "on" : "off"}`, S.fps ? "on" : "", "fps")}</div>${window.PARTY ? '<p class="note"><a href="../about/">Privacy and credits</a></p>' : ""}` : btn("adv", "More settings")}`);
     if (scr == "ctl") h = sheet("How do you want to steer?", S.ctl == "tilt" && tmsg ? `<div class="row nw">${wsvg("dial")}<p class="note">${tmsg}</p></div>${btn("ctlgo", "I'm ready", "hot")}${btn("pick", "Use my thumb instead", "", "thumb")}` : `<div class="two">${`<button data-a="pick" data-v="tilt" class="way">${PH}<b>Twist the phone</b><small>Hold it sideways, like a steering wheel. Most fun.</small></button><button data-a="pick" data-v="thumb" class="way">${TH}<b>Use my thumb</b><small>Drag a wheel on the screen.</small></button>`}</div>${tmsg ? `<p class="err">${tmsg}</p>` : ""}<p class="note">You can change this later in Settings.</p>`);
     if (scr == "setup") h = sheet(!nt() && !(window.PARTY && (PARTY.joined || S.tv)) ? "Practise" : "Track and rivals", `<div class="two"><button data-a="mode" data-v="5" class="cup" aria-pressed="${S.mode == 5}"><b>3 races</b><small>A new mix of tracks each time</small></button><button data-a="mode" data-v="6" class="cup" aria-pressed="${S.mode == 6}"><b>5 races</b><small>Every track, ${LAPS} laps each</small></button></div><div class="trk">${TR.map(mini).join("")}</div><p class="lbl">Computer rivals</p>${seg("bots", ["None", "5", "9"], S.bots)}${seg("lvl", ["Easy", "Medium", "Hard"], S.lvl)}${nt() ? btn("back", "Done", "hot") : window.PARTY && (PARTY.joined || S.tv) ? btn("all", "Start for everyone", "hot") + btn("solo", "Practise on my own") : btn("solo", "Start", "hot")}${window.PARTY && (PARTY.joined || S.tv) ? '<div id="live"></div>' : ""}${btn("to", "Settings", "", "me")}`);
     if (scr == "code") h = sheet("Join a race", `<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Race code" autocomplete="off">${msg ? `<p class="err">${msg}</p>` : ""}${btn("join", "Drive", "hot")}${btn("watch", "Watch on this screen")}<div id="live"></div>`);
-    if (scr == "crew") h = `<div class="tvw crew"><div class="row nw">${bk}<h1>Race your friends</h1></div><div class="tvg"><div class="cq"><div class="qr">${window.QR || ""}</div><p class="ltr">${PARTY.code}</p></div><div><p class="note">Friends scan this square with their camera.</p>${btn("share", tmsg || "Or send them the link")}<div id="live"></div>${S.mode < 5 ? btn("crewgo", `Start: ${TR[S.mode].n}`, "hot") : `<div class="two">${btn("crewgo", "Start 3 races", "hot", "5")}${btn("crewgo", "Start 5 races", "", "6")}</div>`}<div class="row">${btn("to", "Track and rivals", "", "setup")}${btn("to", "Settings", "", "me")}</div><p class="note">Keep this page open: your phone runs the race.</p></div></div></div>`;
+    if (scr == "crew") h = `<div class="tvw crew"><div class="row nw">${bk}<h1>Race your friends</h1></div><div class="tvg"><div class="cq"><div class="qr">${window.QR || ""}</div><p class="ltr">${PARTY.code}</p></div><div><p class="note">Friends scan this square with their camera.</p>${btn("share", tmsg || "Or send them the link")}${btn("twist", "Tap to switch on twist steering", "hot")}<div id="live"></div>${S.mode < 5 ? btn("crewgo", `Start: ${TR[S.mode].n}`, "hot") : `<div class="two">${btn("crewgo", "Start 3 races", "hot", "5")}${btn("crewgo", "Start 5 races", "", "6")}</div>`}<div class="row">${btn("to", "Track and rivals", "", "setup")}${btn("to", "Settings", "", "me")}</div><p class="note">Keep this page open: your phone runs the race.</p></div></div></div>`;
     if (scr == "tv") h = `<div class="tvw"><div class="row">${bk}<h1>Sofa Grand Prix</h1></div><div class="tvg"><div class="qr">${window.QR || ""}</div><div><ol class="stp"><li><span>Point your phone's camera at the square${window.PARTY ? `, or type <b class="cd4">${PARTY.code}</b>` : ""}</span></li><li><span>Pick your car and how you steer</span></li><li><span>When everyone's in, start the race</span></li></ol><div id="live"></div><div class="row">${btn("tvstart", "Start 3 races", "hot", "5")}${btn("tvstart", "Start 5 races", "", "6")}${window.PARTY ? btn("mv", "Other games") : btn("to", "Watch with a code", "", "code")}</div></div></div></div>`;
     if (scr == "results") {
       const f = R.final || list(true), i = f.findIndex((x) => x.me) + 1, nx = R.pl[R.ix + 1], cup = R.mode > 4, T = cup ? table() : [], pi = T.findIndex((x) => x.me) + 1, over2 = cup && !nx;
@@ -980,36 +991,90 @@ var _a;
     eg.gain.setTargetAtTime(m ? 0 : 0.03 + u * 0.012, T, 0.05);
     ng.gain.setTargetAtTime(m ? 0 : skid * 0.055, T, 0.05);
   };
-  const FINGERS = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-  let tiltV = 0, tiltAt = -1e9, tC = 0, thumbV = 0, rot = false, tmsg = "", perms = null, pst = "";
+  const MQ = (q) => matchMedia(q).matches, TCH = "ontouchstart" in window || navigator.maxTouchPoints > 0, PC = !window.IS_TV && !/Android|iPhone|iPad|iPod|Mobile|Tizen|Web0S|TV/i.test(navigator.userAgent) && (!TCH || MQ("(pointer:fine)") && MQ("(hover:hover)")), FINGERS = TCH && !PC;
+  let tiltV = 0, tiltAt = -1e9, tC = 0, thumbV = 0, rot = 0, tmsg = "", perms = null, pst = "";
   const K = {}, B = {};
-  addEventListener("deviceorientation", (e) => {
+  let hold = 0, holdN = 0, axis = 90, axN = 0;
+  const pageA = () => {
     var _a2, _b, _c;
+    return (((_c = (_b = (_a2 = screen.orientation) == null ? void 0 : _a2.angle) != null ? _b : window.orientation) != null ? _c : 0) % 360 + 360) % 360;
+  };
+  const holding = (ux, uy, n) => {
+    const L = Math.hypot(ux, uy), on = !hud.hidden, go2 = clock() > 0, D = (pageA() + rot * 90 + 360) % 360;
+    if (on && D % 180 != axis) {
+      if (!axN) axN = n;
+      if (n - axN > (go2 ? 1200 : 300)) {
+        axis = D % 180;
+        axN = 0;
+      }
+    } else axN = 0;
+    const list2 = on ? [axis, axis + 180] : [0, 90, 180, 270], c = (o) => ux * Math.sin(o * PI / 180) + uy * Math.cos(o * PI / 180);
+    let b = list2.includes(D) ? D : list2.includes(hold) ? hold : list2[0];
+    if (L > 0.25) {
+      for (const o of list2) if (c(o) > c(b) + 0.02) b = o;
+    }
+    if (!list2.includes(hold)) {
+      hold = b;
+      holdN = 0;
+      if (on) size2();
+      return;
+    }
+    if (b == hold || L > 0.25 && (c(b) - c(hold)) / L < (on ? 0.7 : 0.35)) {
+      holdN = 0;
+      return;
+    }
+    if (!holdN) holdN = n;
+    if (n - holdN > (on && go2 ? 600 : 120)) {
+      hold = b;
+      holdN = 0;
+      if (on) size2();
+    }
+  };
+  let ZB = [];
+  const zero = (n) => {
+    const q = (ms) => {
+      const l = ZB.filter((x) => n - x[0] < ms).map((x) => x[1]).sort((a, b) => a - b);
+      return l.length < 8 ? null : [l[l.length >> 1], l[Math.floor(l.length * 0.9)] - l[Math.floor(l.length * 0.1)]];
+    }, s = q(1200), w = q(3e3);
+    return s && s[1] < 4 ? s[0] : w ? w[0] * clamp((14 - w[1]) / 10, 0, 1) : 0;
+  };
+  addEventListener("deviceorientation", (e) => {
     if (e.beta == null || e.gamma == null) return;
-    const b = e.beta * PI / 180, g = e.gamma * PI / 180, ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b);
-    let o = (_c = (_b = (_a2 = screen.orientation) == null ? void 0 : _a2.angle) != null ? _b : window.orientation) != null ? _c : 0;
-    if (rot) o += 90;
-    o *= PI / 180;
+    const n = performance.now(), b = e.beta * PI / 180, g = e.gamma * PI / 180, ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b);
+    holding(ux, uy, n);
+    const o = hold * PI / 180;
     const r = ux * Math.cos(o) - uy * Math.sin(o), raw = -Math.asin(clamp(r / Math.max(0.42, Math.hypot(ux, uy)), -1, 1)) * 180 / PI;
-    if (R.me && clock() < 0) tC = clamp(tC + (raw - tC) * 0.06, -12, 12);
-    const a = raw - tC, m = Math.abs(a), v = m < 1.5 ? 0 : Math.sign(a) * Math.pow(clamp((m - 1.5) / [36, 26, 18][S.sens], 0, 1), 1.15);
+    if (R.me && clock() < 0) {
+      if (Math.abs(raw) < 30) ZB.push([n, raw]);
+      while (ZB.length && n - ZB[0][0] > 3e3) ZB.shift();
+      tC = clamp(zero(n), -12, 12);
+    }
+    const a = hud.hidden ? raw : raw - tC, m = Math.abs(a), v = m < 1.5 ? 0 : Math.sign(a) * Math.pow(clamp((m - 1.5) / [36, 26, 18][S.sens], 0, 1), 1.15);
     tiltV += (v - tiltV) * 0.6;
-    tiltAt = performance.now();
+    tiltAt = n;
   });
   const tiltOK = () => S.ctl == "tilt" && performance.now() - tiltAt < 1500;
   const steerIn = () => {
     const k = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0);
     return k || (tiltOK() ? tiltV : thumbV);
   };
-  let asked = 0;
-  const reask = () => {
-    const D = window.DeviceOrientationEvent;
-    if (S.ctl != "tilt" || scr == "ctl" || asked || !(D == null ? void 0 : D.requestPermission) || performance.now() - tiltAt < 1500) return;
+  let asked = 0, barred = 0;
+  const DO = window.DeviceOrientationEvent, noTwist = () => S.ctl == "tilt" && !!(DO == null ? void 0 : DO.requestPermission) && performance.now() - Math.max(tiltAt, 0) > 1500, reask = () => {
+    if (scr == "ctl" || asked || !noTwist()) return;
     asked = 1;
-    D.requestPermission().catch(() => {
+    DO.requestPermission().then((r) => {
+      barred = r != "granted";
+    }, () => {
       asked = 0;
     });
   };
+  if (S.ctl == "tilt" && (DO == null ? void 0 : DO.requestPermission)) try {
+    DO.requestPermission().then((r) => {
+      if (r == "granted") asked = 1;
+    }, () => {
+    });
+  } catch (e) {
+  }
   for (const k of ["click", "touchend"]) addEventListener(k, reask, true);
   const FUN = () => {
     if (!S.pre) S.pre = { auto: S.auto, hl: S.hl };
@@ -1076,8 +1141,10 @@ var _a;
         const seen = /* @__PURE__ */ new Set();
         for (const p of c.peers) {
           if (p.sameTab || p.kind != "viewer") continue;
+          const d = (_a3 = p.presence) == null ? void 0 : _a3.k;
+          if (d && d.u == S.uid && p.peer != "h" && window.PARTY && PARTY.joined) continue;
           seen.add(p.peer);
-          const d = (_a3 = p.presence) == null ? void 0 : _a3.k, o = peers.get(p.peer) || { x: 0, z: 0, h: 0, v: 0, i: -1 };
+          const o = peers.get(p.peer) || { x: 0, z: 0, h: 0, v: 0, i: -1 };
           peers.set(p.peer, o);
           if (!d || typeof d != "object") continue;
           const x = num(d.x, -700, 700), z = num(d.z, -700, 700);
@@ -1525,7 +1592,8 @@ var _a;
   const sheet = (h, b, k = "") => `<div class="wrap"><div class="sheet ${k}"><div class="row">${bk}<h2>${h}</h2></div>${b}</div></div>`;
   const mini = (t, i) => `<button data-a="mode" data-v="${i}" class="tk" aria-pressed="${S.mode == i}"><svg viewBox="0 0 208 208"><polygon points="${t.pt.filter((_, j) => j % 3 == 0).map((p) => t.mp(p.x, p.z).map((v) => v.toFixed(0)).join()).join(" ")}" fill="none" stroke="${t.c}" stroke-width="13" stroke-linejoin="round"/></svg><b>${t.n}</b><small>${S.best[i + "_" + LAPS] ? "Best " + fmt(S.best[i + "_" + LAPS]) : LAPS + " laps"}</small></button>`;
   const PH = '<svg viewBox="0 0 120 90" class="pic" aria-hidden="true"><g class="tw"><rect x="16" y="22" width="88" height="46" rx="9" fill="#0b0d12" stroke="#f3f4f6" stroke-width="4"/><path d="M60 30l-9 32h18z" fill="#59606c"/><path d="M60 34v6M60 46v6M60 57v4" stroke="#f3f4f6" stroke-width="2.4"/><rect x="51" y="50" width="18" height="10" rx="3" fill="#f04a23"/></g></svg>', TH = '<svg viewBox="0 0 120 90" class="pic" aria-hidden="true"><g class="tw"><circle cx="60" cy="45" r="30" fill="none" stroke="#f3f4f6" stroke-width="8"/><path d="M32 42h56M60 46v28" stroke="#f3f4f6" stroke-width="7"/><circle cx="60" cy="45" r="8" fill="#f04a23"/></g></svg>';
-  const tipsH = () => `<div id="tips" class="${Math.max(innerWidth, innerHeight) < 780 ? Math.max(innerWidth, innerHeight) < 640 ? "nar xs" : "nar" : ""}"><div>${tiltOK() ? PH : TH}<b>${tiltOK() ? "Twist the phone to steer" : "Drag the wheel to steer"}</b></div><div><span class="gob">Go</span><b>${S.auto ? "Your car drives by itself" : "Hold Go with your thumb"}</b></div><div><svg viewBox="0 0 120 90" class="pic" aria-hidden="true"><path d="M20 84Q30 30 104 20" fill="none" stroke="#35d07f" stroke-width="9" stroke-dasharray="14 9"/><path d="M34 50Q48 27 104 20" fill="none" stroke="#ff2a1a" stroke-width="9" stroke-dasharray="14 9"/></svg><b>Line goes red? Brake!</b></div></div>`;
+  const LINE = `<svg viewBox="0 0 120 90" class="pic" aria-hidden="true"><path d="M20 84Q30 30 104 20" fill="none" stroke="#35d07f" stroke-width="9" stroke-dasharray="14 9"/><path d="M34 50Q48 27 104 20" fill="none" stroke="#ff2a1a" stroke-width="9" stroke-dasharray="14 9"/></svg>`;
+  const tipsH = () => PC ? `<div id="tips" class="pc"><div><span class="cap"><kbd>←</kbd><kbd>→</kbd></span><b>Steer</b></div><div><span class="cap"><kbd>↑</kbd><kbd>↓</kbd></span><b>Go and brake</b></div><div>${LINE}<b>Line goes red? Brake!</b></div><p><span>Or hold the mouse button to go, and slide it left or right to steer</span></p></div>` : `<div id="tips" class="${Math.max(innerWidth, innerHeight) < 780 ? Math.max(innerWidth, innerHeight) < 640 ? "nar xs" : "nar" : ""}"><div>${tiltOK() ? PH : TH}<b>${tiltOK() ? "Twist the phone to steer" : "Drag the wheel to steer"}</b></div><div><span class="gob">Go</span><b>${S.auto ? "Your car drives by itself" : "Hold Go with your thumb"}</b></div><div>${LINE}<b>Line goes red? Brake!</b></div></div>`;
   const seg = (a, l, cur, off2 = 0) => `<div class="seg">${l.map((x, i) => btn(a, x, cur == i + off2 ? "on" : "", i + off2)).join("")}</div>`;
   const rowsH = (l, f, w = l.length > (R.watch ? 11 : 9)) => `<div class="tab ${w ? "two" : ""}" style="--r:${w ? Math.ceil(l.length / 2) : Math.max(6, l.length)}">${l.map((x, j) => `<div class="${x.me ? "me" : ""}"><em>${j + 1}</em><i style="background:${COL[x.av]}"></i><span>${esc(x.n)}</span><b>${f(x, j)}</b></div>`).join("")}</div>`;
   const load = (f) => {
@@ -1562,12 +1630,15 @@ var _a;
     } catch (e) {
     }
   };
-  let from = "home", adv = 0;
+  let from = "home", adv = 0, ask = 0, prac = 0;
+  const SHOW = window.PARTY ? "../showdown/" : /\/racing\//.test(location.pathname) ? "../index.html" : "";
+  const short = () => ask || !S.sc && TOUCH;
   const need = (d, nm) => {
     from = d;
     tmsg = "";
     msg = "";
-    scr = nm && !S.name ? "me" : !S.sc && TOUCH ? "ctl" : d;
+    ask = nm && !S.name ? 1 : 0;
+    scr = ask ? "me" : !S.sc && TOUCH ? "ctl" : d;
   }, TOUCH = FINGERS;
   const lobbyTV = () => {
     try {
@@ -1658,15 +1729,22 @@ var _a;
     adv() {
       adv = 1;
     },
+    twist() {
+      if (barred) {
+        S.ctl = "thumb";
+        barred = 0;
+      }
+    },
     prac() {
       need("setup");
       toAttract();
     },
     games() {
       save();
-      location.href = "../showdown/";
+      location.href = SHOW;
     },
     to(v) {
+      ask = 0;
       if (v == "me") from = scr;
       scr = v;
       msg = "";
@@ -1675,6 +1753,10 @@ var _a;
     },
     back() {
       if (scr == "results" && R.code) left = R.code;
+      if (prac && SHOW && (scr == "setup" || scr == "ctl")) {
+        act.games();
+        return;
+      }
       if (scr == "tv" && lobbyTV()) {
         PARTY.move("show");
         return;
@@ -1688,7 +1770,7 @@ var _a;
       }
       if (scr == "crew" && ntv == "show") {
         setNt("");
-        location.href = "../showdown/";
+        location.href = SHOW;
         return;
       }
       if (scr == "crew") setNt("");
@@ -1700,7 +1782,7 @@ var _a;
         tx(1);
         return;
       }
-      if (scr == "ctl" || scr == "me" && !S.sc) {
+      if (scr == "ctl" || scr == "me" && short()) {
         scr = PARTY_IN() ? "me" : "home";
         if (scr == "home") setNt("");
         msg = "";
@@ -1877,7 +1959,7 @@ var _a;
   addEventListener("blur", () => {
     for (const k in K) K[k] = 0;
   });
-  const ptr = /* @__PURE__ */ new Map();
+  const along = (e) => rot ? e.clientY * rot : e.clientX, ptr = /* @__PURE__ */ new Map();
   hud.addEventListener("pointerdown", (e) => {
     const b = e.target.closest("[data-b]"), w = e.target.closest("#wheel");
     if (b) {
@@ -1887,7 +1969,7 @@ var _a;
       ptr.set(e.pointerId, { b });
     } else if (w) {
       e.preventDefault();
-      ptr.set(e.pointerId, { w: 1, o: rot ? e.clientY : e.clientX });
+      ptr.set(e.pointerId, { w: 1, o: along(e) });
     }
     audio();
   });
@@ -1895,10 +1977,19 @@ var _a;
     var _a2;
     const p = ptr.get(e.pointerId);
     if (p == null ? void 0 : p.w) {
-      (_a2 = p.o) != null ? _a2 : p.o = rot ? e.clientY : e.clientX;
-      const v = ((rot ? e.clientY : e.clientX) - p.o) / 52;
+      (_a2 = p.o) != null ? _a2 : p.o = along(e);
+      const v = (along(e) - p.o) / (p.m ? 120 : 52);
       thumbV = clamp(Math.sign(v) * Math.pow(Math.min(1, Math.abs(v)), 1.25), -1, 1);
     }
+  });
+  if (PC) addEventListener("pointerdown", (e) => {
+    if (e.pointerType != "mouse" || e.button || !race() || e.target.closest("[data-a],#bbo,#bdr,#bbr,.party")) return;
+    e.preventDefault();
+    const b = $("#bgo");
+    B.go = 1;
+    b.classList.add("dn");
+    ptr.set(e.pointerId, { w: 1, m: 1, b, o: along(e) });
+    audio();
   });
   const up = (e) => {
     const p = ptr.get(e.pointerId);
@@ -1907,7 +1998,8 @@ var _a;
     if (p.b) {
       B[p.b.dataset.b] = 0;
       p.b.classList.remove("dn");
-    } else thumbV = 0;
+    }
+    if (p.w) thumbV = 0;
   };
   addEventListener("pointerup", up);
   addEventListener("pointercancel", up);
@@ -1927,6 +2019,7 @@ var _a;
         if (S.name) scr = "crew";
         else {
           from = "crew";
+          ask = 1;
           scr = "me";
         }
       }
@@ -1990,6 +2083,19 @@ var _a;
   } else if (window.PARTY && PARTY.joined && (!S.name || !S.sc && TOUCH)) {
     if (!S.name) S.av = Math.floor(Math.random() * 16);
     need("home", 1);
+  }
+  try {
+    prac = sessionStorage.getItem("sofaPrac") == "1" ? 1 : 0;
+    sessionStorage.removeItem("sofaPrac");
+    if (prac) {
+      if (window.PARTY && PARTY.joined || window.IS_TV) prac = 0;
+      else {
+        S.tv = false;
+        setNt("");
+        need("setup");
+      }
+    }
+  } catch (e) {
   }
   draw2();
   load(() => {
