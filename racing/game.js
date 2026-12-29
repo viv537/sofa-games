@@ -442,7 +442,7 @@ var _a;
     }
     const s = Math.ceil(-e);
     R.ul = linked() ? 0 : R.ul || n;
-    put("#sub", e < 0 && m && noTwist() && !barred ? "Tap the road to switch on twist steering" : R.ul && n - R.ul > 3e3 && !R.solo ? "Lost the others. Reconnecting…" : e < 0 && R.ix == 0 && R.code && !window.PARTY ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode > 4 && !R.watch ? `, race ${R.ix + 1} of ${R.pl.length}` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : m && !m.fin && (S.nr || 0) < 3 && m.ni && !m.ny && e > 4 ? PC ? "Press Shift for a burst of speed" : "Tap Boost for a burst of speed" : "");
+    put("#sub", e < 0 && m && noTwist() && !barred ? "Tap the road to switch on twist steering" : R.ul && n - R.ul > 3e3 && !R.solo ? "Lost the others. Reconnecting…" : e < 0 && R.ix == 0 && R.code && !window.PARTY ? `Race code ${R.code}` : e < 0 ? `${t.n}${R.mode > 4 && !R.watch ? `, race ${R.ix + 1} of ${R.pl.length}` : ""}` : (m == null ? void 0 : m.fin) && !R.solo && n > R.endAt ? `You finished in ${fmt(m.fin)}. ${R.ix < R.pl.length - 1 ? "Next race" : "Results"} ${R.wait ? "when the others finish, or in" : "in"} ${Math.max(0, Math.ceil(R.wait || R.q.lim - cut(R.code)[R.ix] - e))}s` : m && !m.fin && (S.nr || 0) < 3 && m.ni && !m.ny && e > 4 && n > sayT ? PC ? "Press Shift for a burst of speed" : "Tap Boost for a burst of speed" : "");
     {
       const k = $("#tips");
       if (k && (e > 0.6 || tiltOK() != ((_a2 = k.t) != null ? _a2 : k.t = tiltOK()))) {
@@ -768,6 +768,7 @@ var _a;
     g.className = rot ? rot > 0 ? "rot" : "rot tor" : "";
     s.width = a + "px";
     s.height = b + "px";
+    s.setProperty("--h", b + "px");
     s.transform = rot > 0 ? `translateX(${w}px) rotate(90deg)` : rot ? `translateY(${h}px) rotate(-90deg)` : "none";
     ren.setPixelRatio(pr);
     ren.setSize(a, b, false);
